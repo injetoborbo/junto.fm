@@ -28,6 +28,8 @@ test("feed page and API remain separated from the existing landing page",()=>{
   assert.match(page,/Entrar em uma sala/);
   assert.match(page,/Criar uma sala/);
   assert.match(page,/href="\/quartos"/);
+  assert.match(page,/href="\/quartos\?action=create"/);
+  assert.match(read("public/quartos.js"),/params\.get\('action'\)==='create'/);
 });
 
 test("feed renders user content safely and sends real post and comment requests",()=>{
