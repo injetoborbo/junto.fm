@@ -35,7 +35,7 @@ test("feed page and API remain separated from the existing landing page",()=>{
 test("feed renders user content safely and sends real post and comment requests",()=>{
   const client=read("public/feed.js");
   assert.match(client,/body\.textContent|document\.createTextNode/);
-  assert.match(client,/setAttribute\("rel","noopener noreferrer"\)/);
+  assert.match(client,/link\.rel="noopener noreferrer"/);
   assert.match(client,/\/api\/feed\/posts/);
   assert.match(client,/\/comments/);
   assert.match(client,/\/like/);
