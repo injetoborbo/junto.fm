@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feed • Junto.fm</title>
+<script src="/theme-bridge.js?v=1"></script>
+<link rel="stylesheet" href="/feed.css?v=1">
+</head>
+<body>
+<header class="feed-header">
+  <a class="feed-brand" href="/feed" aria-label="Junto.fm Feed"><span class="feed-mark">J!</span><span>junto.fm</span><small>FEED</small></a>
+  <nav class="feed-nav" aria-label="Navegação">
+    <a href="/quartos">Quartos</a>
+    <a id="feedProfileLink" href="/feed" hidden>Meu perfil</a>
+    <button id="feedLogout" type="button">Sair</button>
+  </nav>
+</header>
+<main class="feed-main">
+  <section class="feed-welcome" aria-labelledby="feedTitle">
+    <p class="feed-kicker">A GALERA TÁ POR AQUI</p>
+    <h1 id="feedTitle">O que tá rolando?</h1>
+    <p>Um oi, uma música, uma ideia ou alguém procurando companhia.</p>
+  </section>
+  <section class="room-actions" aria-label="Ações de salas">
+    <a class="feed-action primary" href="/quartos"><span aria-hidden="true">⌂</span><span><strong>Entrar em uma sala</strong><small>Ver quartos e encontrar a galera</small></span></a>
+    <a class="feed-action secondary" href="/quartos"><span aria-hidden="true">＋</span><span><strong>Criar uma sala</strong><small>Montar seu cantinho</small></span></a>
+  </section>
+  <section class="composer" aria-label="Criar publicação">
+    <div class="composer-head">
+      <img id="composerAvatar" class="avatar" alt="" hidden>
+      <span id="composerFallback" class="avatar fallback" aria-hidden="true">🐒</span>
+      <div><strong id="composerName">Você</strong><small>Compartilhe com a comunidade</small></div>
+    </div>
+    <form id="postForm">
+      <label class="sr-only" for="postBody">Sua publicação</label>
+      <textarea id="postBody" maxlength="1200" rows="3" placeholder="Como você está hoje?" required></textarea>
+      <div class="composer-footer"><span id="postCounter">0 / 1200</span><button class="feed-button" id="publishButton" type="submit">Publicar</button></div>
+    </form>
+    <p id="composerStatus" class="feed-status" role="status"></p>
+  </section>
+  <section class="posts-section" aria-labelledby="postsTitle">
+    <div class="section-heading"><h2 id="postsTitle">Novidades da galera</h2><button id="refreshFeed" class="text-button" type="button">Atualizar</button></div>
+    <p id="feedStatus" class="feed-status" role="status">Carregando as publicações…</p>
+    <div id="feedPosts" class="feed-posts"></div>
+  </section>
+</main>
+<footer class="feed-footer">Junto.fm · compartilhar é melhor.</footer>
+<script src="/feed.js?v=1" defer></script>
+</body>
+</html>
