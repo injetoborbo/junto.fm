@@ -255,5 +255,5 @@ window.addEventListener('jf-quartos-3d-ready',()=>{
  if(seatDevkitEnabled){window.JFQuartos3D?.setSeatCalibrations?.(seatCalibrationValues);paintSeatCalibration();}
 });
 $('zoomIn').onclick=()=>{zoom=Math.min(1.6,zoom+.15);draw();};$('zoomOut').onclick=()=>{zoom=Math.max(.65,zoom-.15);draw();};new ResizeObserver(draw).observe(canvas.parentElement);window.addEventListener('jf-quartos-3d-ready',draw);
-run(async()=>{const response=await fetch('/api/account/status',{credentials:'same-origin',cache:'no-store'});const auth=await response.json();if(!response.ok||!auth.loggedIn){showLoginGate('É necessário entrar em uma conta do Junto.fm para acessar os quartos.');return;} $('authGate').hidden=true;setupSeatDevkit();await load();const id=new URLSearchParams(location.search).get('room');if(id)await enter(id);})();
+run(async()=>{const response=await fetch('/api/account/status',{credentials:'same-origin',cache:'no-store'});const auth=await response.json();if(!response.ok||!auth.loggedIn){showLoginGate('É necessário entrar em uma conta do Junto.fm para acessar os quartos.');return;} $('authGate').hidden=true;setupSeatDevkit();await load();const params=new URLSearchParams(location.search),id=params.get('room');if(id)await enter(id);else if(params.get('action')==='create'){history.replaceState(null,'','/quartos');$('create').click();}})();
 })();
