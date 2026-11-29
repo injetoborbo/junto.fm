@@ -150,6 +150,13 @@ require("./mural").setupMural(app,io,accountAuth,adminAuth);
 require("./personal-rooms").setupRooms(app,io,accountAuth);
 const achievements=require("./achievements")(app,io,accountAuth);
 require("./listening-leaderboard")(app,io,roomTransmitters,accountAuth.ready,achievements);
+const socialFeed=require("./social-feed")(app,accountAuth);
+// Visitantes continuam recebendo a landing page estática original; sessões válidas vão ao feed.
+app.get("/",async(req,res,next)=>{
+  try{if(await accountAuth.accountFromRequest(req))return res.redirect(302,"/feed");}
+  catch(_){}
+  return next();
+});
 require("./static-bandwidth")(app, path.join(__dirname, "public"));
 app.get("/health", (_req, res) => res.json({ ok: true }));
 app.get("/api/room-status/:room",(req,res)=>{
