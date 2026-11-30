@@ -3,6 +3,19 @@
   const $=id=>document.getElementById(id);
   const postsNode=$("feedPosts"),feedStatus=$("feedStatus"),postBody=$("postBody");
   let profile=null,posts=[],clientKey=crypto.randomUUID();
+  const returnParams=new URLSearchParams(location.search);
+  const emailVerified=returnParams.get("email_verified")==="1";
+  const accountConnected=returnParams.get("account")==="connected";
+  const accountDenied=returnParams.get("account")==="denied";
+  const adminConnected=returnParams.get("admin")==="connected";
+  const adminDenied=returnParams.get("admin")==="denied";
+  if(emailVerified||accountConnected||accountDenied||adminConnected||adminDenied){
+    returnParams.delete("email_verified");
+    returnParams.delete("account");
+    returnParams.delete("admin");
+    const query=returnParams.toString();
+    history.replaceState(history.state,"",location.pathname+(query?"?"+query:"")+location.hash);
+  }
   const escapeUrl=value=>{
     try{const url=new URL(value);return ["http:","https:"].includes(url.protocol)?url.href:"";}catch{return "";}
   };
@@ -25,7 +38,7 @@
   async function request(url,options={}){
     const response=await fetch(url,{credentials:"same-origin",cache:"no-store",...options});
     const data=await response.json().catch(()=>({}));
-    if(!response.ok){if(response.status===401){location.replace("/");throw new Error("Sua sessão expirou. Entre novamente.");}throw new Error(data.error||"Não foi possível concluir.");}
+    if(!response.ok){if(response.status===401){location.replace("/?feed=login");throw new Error("Sua sessão expirou. Entre novamente.");}throw new Error(data.error||"Não foi possível concluir.");}
     return data;
   }
   function dateLabel(value){
@@ -134,13 +147,19 @@
     catch(error){button.disabled=false;feedStatus.textContent=error.message;}
   });
   request("/api/account/status").then(data=>{
-    if(!data.loggedIn){location.replace("/");return;}
+    if(!data.loggedIn){location.replace("/?feed=login");return;}
     profile=data.profile||{};
     $("composerName").textContent=profile.name||"Você";
     const src=avatarSource(profile.avatar);
     if(src){$("composerAvatar").src=src;$("composerAvatar").hidden=false;$("composerFallback").hidden=true;}
     const href=profileLink(profile.username);
     if(href){$("feedProfileLink").href=href;$("feedProfileLink").hidden=false;}
-    return loadFeed();
+    return loadFeed().then(()=>{
+      if(emailVerified)feedStatus.textContent="E-mail confirmado! Sua conta está pronta para usar.";
+      else if(accountConnected)feedStatus.textContent="Conta conectada. Boas-vindas à galera!";
+      else if(accountDenied)feedStatus.textContent="Conexão com a conta Google cancelada.";
+      else if(adminConnected)feedStatus.textContent="Acesso administrativo confirmado.";
+      else if(adminDenied)feedStatus.textContent="Acesso administrativo não autorizado ou cancelado.";
+    });
   }).catch(error=>{feedStatus.textContent=error.message;});
 })();

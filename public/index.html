@@ -1076,7 +1076,7 @@ body:not(.jf-in-room) main>h1{margin:24px 0 8px;font-size:clamp(30px,5.8vw,46px)
 body:not(.jf-in-room) main>.jf-hero-description{margin:0 auto 17px;max-width:560px;font-size:13px;line-height:1.55;color:var(--jf-ui-muted,var(--muted,#bbb))}
 </style>
 <link rel="stylesheet" href="/home-entry.css?v=windows-home-3">
-<script defer src="/home-entry.js?v=jornal-entry-2"></script>
+<script defer src="/home-entry.js?v=oauth-return-flow-1"></script>
 <style id="jf-home-clean-design">
 /* Junto hall: one welcoming action, not a dashboard of cards. */
 body:not(.jf-in-room) main{min-height:calc(100vh - 76px)!important;max-width:1180px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;padding:12px 22px 36px!important}
@@ -1765,13 +1765,24 @@ html[data-jf-theme="aero"] body:not(.jf-in-room) .jf-topbar .brand{filter:drop-s
     setTimeout(()=>toast.hidden=true,6500);toast.onclick=()=>toast.hidden=true;
   }}catch(_){}
   let pendingDeepLink=/^[a-zA-Z0-9_-]{1,40}$/.test(location.pathname.slice(1))?location.pathname.slice(1):null;
+  const hasRoomDeepLink=Boolean(pendingDeepLink);
+  let pendingDeepLinkAutoJoin="";
   function handleDeepLink(){
     if(!pendingDeepLink||!socket.connected)return;
     const name=pendingDeepLink;pendingDeepLink=null;
     fetch("/api/room-status/"+encodeURIComponent(name),{cache:"no-store"}).then(r=>r.json()).then(data=>{
       if(!data.exists){setStatus("Essa sala não está ativa no momento.");return;}
-      if(data.passwordProtected){openJoinRoomModal();$("jfExistingRoomName").value=name;}
-      else joinRoom(name,"");
+      if(data.passwordProtected){
+        let savedPassword="";
+        try{savedPassword=sessionStorage.getItem("jfSpotifyReturnPassword")||"";}catch(_){}
+        if(savedPassword){
+          pendingDeepLinkAutoJoin=name;
+          joinRoom(name,savedPassword);
+        }else{
+          openJoinRoomModal();
+          $("jfExistingRoomName").value=name;
+        }
+      }else joinRoom(name,"");
     }).catch(()=>setStatus("Não foi possível consultar a sala."));
   }
   let room = "noite";
@@ -1824,6 +1835,20 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
   function setStatus(message, ok = false) {
     $("status").textContent = message;
     $("dot").className = ok ? "dot ok" : "dot";
+  }
+  let jfInitialOAuthStatusMessage="";
+  const jfAuthReturnParams=new URLSearchParams(location.search);
+  const jfAccountReturn=jfAuthReturnParams.get("account");
+  const jfAdminReturn=jfAuthReturnParams.get("admin");
+  if(["connected","denied"].includes(jfAccountReturn)||["connected","denied"].includes(jfAdminReturn)){
+    if(jfAccountReturn==="connected")jfInitialOAuthStatusMessage="Conta Google conectada.";
+    else if(jfAccountReturn==="denied")jfInitialOAuthStatusMessage="Conexão com o Google cancelada.";
+    else if(jfAdminReturn==="connected")jfInitialOAuthStatusMessage="Acesso administrativo confirmado.";
+    else if(jfAdminReturn==="denied")jfInitialOAuthStatusMessage="Acesso administrativo não autorizado ou cancelado.";
+    jfAuthReturnParams.delete("account");
+    jfAuthReturnParams.delete("admin");
+    const jfRemainingAuthQuery=jfAuthReturnParams.toString();
+    history.replaceState(history.state,"",location.pathname+(jfRemainingAuthQuery?"?"+jfRemainingAuthQuery:"")+location.hash);
   }
   function jfUpdateRoomView() {
     document.body.classList.toggle("jf-in-room", joined);
@@ -1995,10 +2020,13 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
     }finally{jfSavingFavorite=false;jfUpdateFavoriteButton();}
   }
   $("spotifyFavorite").addEventListener("click",jfFavoriteCurrentTrack);
-  $("spotifyConnect").addEventListener("click",()=>{
+  $("spotifyConnect").addEventListener("click",event=>{
+    event.preventDefault();
+    const returnTo=location.pathname+location.search+location.hash;
     if(joined&&document.body.classList.contains("jf-tv-open")){
       try{sessionStorage.setItem("jfOpenTvAfterJoin","1");}catch(_){}
     }
+    location.assign("/spotify/login?returnTo="+encodeURIComponent(returnTo));
   });
   async function refreshSpotifyStatus() {
     try {
@@ -2017,19 +2045,27 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
         if (spotifyPollTimer) clearInterval(spotifyPollTimer);
         spotifyPollTimer = null;
       }
-      if (new URLSearchParams(location.search).get('spotify') === 'connected') {
-        history.replaceState({}, '', location.pathname);
-        $("spotifyStatus").textContent = 'Spotify conectado! Deixe uma música tocando e inicie a transmissão.';
-        const restoreSpotifyRoom=()=>{
-          let returnRoom="",returnPassword="";
-          try{returnRoom=sessionStorage.getItem("jfSpotifyReturnRoom")||"";returnPassword=sessionStorage.getItem("jfSpotifyReturnPassword")||"";}catch(_){}
-          if(returnRoom&&!joined&&socket.connected){
-            try{sessionStorage.removeItem("jfSpotifyReturnRoom");sessionStorage.removeItem("jfSpotifyReturnPassword");}catch(_){}
-            joinRoom(returnRoom,returnPassword);
-          }
-        };
-        if(socket.connected) restoreSpotifyRoom();
-        else socket.once("connect",restoreSpotifyRoom);
+      const returnParams=new URLSearchParams(location.search);
+      const spotifyResult=returnParams.get("spotify");
+      if(spotifyResult){
+        returnParams.delete("spotify");
+        const remainingQuery=returnParams.toString();
+        history.replaceState(history.state,"",location.pathname+(remainingQuery?"?"+remainingQuery:"")+location.hash);
+        if(spotifyResult==="connected"){
+          $("spotifyStatus").textContent="Spotify conectado! Deixe uma música tocando para mostrar a faixa no player.";
+          const restoreSpotifyRoom=()=>{
+            let returnRoom="",returnPassword="";
+            try{returnRoom=sessionStorage.getItem("jfSpotifyReturnRoom")||"";returnPassword=sessionStorage.getItem("jfSpotifyReturnPassword")||"";}catch(_){}
+            if(returnRoom&&!joined&&socket.connected&&!hasRoomDeepLink){
+              try{sessionStorage.removeItem("jfSpotifyReturnRoom");sessionStorage.removeItem("jfSpotifyReturnPassword");}catch(_){}
+              joinRoom(returnRoom,returnPassword);
+            }
+          };
+          if(socket.connected)restoreSpotifyRoom();
+          else socket.once("connect",restoreSpotifyRoom);
+        }else if(spotifyResult==="denied"){
+          $("spotifyStatus").textContent="Conexão com o Spotify cancelada. Sua sala continua aberta.";
+        }
       }
     } catch (_) { $("spotifyStatus").textContent = 'Não foi possível verificar a conexão com o Spotify.'; }
   }
@@ -2345,12 +2381,29 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
     if (event.key === "Escape" && !joinModal.hidden) closeJoinRoomModal();
   });
 
-  socket.on('connect', () => { setStatus('Conectado ao servidor. Entre ou crie uma sala.', true); handleDeepLink(); $("help").textContent = 'Use o mesmo nome da sala em todos os aparelhos. Para criar uma sala nova, use “Criar sala” e compartilhe o nome.'; enableControls(); });
+  socket.on('connect', () => {
+    setStatus(jfInitialOAuthStatusMessage||'Conectado ao servidor. Entre ou crie uma sala.', true);
+    jfInitialOAuthStatusMessage="";
+    handleDeepLink();
+    $("help").textContent='Use o mesmo nome da sala em todos os aparelhos. Para criar uma sala nova, use “Criar sala” e compartilhe o nome.';
+    enableControls();
+  });
+  if(socket.connected&&jfInitialOAuthStatusMessage){setStatus(jfInitialOAuthStatusMessage,true);jfInitialOAuthStatusMessage="";}
+  if(socket.connected)handleDeepLink();
   socket.on('connect_error', error => { joined = false; jfUpdateRoomView(); resetSession(); enableControls(); setStatus('Não foi possível conectar ao servidor.'); $("help").textContent = 'Confira a hospedagem/servidor e abra a aplicação por HTTP/HTTPS, não pelo arquivo HTML. ' + (error?.message || ''); });
   socket.on('disconnect', () => { shareWrap.hidden=true; window.dispatchEvent(new Event("jf-dance-room-left")); jfRoomOwnerId=null; jfRoomOwner=false; joined = false; jfUpdateRoomView(); jfRenderMiniDj(null); resetSession(); $("roomCount").textContent = 'Desconectado do servidor.'; enableControls(); setStatus('Conexão perdida. Reconecte e entre na sala novamente.'); });
   socket.on('join-error', ({message}) => {
     const errorMessage = message || 'Não foi possível entrar na sala.';
-    if (!joinModal.hidden) {
+    if(pendingDeepLinkAutoJoin){
+      const retryRoom=pendingDeepLinkAutoJoin;
+      pendingDeepLinkAutoJoin="";
+      try{sessionStorage.removeItem("jfSpotifyReturnPassword");}catch(_){}
+      openJoinRoomModal();
+      $("jfExistingRoomName").value=retryRoom;
+      $("jfExistingRoomPassword").value="";
+      $("jfJoinRoomError").textContent=errorMessage+" Digite a senha novamente.";
+      $("jfConfirmJoinRoom").disabled=false;
+    }else if (!joinModal.hidden) {
       $("jfJoinRoomError").textContent = errorMessage;
       $("jfConfirmJoinRoom").disabled = false;
     }
@@ -2361,6 +2414,7 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
     // If this landing page is inside the Junto.TV subpage iframe, promote the newly joined room to the top-level app.
     if(window.parent!==window){try{window.parent.postMessage({type:"jf-tv-child-room-joined",room:joinedRoom},location.origin);}catch(_){}}
     if (joined && room !== joinedRoom) resetSession();
+    pendingDeepLinkAutoJoin="";
     joined = true; room = joinedRoom; shareWrap.hidden=false; if(location.pathname!=="/"+encodeURIComponent(joinedRoom))history.pushState({jfRoom:joinedRoom}, "", "/"+encodeURIComponent(joinedRoom)); jfRoomOwnerId=ownerId; jfSyncRoomOwnership(); try { sessionStorage.setItem("jfSpotifyReturnRoom", joinedRoom); } catch (_) {} jfUpdateRoomView(); $("room").value = room; $("jfExistingRoomPassword").value = ""; $("jfConfirmJoinRoom").disabled = false; closeJoinRoomModal(); socket.emit("suggestion-settings",{room,enabled:jfSuggestionEnabled}); jfUpdateSuggestionControls();
     setStatus(`Você entrou na sala “${room}”. Compartilhe o nome com os ouvintes.`, true);
     $("roomCount").textContent = `Sala: ${room} · participantes conectados: ${existingPeers.length + 1}`;
@@ -3577,7 +3631,10 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
   logout.hidden=!data.admin;wrap.hidden=!data.admin;
   if(data.admin){check.checked=sessionStorage.getItem("jf-admin-skin")==="capitao-patria";apply(check.checked?"capitao-patria":"default");window.dispatchEvent(new CustomEvent("jf-admin-skin-changed",{detail:{skin:check.checked?"capitao-patria":"default"}}));}
  }).catch(()=>{status.textContent="Não foi possível verificar o administrador";login.hidden=false;entry.hidden=false;});
- login.addEventListener("click",()=>{location.href="/auth/github";});
+ login.addEventListener("click",()=>{
+  const returnTo=location.pathname+location.search+location.hash;
+  location.assign("/auth/github?returnTo="+encodeURIComponent(returnTo));
+ });
  logout.addEventListener("click",async()=>{await fetch("/api/admin/logout",{method:"POST"});sessionStorage.removeItem("jf-admin-skin");location.reload();});
  check.addEventListener("change",async()=>{
   const skin=check.checked?"capitao-patria":"default";

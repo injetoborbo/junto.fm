@@ -6,6 +6,8 @@ const crypto = require("crypto");
 const fs = require("fs");
 const sendChat = require("./chat-bandwidth");
 const {createSimiosGames}=require("./simios-games");
+const {safeSpotifyReturnTo,spotifyReturnLocation}=require("./spotify-oauth-return");
+const {sealOAuthState,openOAuthState}=require("./oauth-state-cookie");
 
 // Carrega variáveis de um arquivo .env local sem exigir dependências extras.
 try {
@@ -44,16 +46,17 @@ const roomQueueJobs = new Map(); // Serializa pedidos por sala; respeita a ordem
 const SPOTIFY_SCOPES = "user-read-currently-playing user-read-playback-state user-library-modify user-modify-playback-state";
 
 function cookieValue(req, name) {
-  const cookies = String(req.headers.cookie || "").split(";");
-  for (const cookie of cookies) {
-    const [key, ...rest] = cookie.trim().split("=");
-    if (key === name) return decodeURIComponent(rest.join("="));
+  for (const part of String(req.headers.cookie || "").split(";")) {
+    const index = part.indexOf("=");
+    if (index < 0 || part.slice(0,index).trim() !== name) continue;
+    const raw = part.slice(index + 1).trim();
+    try { return decodeURIComponent(raw); } catch (_) { return raw; }
   }
   return "";
 }
 // A sessão na memória some quando o Render reinicia. Um cookie criptografado
 // permite restaurar somente a conexão Spotify deste navegador, sem expor tokens.
-const spotifyCookieSecret=String(process.env.SPOTIFY_SESSION_SECRET||"");
+const spotifyCookieSecret=String(process.env.SPOTIFY_SESSION_SECRET||process.env.SPOTIFY_OAUTH_STATE_SECRET||"");
 const spotifyCookieKey=spotifyCookieSecret.length>=32
   ?crypto.createHash("sha256").update("junto.fm.spotify.v1:").update(spotifyCookieSecret).digest()
   :null;
@@ -110,6 +113,14 @@ function getSession(req, res, create = false) {
   if(session?.refreshToken&&res)saveSpotifyCookie(req,res,session);
   return session||null;
 }
+function spotifyOAuthStateCookieName(state) {
+  return /^[a-f0-9]{48}$/.test(String(state || "")) ? "junto_spotify_state_" + state : "";
+}
+function setSpotifyOAuthStateCookie(req,res,state,value,maxAge=600){
+  const name=spotifyOAuthStateCookieName(state);
+  if(!name)return;
+  appendSpotifyCookie(res,name+"="+encodeURIComponent(value)+"; HttpOnly; SameSite=Lax; Path=/; Max-Age="+maxAge+spotifySecureCookie(req));
+}
 function spotifyRedirectUri(req) {
   if (SPOTIFY_REDIRECT_URI) return SPOTIFY_REDIRECT_URI;
   const proto = req.headers["x-forwarded-proto"] || req.protocol;
@@ -153,8 +164,16 @@ require("./listening-leaderboard")(app,io,roomTransmitters,accountAuth.ready,ach
 const socialFeed=require("./social-feed")(app,accountAuth);
 // Visitantes continuam recebendo a landing page estática original; sessões válidas vão ao feed.
 app.get("/",async(req,res,next)=>{
-  try{if(await accountAuth.accountFromRequest(req))return res.redirect(302,"/feed");}
-  catch(_){}
+  try{
+    if(await accountAuth.accountFromRequest(req)){
+      const forwarded=new URLSearchParams();
+      if(["connected","denied"].includes(req.query.account))forwarded.set("account",req.query.account);
+      if(["connected","denied"].includes(req.query.admin))forwarded.set("admin",req.query.admin);
+      if(req.query.email_verified==="1")forwarded.set("email_verified","1");
+      const query=forwarded.toString();
+      return res.redirect(302,"/feed"+(query?"?"+query:""));
+    }
+  }catch(_){}
   return next();
 });
 require("./static-bandwidth")(app, path.join(__dirname, "public"));
@@ -201,14 +220,20 @@ app.get("/api/turn/ice-servers", async (_req, res) => {
 });
 
 app.get("/api/spotify/status", (req, res) => {
+  res.set("Cache-Control","no-store");
   res.json({ configured: Boolean(SPOTIFY_CLIENT_ID), connected: Boolean(getSession(req, res)?.refreshToken) });
 });
 app.get("/spotify/login", (req, res) => {
+  res.set("Cache-Control","no-store");
+  res.set("Pragma","no-cache");
   if (!SPOTIFY_CLIENT_ID) return res.status(503).send("Spotify não configurado. Defina SPOTIFY_CLIENT_ID no ambiente do servidor.");
   const verifier = crypto.randomBytes(48).toString("base64url");
   const challenge = crypto.createHash("sha256").update(verifier).digest("base64url");
   const state = crypto.randomBytes(24).toString("hex");
-  spotifyAuthStates.set(state, { verifier, createdAt: Date.now() });
+  const pendingState={state,verifier,createdAt:Date.now(),returnTo:safeSpotifyReturnTo(req.query.returnTo)};
+  spotifyAuthStates.set(state,pendingState);
+  const stateCookie=sealOAuthState(pendingState,spotifyCookieSecret,"spotify")||state;
+  setSpotifyOAuthStateCookie(req,res,state,stateCookie);
   for (const [key, value] of spotifyAuthStates) if (Date.now() - value.createdAt > 10 * 60 * 1000) spotifyAuthStates.delete(key);
   const url = new URL("https://accounts.spotify.com/authorize");
   url.search = new URLSearchParams({
@@ -218,11 +243,21 @@ app.get("/spotify/login", (req, res) => {
   res.redirect(url.toString());
 });
 app.get("/spotify/callback", async (req, res) => {
+  res.set("Cache-Control","no-store");
+  res.set("Pragma","no-cache");
   const { code, state, error } = req.query;
-  const pending = spotifyAuthStates.get(String(state || ""));
-  spotifyAuthStates.delete(String(state || ""));
-  if (error) return res.redirect("/?spotify=denied");
-  if (!code || !pending || Date.now() - pending.createdAt > 10 * 60 * 1000) return res.status(400).send("Autorização do Spotify inválida ou expirada. Tente conectar novamente.");
+  const stateValue=String(state||"");
+  const memoryPending=spotifyAuthStates.get(stateValue);
+  spotifyAuthStates.delete(stateValue);
+  const stateCookieName=spotifyOAuthStateCookieName(stateValue);
+  const stateCookie=stateCookieName?cookieValue(req,stateCookieName):"";
+  if(stateCookieName)appendSpotifyCookie(res,stateCookieName+"=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0"+spotifySecureCookie(req));
+  const cookiePending=openOAuthState(stateCookie,spotifyCookieSecret,"spotify",stateValue);
+  const pending=cookiePending||(stateCookie===stateValue?memoryPending:null);
+  if (!pending || Date.now() - pending.createdAt > 10 * 60 * 1000)
+    return res.status(400).send("Autorização do Spotify inválida ou expirada. Inicie a conexão neste navegador.");
+  if (error) return res.redirect(303,spotifyReturnLocation(pending.returnTo,"denied"));
+  if (!code) return res.status(400).send("Código de autorização ausente.");
   try {
     const tokens = await spotifyTokenRequest({
       client_id: SPOTIFY_CLIENT_ID, grant_type: "authorization_code", code: String(code),
@@ -234,7 +269,7 @@ app.get("/spotify/callback", async (req, res) => {
     session.refreshToken = tokens.refresh_token || session.refreshToken;
     session.expiresAt = Date.now() + (tokens.expires_in || 3600) * 1000;
     saveSpotifyCookie(req,res,session);
-    res.redirect("/?spotify=connected");
+    res.redirect(spotifyReturnLocation(pending.returnTo, "connected"));
   } catch (err) {
     console.error("Erro no OAuth Spotify:", err.message);
     res.status(502).send("Não foi possível conectar ao Spotify. Confira o Client ID e a Redirect URI e tente novamente.");
@@ -284,6 +319,7 @@ app.post("/api/spotify/save-track", async (req, res) => {
 });
 
 app.get("/api/spotify/now-playing", async (req, res) => {
+  res.set("Cache-Control","no-store");
   try {
     if (!SPOTIFY_CLIENT_ID) return res.status(503).json({ error: "Spotify ainda não foi configurado pelo administrador." });
     const token = await validSpotifyAccessToken(getSession(req, res),req,res);
