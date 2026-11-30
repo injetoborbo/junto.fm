@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "test:tv": "node --test tests/junto-tv*.test.js tests/archive-video.test.js",
-    "test:rooms": "node --test tests/personal-rooms.test.js tests/spotify-room-player.test.js",
+    "test:rooms": "node --test tests/personal-rooms.test.js tests/spotify-room-player.test.js tests/spotify-oauth-return.test.js",
     "build": "node scripts/precompress-assets.js",
     "postinstall": "npm run build",
     "test:community": "node --test tests/community-social.test.js tests/account-username.test.js tests/social-feed.test.js"
