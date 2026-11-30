@@ -1223,8 +1223,8 @@ html[data-jf-theme="aero"] body:not(.jf-in-room) .jf-topbar .brand{filter:drop-s
       <div class="jf-track-content">
         <div class="jf-track-info">
           <div class="track-kicker" id="trackKicker">✦ NOW PLAYING</div>
-          <h3 class="track-title" id="trackTitle">A música aparece aqui</h3>
-          <p class="track-artist" id="trackArtist">Aguardando informações da faixa do DJ</p>
+          <h3 class="track-title" id="trackTitle">Sem música no momento</h3>
+          <p class="track-artist" id="trackArtist">Conecte o Spotify para mostrar a faixa atual</p>
           <p class="track-album" id="trackAlbum">JUNTO.FM · Y2K RADIO</p>
           <div class="progress-wrap" role="progressbar" aria-label="Progresso da música" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="trackProgress"><div class="progress-fill" id="trackProgressFill"></div></div>
           <div class="track-times"><span id="trackElapsed">0:00</span><span id="trackDuration">0:00</span></div>
@@ -1966,8 +1966,8 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
       jfLoadLyrics(null);
       $("spotifyFavorite").textContent = "♡ Favoritar música";
       $("spotifyFavoriteStatus").textContent = "";
-      $("trackTitle").textContent = "A música aparece aqui";
-      $("trackArtist").textContent = "Aguardando informações da faixa do DJ";
+      $("trackTitle").textContent = "Sem música no momento";
+      $("trackArtist").textContent = "Conecte o Spotify para mostrar a faixa atual";
       $("trackAlbum").textContent = "JUNTO.FM · Y2K RADIO";
       $("trackArt").hidden = true; $("trackArt").removeAttribute("src"); $("trackPlaceholder").hidden = false;
       $("trackProgressFill").style.width = "0%"; $("trackElapsed").textContent = "0:00"; $("trackDuration").textContent = "0:00";
@@ -3657,7 +3657,7 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
 <script defer src="/junto-tv-link.js?v=windows-tv-player-5"></script>
 <link rel="stylesheet" href="/junto-tv-mobile.css?v=1">
 <script defer src="/junto-tv-mobile.js?v=1"></script>
-<script defer src="/junto-tv.js?v=windows-tv-spotify-shell-1"></script>
+<script defer src="/junto-tv.js?v=windows-tv-spotify-shell-2"></script>
 <script defer src="/chat-resize.js?v=y2k-resize-1"></script>
 <script defer src="/community-social.js?v=1"></script>
 <script defer src="/community-classics-profile.js?v=1"></script>
