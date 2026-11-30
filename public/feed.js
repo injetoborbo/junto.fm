@@ -6,9 +6,12 @@
   const returnParams=new URLSearchParams(location.search);
   const emailVerified=returnParams.get("email_verified")==="1";
   const accountConnected=returnParams.get("account")==="connected";
-  if(emailVerified||accountConnected){
+  const adminConnected=returnParams.get("admin")==="connected";
+  const adminDenied=returnParams.get("admin")==="denied";
+  if(emailVerified||accountConnected||adminConnected||adminDenied){
     returnParams.delete("email_verified");
     returnParams.delete("account");
+    returnParams.delete("admin");
     const query=returnParams.toString();
     history.replaceState(history.state,"",location.pathname+(query?"?"+query:"")+location.hash);
   }
@@ -153,6 +156,8 @@
     return loadFeed().then(()=>{
       if(emailVerified)feedStatus.textContent="E-mail confirmado! Sua conta está pronta para usar.";
       else if(accountConnected)feedStatus.textContent="Conta conectada. Boas-vindas à galera!";
+      else if(adminConnected)feedStatus.textContent="Acesso administrativo confirmado.";
+      else if(adminDenied)feedStatus.textContent="Acesso administrativo não autorizado ou cancelado.";
     });
   }).catch(error=>{feedStatus.textContent=error.message;});
 })();
