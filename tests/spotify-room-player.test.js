@@ -17,6 +17,9 @@ test("Spotify controls sit beside the room player and are not duplicated below l
   assert.match(index,/♫ Conectar Spotify/);
   assert.match(index,/Desconectar Spotify/);
   assert.doesNotMatch(index,/Somente o DJ precisa vincular Spotify/);
+  assert.doesNotMatch(index,/jfDjSpotifyNote/,"Removed note must not leave a null DOM reference");
+  assert.match(index,/body\.jf-in-room #audioDiagnostics/);
+  assert.match(index,/body\.jf-in-room #jfCaptureHelp/);
 });
 
 test("Room owner gets Spotify metadata as soon as connected, without starting audio capture",()=>{
