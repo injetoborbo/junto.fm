@@ -1,0 +1,37 @@
+"use strict";
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+
+const tv=fs.readFileSync(path.join(__dirname,"../public/junto-tv.js"),"utf8");
+const shell=fs.readFileSync(path.join(__dirname,"../public/windows-xp-shell.css"),"utf8");
+const theme=fs.readFileSync(path.join(__dirname,"../public/theme-bridge.js"),"utf8");
+const index=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
+
+test("Junto.TV places the existing Spotify connect controls in the visible media window",()=>{
+  assert.equal((tv.match(/id="jfTvSpotifyControls"/g)||[]).length,1);
+  assert.match(tv,/const tvSpotifyNode=\$\("jfDjSpotifyOptions"\)/);
+  assert.match(tv,/spotifyDock\.appendChild\(tvSpotifyNode\)/);
+  assert.match(tv,/tvSpotifyAnchor\.parentNode\.insertBefore\(tvSpotifyNode,tvSpotifyAnchor\)/);
+  assert.match(tv,/#jfTvOverlay #jfDjSpotifyOptions\[hidden\]\{display:none!important\}/);
+  assert.equal((index.match(/id="jfDjSpotifyOptions"/g)||[]).length,1);
+  assert.match(index,/♫ Conectar Spotify/);
+  assert.match(index,/Desconectar Spotify/);
+});
+
+test("Connecting Spotify from Junto.TV reopens the TV after OAuth returns to the room",()=>{
+  assert.match(index,/sessionStorage\.setItem\("jfOpenTvAfterJoin","1"\)/);
+  assert.match(tv,/sessionStorage\.getItem\("jfOpenTvAfterJoin"\)==="1"/);
+  assert.match(tv,/if\(reopen\)requestAnimationFrame\(openTv\)/);
+});
+
+test("Windows XP Junto.TV shell uses blue-neutral surfaces instead of its old olive palette",()=>{
+  const start=shell.indexOf("#jfTvOverlay .jf-tv-workspace{");
+  const end=shell.indexOf("#jfTvOverlay.jf-tv-windowed{",start);
+  assert.ok(start>=0&&end>start,"Junto.TV shell style section must exist");
+  const styles=shell.slice(start,end);
+  assert.doesNotMatch(styles,/#d7e0d9|#e8edda|#dce4d2|#e8ecd9|#f8fbf4|#e0eadb|#52644e|#465c37|#334b36|#354b3a|#64725e|#f7f6ed|#dfe4d6|#526650|#64736e|#556b57/i);
+  assert.match(styles,/grid-template-rows:auto auto minmax\(180px,1fr\) auto auto auto/);
+  assert.match(theme,/page = "#d5e5f5"; panel = "#ece9d8"; surface = "#ffffff"; soft = "#e2edf8"/);
+});
