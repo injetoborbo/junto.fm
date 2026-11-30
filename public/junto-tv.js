@@ -155,7 +155,7 @@
   }
   function placeChatInTv(){
     const destination=overlay.querySelector(".jf-tv-chat-side");
-    if(!destination)return;
+    if(!destination||typeof destination.appendChild!=="function")return;
     const launcher=$("jfChatLauncher"),chat=$("jfChatWindow");
     if(launcher){destination.appendChild(launcher);launcher.hidden=false;}
     if(chat){destination.appendChild(chat);chat.hidden=false;}
