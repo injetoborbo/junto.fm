@@ -2,7 +2,7 @@
 
 const ORIGIN = "https://junto-return.invalid";
 const DEFAULT_RETURN_TO = "/feed";
-const PAGE_PATHS = new Set(["/feed", "/quartos", "/mural", "/comunidades"]);
+const PAGE_PATHS = new Set(["/", "/feed", "/quartos", "/mural", "/comunidades"]);
 const RESERVED_SEGMENTS = new Set([
   "api", "auth", "spotify", "socket.io", "health", "assets", "static",
   "admin", "login", "logout", "callback"
