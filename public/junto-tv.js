@@ -128,10 +128,11 @@
     const sources=[$("jfTopAvatar"),$("jfAvatarPreview")].filter(img=>img&&!img.hidden&&img.src);
     const avatar=$("jfTvUserAvatar"),fallback=$("jfTvUserAvatarFallback");
     if(avatar&&sources.length){avatar.src=sources[0].src;avatar.hidden=false;if(fallback)fallback.hidden=true;}
-    else if(avatar){avatar.removeAttribute("src");avatar.hidden=true;if(fallback)fallback.hidden=false;}
+    else if(avatar){avatar.src="";avatar.hidden=true;if(fallback)fallback.hidden=false;}
   }
   function placeChatInTv(){
-    const side=overlay.querySelector(".jf-tv-chat-side");
+    const side=typeof overlay.querySelector==="function"?overlay.querySelector(".jf-tv-chat-side"):null;
+    if(!side||typeof side.appendChild!=="function")return;
     for(const node of tvChatNodes){side.appendChild(node);node.hidden=false;}
     if($("jfChatHeading"))$("jfChatHeading").textContent="Chat da Junto.TV";
     const sub=$("jfChatWindow")?.querySelector(".jf-chat-subheading");if(sub)sub.textContent="Converse com quem está assistindo";
