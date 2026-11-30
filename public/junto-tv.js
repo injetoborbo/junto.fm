@@ -157,7 +157,7 @@
     const destination=overlay.querySelector(".jf-tv-chat-side");
     if(!destination||typeof destination.appendChild!=="function")return;
     const launcher=$("jfChatLauncher"),chat=$("jfChatWindow");
-    if(launcher){destination.appendChild(launcher);launcher.hidden=false;}
+    if(launcher){destination.appendChild(launcher);launcher.hidden=false;launcher.setAttribute("aria-expanded","true");launcher.setAttribute("aria-label","Fechar chat da sala");launcher.title="Fechar chat da sala";}
     if(chat){destination.appendChild(chat);chat.hidden=false;}
     if($("jfChatHeading"))$("jfChatHeading").textContent="Chat da Junto.TV";
     const sub=chat?.querySelector(".jf-chat-subheading");if(sub)sub.textContent="Converse com quem está assistindo";
@@ -165,6 +165,7 @@
   }
   function restoreChatFromTv(){
     for(const [node,anchor] of tvChatAnchors){if(anchor.parentNode)anchor.parentNode.insertBefore(node,anchor);node.hidden=tvChatOriginalHidden.get(node)??node.hidden;}
+    const launcher=$("jfChatLauncher"),chat=$("jfChatWindow");if(launcher){const open=Boolean(chat&&!chat.hidden);launcher.setAttribute("aria-expanded",String(open));launcher.setAttribute("aria-label",open?"Fechar chat da sala":"Abrir chat da sala");launcher.title=open?"Fechar chat da sala":"Abrir chat da sala";}
     if($("jfChatHeading"))$("jfChatHeading").textContent=originalChatHeading;
     const sub=$("jfChatWindow")?.querySelector(".jf-chat-subheading");if(sub)sub.textContent=originalChatSubheading;
   }
