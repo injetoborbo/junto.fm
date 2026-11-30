@@ -318,7 +318,7 @@
     for(const node of tvMusicNodes)dock.appendChild(node);
     if(tvTrackTitle&&$("jfTvNowPlaying"))$("jfTvNowPlaying").appendChild(tvTrackTitle);
     if(tvTrackArtist&&$("jfTvNowArtist"))$("jfTvNowArtist").appendChild(tvTrackArtist);
-    if(tvMiniDj&&$("jfTvDjDock"))$("jfTvDjDock").appendChild(tvMiniDj);
+    if(tvMiniDj&&$("jfTvDjDock")){$("jfTvDjDock").appendChild(tvMiniDj);tvMiniDj.hidden=false;}
     if(tvSpotifyNode&&spotifyDock)spotifyDock.appendChild(tvSpotifyNode);
     if(tvLyricsNode&&side)side.appendChild(tvLyricsNode);
   }
