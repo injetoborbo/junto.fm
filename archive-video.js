@@ -23,18 +23,22 @@ async function resolveArchiveVideo(request, fetchImpl = globalThis.fetch) {
   const metadata = JSON.parse(text);
   if (metadata.is_dark || !Array.isArray(metadata.files)) throw new Error("Essa coleção do Archive.org não está disponível.");
   const files = new Set(metadata.files.filter(f => f.private !== true && f.private !== "true").map(f => f.name));
-  // Preserve literal '+' when it is actually part of the filename. The theater
-  // also shares paths with '+' standing for spaces, unlike direct download URLs.
-  const names = [request.filename, request.filename.replace(/\+/g, " ")];
+  // Preserve literal '+' and also try Archive's '+'-as-space convention.
+  // Prefer the exact uploaded file: .ia.mp4 derivatives can be much lower
+  // resolution/bitrate than the original. Fall back to the compatible
+  // derivative only when the requested file is not present.
+  const names = [...new Set([request.filename, request.filename.replace(/\+/g, " ")])];
+  const candidates = [];
   for (const name of names) {
-    const derivative = /(?<!\.ia)\.mp4$/i.test(name) ? name.replace(/\.mp4$/i, ".ia.mp4") : name;
-    for (const candidate of [derivative, name]) {
-      if (!files.has(candidate) || !/\.(mp4|webm|m3u8)$/i.test(candidate)) continue;
-      return {
-        url: "https://archive.org/download/" + encodeURIComponent(request.item) + "/" + candidate.split("/").map(encodeURIComponent).join("/"),
-        format: /\.m3u8$/i.test(candidate) ? "hls" : "direct"
-      };
-    }
+    candidates.push(name);
+    if (/(?<!\.ia)\.mp4$/i.test(name)) candidates.push(name.replace(/\.mp4$/i, ".ia.mp4"));
+  }
+  for (const candidate of [...new Set(candidates)]) {
+    if (!files.has(candidate) || !/\.(mp4|webm|m3u8)$/i.test(candidate)) continue;
+    return {
+      url: "https://archive.org/download/" + encodeURIComponent(request.item) + "/" + candidate.split("/").map(encodeURIComponent).join("/"),
+      format: /\.m3u8$/i.test(candidate) ? "hls" : "direct"
+    };
   }
   throw new Error("O episódio não foi encontrado nessa coleção. Copie o link do arquivo na lista de downloads do Archive.org.");
 }
