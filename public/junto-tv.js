@@ -363,7 +363,7 @@
   }
   $("jfTvClose").onclick=closeTv;
   $("jfTvWindowClose").onclick=closeTv;
-  window.addEventListener("jf-dance-room-left",()=>{if(opened)closeTv();});
+  window.addEventListener?.("jf-dance-room-left",()=>{if(opened)closeTv();});
   $("jfTvMinimize").onclick=()=>overlay.classList.toggle("jf-tv-minimized");
   const findTvControl=selector=>{const node=typeof overlay.querySelector==="function"?overlay.querySelector(selector):null;return node&&typeof node.addEventListener==="function"?node:null;};
   findTvControl("[data-jf-tv-minimize]")?.addEventListener("click",()=>overlay.classList.toggle("jf-tv-minimized"));
