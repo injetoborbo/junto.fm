@@ -5,6 +5,7 @@ const {promisify}=require("util");
 const scrypt=promisify(crypto.scrypt);
 const {normalizeUsername,isValidUsername}=require("./username-rules");
 const {safeAppReturnTo,returnWithStatus}=require("./oauth-return");
+const {sealOAuthState,openOAuthState}=require("./oauth-state-cookie");
 
 module.exports=function setupAccounts(app){
   const clientId=process.env.GOOGLE_CLIENT_ID||"";
@@ -179,8 +180,10 @@ module.exports=function setupAccounts(app){
   app.get("/auth/google",async(req,res)=>{
     if(!enabled||!await ready)return res.status(503).send("Login Google ainda não configurado.");
     const state=crypto.randomBytes(24).toString("hex");
-    states.set(state,{expires:Date.now()+600000,returnTo:safeAppReturnTo(req.query.returnTo,"/feed")});
-    setCookie(req,res,"junto_google_state_"+state,state,600);
+    const pendingState={state,createdAt:Date.now(),expires:Date.now()+600000,returnTo:safeAppReturnTo(req.query.returnTo,"/feed")};
+    states.set(state,pendingState);
+    const stateCookie=sealOAuthState(pendingState,secret,"google")||state;
+    setCookie(req,res,"junto_google_state_"+state,stateCookie,600);
     const url=new URL("https://accounts.google.com/o/oauth2/v2/auth");
     url.search=new URLSearchParams({client_id:clientId,redirect_uri:redirectUri(req),response_type:"code",scope:"openid",state,prompt:"select_account"}).toString();
     res.redirect(url.toString());
@@ -189,9 +192,13 @@ module.exports=function setupAccounts(app){
     const state=String(req.query.state||"");
     const pending=states.get(state);states.delete(state);
     const stateCookieName=/^[a-f0-9]{48}$/.test(state)?"junto_google_state_"+state:"";
-    const cookieState=stateCookieName?cookie(req,stateCookieName):"";
+    const stateCookie=stateCookieName?cookie(req,stateCookieName):"";
     if(stateCookieName)setCookie(req,res,stateCookieName,"",0);
-    if(!pending||pending.expires<Date.now()||cookieState!==state)return res.status(400).send("Login inválido ou expirado.");
+    const fromCookie=openOAuthState(stateCookie,secret,"google",state);
+    const fromMemory=stateCookie===state?pending:null;
+    const validPending=fromCookie||fromMemory;
+    if(!validPending||validPending.expires<Date.now())return res.status(400).send("Login inválido ou expirado.");
+    const pending=validPending;
     if(typeof req.query.error==="string")return res.redirect(303,returnWithStatus(pending.returnTo,"account","denied","/feed"));
     if(typeof req.query.code!=="string")return res.status(400).send("Código de login ausente.");
     try{
