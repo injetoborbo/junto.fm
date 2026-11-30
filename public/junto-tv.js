@@ -150,7 +150,7 @@
     target.click();
   }
   const stage=$("jfTvStreamVideo"), frame=$("jfTvYoutubeFrame"), ytWrapper=$("jfTvYoutubeWrapper"), pauseShield=$("jfTvYoutubeShield");
-  const roomPath=decodeURIComponent(window.location.pathname.split("/").filter(Boolean).pop()||"");
+  const roomPath=decodeURIComponent((window.location?.pathname||"").split("/").filter(Boolean).pop()||"");
   // A TV script is loaded with defer after the room socket may already have emitted joined-room.
   // Treat a /sala-* route as an active room so the launch control cannot remain disabled forever.
   let joined=document.body.classList.contains("jf-in-room")||/^sala(?:-|\/)/i.test(roomPath), room="", ownerId=null, state=null, currentTab="youtube";
