@@ -51,13 +51,13 @@ function setup({guest=false,provideAudio=true,deferCapture=false,failConnect=fal
   return{el,events,outbound,rooms,videos,contexts,get constraints(){return captureConstraints;},get stream(){return stream;},resolveCapture:()=>resolveCapture()};
 }
 
-test("Tela publica áudio/vídeo uma vez no LiveKit com perfil 1080p/30 e 3 Mbps",async()=>{
+test("Tela publica áudio/vídeo uma vez no LiveKit com perfil 1080p/30 equilibrado",async()=>{
   const app=setup();await app.el("jfTvStartGame").onclick();
   assert.equal(app.constraints.video.width.ideal,1920);assert.equal(app.constraints.video.frameRate.max,30);
   assert.equal(app.constraints.audio,true);assert.equal(app.constraints.systemAudio,"include");
   const room=app.rooms[0];assert.equal(room.published.length,2);
-  assert.equal(room.published[0].options.videoEncoding.maxBitrate,3000000);
-  assert.equal(room.published[0].options.videoEncoding.maxFramerate,30);assert.equal(room.published[0].options.simulcast,true);
+  assert.equal(room.published[0].options.videoEncoding.maxBitrate,5000000);
+  assert.equal(room.published[0].options.videoEncoding.maxFramerate,30);assert.equal(room.published[0].options.simulcast,false);
   for(let i=0;i<20;i++)app.events.get("tv:viewer-joined")({viewerId:"v"+i});
   assert.equal(app.rooms.length,1);assert.equal(room.published.length,2);
 });
@@ -75,7 +75,7 @@ test("Fechar TV durante seletor de tela descarta captura tardia",async()=>{
 test("Arquivo local tem pausa, seek e monitor de volume separado da publicação",async()=>{
   const app=setup();app.el("jfTvFile").files=[{type:"video/mp4",name:"episode.mp4"}];
   await app.el("jfTvStartLocal").onclick();const video=app.videos[0],room=app.rooms[0],audio=app.contexts[0];
-  assert.equal(room.published.length,2);assert.equal(room.published[0].options.videoEncoding.maxBitrate,8000000);
+  assert.equal(room.published.length,2);assert.equal(room.published[0].options.videoEncoding.maxBitrate,5000000);
   assert.equal(app.el("jfTvLocalControls").hidden,false);
   await app.el("jfTvLocalPlay").onclick();assert.equal(video.paused,true);
   app.el("jfTvLocalSeek").value="70";app.el("jfTvLocalSeek").onchange();assert.equal(video.currentTime,70);
@@ -134,4 +134,9 @@ test("Falha de conexão LiveKit encerra também a reprodução local",async()=>{
  assert.equal(app.videos[0].paused,true);
  assert.match(app.el("jfTvStatus").textContent,/Falha ao publicar/);
  assert.equal(app.el("jfTvStartLocal").disabled,false);
+});
+
+test("Compartilhamento de tela usa pista de detalhe para preservar texto e interface",async()=>{
+ const app=setup();await app.el("jfTvStartGame").onclick();
+ assert.equal(app.stream.getVideoTracks()[0].contentHint,"detail");
 });

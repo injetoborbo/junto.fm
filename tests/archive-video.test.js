@@ -21,3 +21,17 @@ test("Não troca silenciosamente de episódio nem aceita coleção sem arquivo",
  await assert.rejects(resolveArchiveVideo({item:"series",filename:"missing.mp4"},mock(["other.ia.mp4"])),/não foi encontrado/);
  assert.equal(archiveRequest("https://other.example/video.mp4"),null);
 });
+
+test("Prefere o arquivo original quando ele está disponível e deixa o derivado como fallback",async()=>{
+ const request=archiveRequest("https://archive.org/details/series/Episode.mp4");
+ const original="https://archive.org/download/series/Episode.mp4";
+ const derivative="https://archive.org/download/series/Episode.ia.mp4";
+ assert.equal((await resolveArchiveVideo(request,mock(["Episode.mp4","Episode.ia.mp4"]))).url,original);
+ assert.equal((await resolveArchiveVideo(request,mock(["Episode.ia.mp4"]))).url,derivative);
+});
+
+test("Permite priorizar o derivado compatível quando o original trava ou não decodifica",async()=>{
+ const request=archiveRequest("https://archive.org/details/series/Episode.mp4");
+ const result=await resolveArchiveVideo(request,mock(["Episode.mp4","Episode.ia.mp4"]), "compatible");
+ assert.equal(result.url,"https://archive.org/download/series/Episode.ia.mp4");
+});

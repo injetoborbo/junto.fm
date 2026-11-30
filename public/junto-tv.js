@@ -7,9 +7,9 @@
   // Bitrate de publicação global, não um custo por espectador.
   const VIDEO_MAX_HEIGHT = 1080;
   const VIDEO_MAX_FPS = 30; // captura de tela
-  const VIDEO_LOCAL_MAX_FPS = 60; // arquivos locais: até 60 FPS, limitado à fonte
-  const VIDEO_SCREEN_BITRATE = 3000000;
-  const VIDEO_LOCAL_BITRATE = 8000000; // arquivos locais: 8 Mbps para preservar detalhe em 1080p60
+  const VIDEO_LOCAL_MAX_FPS = 30; // 30 FPS reduz carga do encoder e tende a estabilizar a transmissão
+  const VIDEO_SCREEN_BITRATE = 5000000; // mais detalhe em 1080p, mantendo um teto moderado
+  const VIDEO_LOCAL_BITRATE = 5000000; // 1080p30 com menor pressão de upload que 8 Mbps/60 FPS
 
   const style = document.createElement("style");
   style.textContent = [
@@ -653,7 +653,7 @@
         if(generation!==lkGeneration||sourceStream!==stream){await roomInstance.disconnect();return false;}
         const options=track.kind==="video"?
           {name:"junto-tv-video",source:Client.Track.Source.ScreenShare,
-            videoEncoding:{maxBitrate:state?.mode==="local"?VIDEO_LOCAL_BITRATE:VIDEO_SCREEN_BITRATE,maxFramerate:state?.mode==="local"?VIDEO_LOCAL_MAX_FPS:VIDEO_MAX_FPS},simulcast:true}:
+            videoEncoding:{maxBitrate:state?.mode==="local"?VIDEO_LOCAL_BITRATE:VIDEO_SCREEN_BITRATE,maxFramerate:state?.mode==="local"?VIDEO_LOCAL_MAX_FPS:VIDEO_MAX_FPS},simulcast:false}:
           {name:"junto-tv-audio",source:Client.Track.Source.ScreenShareAudio};
         await roomInstance.localParticipant.publishTrack(track,options);
       }
@@ -711,7 +711,7 @@
     }else stopLocal();
     sourceStream=stream;
     for(const track of stream.getVideoTracks()){
-      track.contentHint="motion";
+      track.contentHint=mode==="screen"?"detail":"motion";
       track.onended=()=>{if(sourceStream===stream){stopBroadcast();status("Compartilhamento encerrado.");}};
     }
     stage.hidden=false;

@@ -30,8 +30,9 @@
       <label>Link do vídeo<input id="jfTvLinkUrl" type="url" required maxlength="8192" autocomplete="off" spellcheck="false" placeholder="https://… (MP4, WebM ou HLS)"></label>
       <div class="jf-link-fields"><label>Título opcional<input id="jfTvLinkTitle" type="text" maxlength="120" placeholder="Filme ou série · episódio"></label>
       <label>Formato<select id="jfTvLinkFormat"><option value="auto">Detectar automaticamente</option><option value="direct">Vídeo direto (MP4 / WebM)</option><option value="hls">HLS (.m3u8 ou link sem extensão)</option></select></label></div>
+      <label class="jf-tv-audio-choice"><input id="jfTvLinkArchiveCompatible" type="checkbox"> Preferir versão compatível do Archive.org (pode ter qualidade menor)</label>
       <div class="jf-tv-actions"><button type="submit">🔗 Carregar para a sala</button></div>
-      <p class="jf-tv-note">O vídeo começa pausado. Todos recebem a fonte diretamente; links podem expirar ou funcionar apenas no seu IP. Páginas de sites e serviços com DRM exigem integração própria.</p>
+      <p class="jf-tv-note">O vídeo começa pausado. Archive.org: por padrão tenta o arquivo original, geralmente com mais qualidade; marque a opção acima se ele não reproduzir ou ficar travando. Todos recebem a mídia diretamente da origem. Páginas de sites e serviços com DRM exigem integração própria.</p>
       </form>`;
     controls.innerHTML=`<div class="jf-link-top"><div><span class="jf-link-kicker">SESSÃO COMPARTILHADA</span><strong id="jfTvLinkHeading">Vídeo da sala</strong></div><span id="jfTvLinkRole" class="jf-link-pill"></span></div>
       <div class="jf-link-timeline"><label class="jf-link-sr" for="jfTvLinkSeek">Posição do vídeo na sala</label><input id="jfTvLinkSeek" type="range" min="0" max="1" step="0.1" value="0"><div><span id="jfTvLinkTime">0:00 / 0:00</span><span id="jfTvLinkBuffer">Carregando metadados…</span></div></div>
@@ -98,7 +99,7 @@
           if(video.canPlayType("application/vnd.apple.mpegurl")){video.src=url;video.load();return;}
           throw new Error("Este navegador não oferece suporte a HLS.");
         }
-        hls=new Hls({maxBufferLength:20,maxMaxBufferLength:40,backBufferLength:20});
+        hls=new Hls({maxBufferLength:30,maxMaxBufferLength:60,backBufferLength:20});
         hls.on(Hls.Events.MANIFEST_PARSED,()=>{if(token===generation){tracks();sync(true);}});
         hls.on(Hls.Events.AUDIO_TRACKS_UPDATED,tracks);
         hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED,tracks);
@@ -226,7 +227,7 @@
       try{
         const url=new URL(raw);
         if(url.protocol!=="https:"||url.username||url.password)throw new Error();
-        socket.emit("tv:set-link",{url:url.href,title:$("jfTvLinkTitle").value,format:$("jfTvLinkFormat").value});
+        socket.emit("tv:set-link",{url:url.href,title:$("jfTvLinkTitle").value,format:$("jfTvLinkFormat").value,archiveQuality:$("jfTvLinkArchiveCompatible").checked?"compatible":"original"});
         status(["archive.org","www.archive.org"].includes(url.hostname)?"Buscando o arquivo do episódio no Archive.org…":"Solicitando vídeo para a sala…");
       }catch(_){status("Cole um endereço HTTPS de vídeo válido, sem usuário e senha no link.");}
     };
