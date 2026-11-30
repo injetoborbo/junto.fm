@@ -58,6 +58,12 @@ test("OAuth return status preserves safe path, query and fragment without keepin
   assert.throws(() => returnWithStatus("/sala-fzg21b", "spotify", "unexpected"), /Invalid OAuth return status/);
 });
 
+test("Spotify session encryption keeps the existing Render environment variable name",()=>{
+  const server=read("server.js");
+  assert.match(server,/process\.env\.SPOTIFY_SESSION_SECRET\s*\|\|/);
+  assert.doesNotMatch(server,/process\.env\.spotifyCookieSecret/);
+});
+
 test("Spotify OAuth is bound to the browser and returns to the original route", () => {
   const server = read("server.js");
   const index = read("public/index.html");
