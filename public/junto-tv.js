@@ -155,7 +155,8 @@
     else if(avatar){avatar.src="";avatar.hidden=true;if(fallback)fallback.hidden=false;}
   }
   function placeChatInTv(){
-    const destination=overlay.querySelector(".jf-tv-chat-side");
+    const side=overlay.querySelector(".jf-tv-chat-side");
+    const destination=side&&typeof side.appendChild==="function"?side:$("jfTvTitle")?.closest?.(".jf-tv-window");
     if(!destination||typeof destination.appendChild!=="function")return;
     const launcher=$("jfChatLauncher"),chat=$("jfChatWindow");
     if(launcher){destination.appendChild(launcher);launcher.hidden=false;launcher.setAttribute("aria-expanded","true");launcher.setAttribute("aria-label","Fechar chat da sala");launcher.title="Fechar chat da sala";}
