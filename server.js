@@ -162,8 +162,16 @@ require("./listening-leaderboard")(app,io,roomTransmitters,accountAuth.ready,ach
 const socialFeed=require("./social-feed")(app,accountAuth);
 // Visitantes continuam recebendo a landing page estática original; sessões válidas vão ao feed.
 app.get("/",async(req,res,next)=>{
-  try{if(await accountAuth.accountFromRequest(req))return res.redirect(302,"/feed");}
-  catch(_){}
+  try{
+    if(await accountAuth.accountFromRequest(req)){
+      const forwarded=new URLSearchParams();
+      if(["connected","denied"].includes(req.query.account))forwarded.set("account",req.query.account);
+      if(["connected","denied"].includes(req.query.admin))forwarded.set("admin",req.query.admin);
+      if(req.query.email_verified==="1")forwarded.set("email_verified","1");
+      const query=forwarded.toString();
+      return res.redirect(302,"/feed"+(query?"?"+query:""));
+    }
+  }catch(_){}
   return next();
 });
 require("./static-bandwidth")(app, path.join(__dirname, "public"));
