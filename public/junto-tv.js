@@ -1124,6 +1124,8 @@
     let reopen=false;try{reopen=sessionStorage.getItem("jfOpenTvAfterJoin")==="1"||sessionStorage.getItem("jfTvReturnToRoomScreen")==="1";sessionStorage.removeItem("jfOpenTvAfterJoin");sessionStorage.removeItem("jfTvReturnToRoomScreen");}catch(_){}
     if(reopen)requestAnimationFrame(openTv);
   });
+  // The room socket may join before this deferred script attaches its event listeners.
+  if(joined){let reopen=false;try{reopen=sessionStorage.getItem("jfOpenTvAfterJoin")==="1"||sessionStorage.getItem("jfTvReturnToRoomScreen")==="1";sessionStorage.removeItem("jfOpenTvAfterJoin");sessionStorage.removeItem("jfTvReturnToRoomScreen");}catch(_){}if(reopen)requestAnimationFrame(openTv);}
   socket.on("peer-joined",renderTvPeople);
   socket.on("peer-left",renderTvPeople);
   socket.on("profile-update",renderTvPeople);
