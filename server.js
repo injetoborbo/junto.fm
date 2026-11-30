@@ -55,11 +55,11 @@ function cookieValue(req, name) {
 }
 // A sessão na memória some quando o Render reinicia. Um cookie criptografado
 // permite restaurar somente a conexão Spotify deste navegador, sem expor tokens.
-const spotifyCookieSecret=String(process.env.spotifyCookieSecret||"");
+const spotifyCookieSecret=String(process.env.SPOTIFY_SESSION_SECRET||process.env.SPOTIFY_OAUTH_STATE_SECRET||"");
 const spotifyCookieKey=spotifyCookieSecret.length>=32
   ?crypto.createHash("sha256").update("junto.fm.spotify.v1:").update(spotifyCookieSecret).digest()
   :null;
-if(!spotifyCookieKey)console.warn("Spotify: configure spotifyCookieSecret (mín. 32 caracteres) para manter conexões após reinícios.");
+if(!spotifyCookieKey)console.warn("Spotify: configure SPOTIFY_SESSION_SECRET (mín. 32 caracteres) para manter conexões após reinícios.");
 const spotifyCookieAge=90*24*60*60;
 function spotifySecureCookie(req){
   return req.secure||req.headers["x-forwarded-proto"]==="https"?"; Secure":"";
