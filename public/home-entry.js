@@ -39,6 +39,11 @@
   if (googleLink) {
     googleLink.textContent = "Continuar com Google";
     accountActions.appendChild(googleLink);
+    googleLink.addEventListener("click", event => {
+      event.preventDefault();
+      const returnTo = location.pathname + location.search + location.hash;
+      location.assign("/auth/google?returnTo=" + encodeURIComponent(returnTo));
+    });
   }
   if (account) account.insertBefore(accountActions, hint || account.firstChild);
 
@@ -124,6 +129,20 @@
     event.preventDefault();
     if (registerForm.reportValidity()) void sendAccountForm(registerForm, true);
   });
+
+  const returnParams = new URLSearchParams(location.search);
+  const needsLogin = returnParams.get("feed") === "login";
+  const accountDenied = returnParams.get("account") === "denied";
+  if (needsLogin || accountDenied) {
+    returnParams.delete("feed");
+    returnParams.delete("account");
+    const query = returnParams.toString();
+    history.replaceState(history.state, "", location.pathname + (query ? "?" + query : "") + location.hash);
+    openAccount("login");
+    status.textContent = accountDenied
+      ? "A conexão com o Google foi cancelada. Você pode entrar com e-mail e senha."
+      : "Entre na sua conta para acessar o feed da galera.";
+  }
 
   fetch("/api/account/status", {credentials:"same-origin",cache:"no-store"})
     .then(response => response.json())
