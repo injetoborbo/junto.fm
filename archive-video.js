@@ -12,7 +12,7 @@ function archiveRequest(raw) {
   return { item, filename };
 }
 
-async function resolveArchiveVideo(request, fetchImpl = globalThis.fetch) {
+async function resolveArchiveVideo(request, fetchImpl = globalThis.fetch, preference = "original") {
   // Only metadata is fetched. Video remains a direct browser-to-Archive request.
   const response = await fetchImpl("https://archive.org/metadata/" + encodeURIComponent(request.item), {
     signal: AbortSignal.timeout(8000), redirect: "error", headers: { Accept: "application/json" }
@@ -28,11 +28,14 @@ async function resolveArchiveVideo(request, fetchImpl = globalThis.fetch) {
   // resolution/bitrate than the original. Fall back to the compatible
   // derivative only when the requested file is not present.
   const names = [...new Set([request.filename, request.filename.replace(/\+/g, " ")])];
-  const candidates = [];
+  const originals = [], derivatives = [];
   for (const name of names) {
-    candidates.push(name);
-    if (/(?<!\.ia)\.mp4$/i.test(name)) candidates.push(name.replace(/\.mp4$/i, ".ia.mp4"));
+    originals.push(name);
+    if (/(?<!\.ia)\.mp4$/i.test(name)) derivatives.push(name.replace(/\.mp4$/i, ".ia.mp4"));
   }
+  const candidates = preference === "compatible"
+    ? [...derivatives, ...originals]
+    : [...originals, ...derivatives];
   for (const candidate of [...new Set(candidates)]) {
     if (!files.has(candidate) || !/\.(mp4|webm|m3u8)$/i.test(candidate)) continue;
     return {
