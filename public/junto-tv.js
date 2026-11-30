@@ -132,8 +132,12 @@
   }
   function placeChatInTv(){
     const side=typeof overlay.querySelector==="function"?overlay.querySelector(".jf-tv-chat-side"):null;
-    if(!side||typeof side.appendChild!=="function")return;
-    for(const node of tvChatNodes){side.appendChild(node);node.hidden=false;}
+    const dialog=$("jfTvTitle")?.closest?.();
+    const destination=side&&typeof side.appendChild==="function"
+      ?side
+      :dialog&&typeof dialog.appendChild==="function"?dialog:null;
+    if(!destination)return;
+    for(const node of tvChatNodes){destination.appendChild(node);node.hidden=false;}
     if($("jfChatHeading"))$("jfChatHeading").textContent="Chat da Junto.TV";
     const sub=$("jfChatWindow")?.querySelector(".jf-chat-subheading");if(sub)sub.textContent="Converse com quem está assistindo";
     if($("jfChatLog"))$("jfChatLog").scrollTop=$("jfChatLog").scrollHeight;
