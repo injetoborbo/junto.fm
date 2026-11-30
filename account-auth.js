@@ -180,7 +180,7 @@ module.exports=function setupAccounts(app){
     if(!enabled||!await ready)return res.status(503).send("Login Google ainda não configurado.");
     const state=crypto.randomBytes(24).toString("hex");
     states.set(state,{expires:Date.now()+600000,returnTo:safeAppReturnTo(req.query.returnTo,"/feed")});
-    setCookie(req,res,"junto_google_state",state,600);
+    setCookie(req,res,"junto_google_state_"+state,state,600);
     const url=new URL("https://accounts.google.com/o/oauth2/v2/auth");
     url.search=new URLSearchParams({client_id:clientId,redirect_uri:redirectUri(req),response_type:"code",scope:"openid",state,prompt:"select_account"}).toString();
     res.redirect(url.toString());
@@ -188,8 +188,9 @@ module.exports=function setupAccounts(app){
   app.get("/auth/google/callback",async(req,res)=>{
     const state=String(req.query.state||"");
     const pending=states.get(state);states.delete(state);
-    const cookieState=cookie(req,"junto_google_state");
-    setCookie(req,res,"junto_google_state","",0);
+    const stateCookieName=/^[a-f0-9]{48}$/.test(state)?"junto_google_state_"+state:"";
+    const cookieState=stateCookieName?cookie(req,stateCookieName):"";
+    if(stateCookieName)setCookie(req,res,stateCookieName,"",0);
     if(!pending||pending.expires<Date.now()||cookieState!==state)return res.status(400).send("Login inválido ou expirado.");
     if(typeof req.query.error==="string")return res.redirect(303,returnWithStatus(pending.returnTo,"account","denied","/feed"));
     if(typeof req.query.code!=="string")return res.status(400).send("Código de login ausente.");
