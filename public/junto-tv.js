@@ -111,6 +111,7 @@
     "#jfTvOverlay .jf-tv-subpage-head button{background:var(--jf-ui-button,var(--jf-primary));color:var(--jf-ui-button-text,#fff);border:1px solid var(--jf-ui-button-border,var(--jf-ui-border));padding:8px 12px;border-radius:4px;font-weight:bold;cursor:pointer}",
     "#jfTvOverlay .jf-tv-subpage-head strong{color:var(--jf-ui-text,var(--ink));font-size:12px}",
     "#jfTvOverlay .jf-tv-spotify-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-width:0;padding:8px 10px;border:1px solid var(--jf-ui-border,var(--jf-secondary));background:var(--jf-ui-surface,var(--jf-ui-panel));color:var(--jf-ui-text,var(--ink))}",
+    "#jfTvOverlay .jf-tv-spotify-controls:has(#jfDjSpotifyOptions[hidden]){display:none!important}",
     "#jfTvOverlay .jf-tv-spotify-heading{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;min-width:0;font:700 12px Tahoma,Verdana,Arial,sans-serif}",
     "#jfTvOverlay .jf-tv-spotify-heading small{font-size:10px;font-weight:400;color:var(--jf-ui-muted,var(--muted))}",
     "#jfTvOverlay #jfTvSpotifyControls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}",
