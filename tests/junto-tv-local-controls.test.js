@@ -23,3 +23,9 @@ test("estado local evita reenviar o mesmo snapshot de pausa/reprodução", () =>
   assert.match(source, /if\(signature===lastLocalStateSignature\)return/);
   assert.match(source, /lastLocalStateSignature="";renderLocal\(\)/);
 });
+
+test("A transmissão de arquivos locais usa 1080p30 com bitrate equilibrado",()=>{
+ assert.match(source,/VIDEO_LOCAL_MAX_FPS = 30/);
+ assert.match(source,/VIDEO_LOCAL_BITRATE = 5000000/);
+ assert.match(source,/simulcast:false/);
+});
