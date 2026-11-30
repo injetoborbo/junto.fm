@@ -146,14 +146,14 @@
   function restoreMusicFromTv(){for(const [node,anchor] of tvMusicAnchors){if(anchor.parentNode)anchor.parentNode.insertBefore(node,anchor);}}
   function suspendTvForShortcut(targetId){
     const target=$(targetId);if(!target)return;
-    mobileLayout?.close();restoreChatFromTv();restoreMusicFromTv();overlay.hidden=true;document.body.classList.remove("jf-tv-open");
+    mobileLayout?.close();restoreChatFromTv();restoreMusicFromTv();overlay.hidden=true;document.body.classList?.remove?.("jf-tv-open");
     target.click();
   }
   const stage=$("jfTvStreamVideo"), frame=$("jfTvYoutubeFrame"), ytWrapper=$("jfTvYoutubeWrapper"), pauseShield=$("jfTvYoutubeShield");
   const roomPath=decodeURIComponent((window.location?.pathname||"").split("/").filter(Boolean).pop()||"");
   // A TV script is loaded with defer after the room socket may already have emitted joined-room.
   // Treat a /sala-* route as an active room so the launch control cannot remain disabled forever.
-  let joined=document.body.classList.contains("jf-in-room")||/^sala(?:-|\/)/i.test(roomPath), room="", ownerId=null, state=null, currentTab="youtube";
+  let joined=Boolean(document.body?.classList?.contains?.("jf-in-room"))||/^sala(?:-|\/)/i.test(roomPath), room="", ownerId=null, state=null, currentTab="youtube";
   let player=null, playerReady=false, loadedId="", ytLoading=null, opened=false;
   let stateReceivedAt=Date.now(), syncAttempt=0, lastAdminSyncAt=0;
   // Abrir a TV é uma interação do usuário: tentar áudio audível desde o início.
@@ -329,7 +329,7 @@
     mobileLayout?.close();
     ++captureRequest;
     if(state?.mode==="link")linkPlayer?.close();
-    restoreChatFromTv();restoreMusicFromTv();overlay.hidden=true;opened=false;document.body.classList.remove("jf-tv-open");
+    restoreChatFromTv();restoreMusicFromTv();overlay.hidden=true;opened=false;document.body.classList?.remove?.("jf-tv-open");
     if(isAdmin()&&(sourceStream||localVideo)) stopBroadcast(); // encerra também arquivo ainda carregando
     if(!isAdmin() && viewerRequested){socket.emit("tv:unwatch");viewerRequested=false;releasePeers();}
     if(playerReady && state?.mode==="youtube")try{player.pauseVideo()}catch(_){}
@@ -350,7 +350,7 @@
   overlay.addEventListener("click",event=>{if(event.target===overlay)closeTv();});
   launch.onclick=()=>{
     if(!joined)return;
-    opened=true;overlay.hidden=false;overlay.classList.remove("jf-tv-minimized","jf-tv-windowed");document.body.classList.add("jf-tv-open");syncTvProfile();placeChatInTv();placeMusicInTv();mobileLayout?.open();renderTvPeople();updateUi();
+    opened=true;overlay.hidden=false;overlay.classList.remove("jf-tv-minimized","jf-tv-windowed");document.body.classList?.add?.("jf-tv-open");syncTvProfile();placeChatInTv();placeMusicInTv();mobileLayout?.open();renderTvPeople();updateUi();
     socket.emit("tv:request-state");
     if(state?.mode==="youtube")void ensureYoutube();
     if(state?.mode==="link")linkPlayer?.apply(state);
@@ -1024,12 +1024,12 @@
   socket.on("room-owner-update",data=>{ownerId=data?.ownerId||null;renderTvPeople();updateUi();});
   function reset(){
     mobileLayout?.close();
-    restoreChatFromTv();restoreMusicFromTv();document.body.classList.remove("jf-tv-open");
+    restoreChatFromTv();restoreMusicFromTv();document.body.classList?.remove?.("jf-tv-open");
     linkPlayer?.destroySource();
     joined=false;room="";ownerId=null;state=null;viewerRequested=false;renderTvPeople();
     viewerAudioEnabled=true;viewerAudioBlocked=false;
     if(sourceStream||localVideo)stopLocal();else releasePeers();
-    restoreChatFromTv();restoreMusicFromTv();overlay.hidden=true;opened=false;document.body.classList.remove("jf-tv-open");updateUi();
+    restoreChatFromTv();restoreMusicFromTv();overlay.hidden=true;opened=false;document.body.classList?.remove?.("jf-tv-open");updateUi();
   }
   socket.on("left-room",reset);socket.on("room-kicked",reset);socket.on("disconnect",reset);
   setInterval(()=>{
