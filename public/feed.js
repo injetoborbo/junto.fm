@@ -6,9 +6,10 @@
   const returnParams=new URLSearchParams(location.search);
   const emailVerified=returnParams.get("email_verified")==="1";
   const accountConnected=returnParams.get("account")==="connected";
+  const accountDenied=returnParams.get("account")==="denied";
   const adminConnected=returnParams.get("admin")==="connected";
   const adminDenied=returnParams.get("admin")==="denied";
-  if(emailVerified||accountConnected||adminConnected||adminDenied){
+  if(emailVerified||accountConnected||accountDenied||adminConnected||adminDenied){
     returnParams.delete("email_verified");
     returnParams.delete("account");
     returnParams.delete("admin");
@@ -156,6 +157,7 @@
     return loadFeed().then(()=>{
       if(emailVerified)feedStatus.textContent="E-mail confirmado! Sua conta está pronta para usar.";
       else if(accountConnected)feedStatus.textContent="Conta conectada. Boas-vindas à galera!";
+      else if(accountDenied)feedStatus.textContent="Conexão com a conta Google cancelada.";
       else if(adminConnected)feedStatus.textContent="Acesso administrativo confirmado.";
       else if(adminDenied)feedStatus.textContent="Acesso administrativo não autorizado ou cancelado.";
     });
