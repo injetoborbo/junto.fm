@@ -48,13 +48,13 @@ module.exports = function setupAdmin(app) {
   });
   app.get("/auth/github/callback", async (req, res) => {
     const state = String(req.query.state || "");
-    const pending = states.get(state);
+    const memoryPending = states.get(state);
     states.delete(state);
     const stateCookieName = /^[a-f0-9]{48}$/.test(state) ? "junto_admin_oauth_state_" + state : "";
     const stateCookie = stateCookieName ? (cookies(req)[stateCookieName] || "") : "";
     if (stateCookieName) setCookie(res, req, "", 0, stateCookieName);
     const fromCookie=openOAuthState(stateCookie,clientSecret,"github-admin",state);
-    const fromMemory=stateCookie===state?pending:null;
+    const fromMemory=stateCookie===state?memoryPending:null;
     const validPending=fromCookie||fromMemory;
     if (!validPending || validPending.expires < Date.now()) return res.status(400).send("Autorização inválida ou expirada.");
     const pending=validPending;
