@@ -4,6 +4,7 @@ const {Pool}=require("pg");
 const {promisify}=require("util");
 const scrypt=promisify(crypto.scrypt);
 const {normalizeUsername,isValidUsername}=require("./username-rules");
+const {safeAppReturnTo,returnWithStatus}=require("./oauth-return");
 
 module.exports=function setupAccounts(app){
   const clientId=process.env.GOOGLE_CLIENT_ID||"";
@@ -146,7 +147,7 @@ module.exports=function setupAccounts(app){
       if(!result.rowCount)return res.status(400).type("text").send("Link inválido ou expirado.");
       await createSession(req,res,result.rows[0].id);
       res.set("Cache-Control","no-store");
-      res.redirect(303,"/?email_verified=1");
+      res.redirect(303,"/feed?email_verified=1");
     }catch(error){console.error("Verificação:",error.message);res.status(503).type("text").send("Não foi possível confirmar agora.");}
   });
   app.post("/api/account/register",(req,res)=>passwordEndpoint(req,res,true));
@@ -178,7 +179,7 @@ module.exports=function setupAccounts(app){
   app.get("/auth/google",async(req,res)=>{
     if(!enabled||!await ready)return res.status(503).send("Login Google ainda não configurado.");
     const state=crypto.randomBytes(24).toString("hex");
-    states.set(state,{expires:Date.now()+600000});
+    states.set(state,{expires:Date.now()+600000,returnTo:safeAppReturnTo(req.query.returnTo,"/feed")});
     setCookie(req,res,"junto_google_state",state,600);
     const url=new URL("https://accounts.google.com/o/oauth2/v2/auth");
     url.search=new URLSearchParams({client_id:clientId,redirect_uri:redirectUri(req),response_type:"code",scope:"openid",state,prompt:"select_account"}).toString();
@@ -189,7 +190,9 @@ module.exports=function setupAccounts(app){
     const pending=states.get(state);states.delete(state);
     const cookieState=cookie(req,"junto_google_state");
     setCookie(req,res,"junto_google_state","",0);
-    if(!pending||pending.expires<Date.now()||cookieState!==state||typeof req.query.code!=="string")return res.status(400).send("Login inválido ou expirado.");
+    if(!pending||pending.expires<Date.now()||cookieState!==state)return res.status(400).send("Login inválido ou expirado.");
+    if(typeof req.query.error==="string")return res.redirect(303,returnWithStatus(pending.returnTo,"account","denied","/feed"));
+    if(typeof req.query.code!=="string")return res.status(400).send("Código de login ausente.");
     try{
       if(!enabled||!await ready)throw Error("Conta não configurada.");
       const response=await fetch("https://oauth2.googleapis.com/token",{
@@ -209,7 +212,7 @@ module.exports=function setupAccounts(app){
       const token=crypto.randomBytes(32).toString("hex");
       await pool.query("INSERT INTO junto_sessions(token_hash,account_id,expires_at) VALUES($1,$2,$3)",[hash(token),result.rows[0].id,new Date(Date.now()+lifetime)]);
       setCookie(req,res,"junto_account",token,lifetime/1000);
-      res.redirect("/?account=connected");
+      res.redirect(303,returnWithStatus(pending.returnTo,"account","connected","/feed"));
     }catch(error){console.warn("Conta Google:",error.message);res.status(502).send("Não foi possível concluir o cadastro. Tente novamente.");}
   });
   app.post("/api/account/logout",async(req,res)=>{
