@@ -55,11 +55,11 @@ function cookieValue(req, name) {
 }
 // A sessão na memória some quando o Render reinicia. Um cookie criptografado
 // permite restaurar somente a conexão Spotify deste navegador, sem expor tokens.
-const spotifyCookieSecret=String(process.env.SPOTIFY_SESSION_SECRET||"");
+const spotifyCookieSecret=String(process.env.spotifyCookieSecret||"");
 const spotifyCookieKey=spotifyCookieSecret.length>=32
   ?crypto.createHash("sha256").update("junto.fm.spotify.v1:").update(spotifyCookieSecret).digest()
   :null;
-if(!spotifyCookieKey)console.warn("Spotify: configure SPOTIFY_SESSION_SECRET (mín. 32 caracteres) para manter conexões após reinícios.");
+if(!spotifyCookieKey)console.warn("Spotify: configure spotifyCookieSecret (mín. 32 caracteres) para manter conexões após reinícios.");
 const spotifyCookieAge=90*24*60*60;
 function spotifySecureCookie(req){
   return req.secure||req.headers["x-forwarded-proto"]==="https"?"; Secure":"";
@@ -228,7 +228,7 @@ app.get("/spotify/login", (req, res) => {
   const state = crypto.randomBytes(24).toString("hex");
   const pendingState={state,verifier,createdAt:Date.now(),returnTo:safeSpotifyReturnTo(req.query.returnTo)};
   spotifyAuthStates.set(state,pendingState);
-  const stateCookie=sealOAuthState(pendingState,SPOTIFY_SESSION_SECRET,"spotify")||state;
+  const stateCookie=sealOAuthState(pendingState,spotifyCookieSecret,"spotify")||state;
   setSpotifyOAuthStateCookie(req,res,state,stateCookie);
   for (const [key, value] of spotifyAuthStates) if (Date.now() - value.createdAt > 10 * 60 * 1000) spotifyAuthStates.delete(key);
   const url = new URL("https://accounts.spotify.com/authorize");
@@ -246,7 +246,7 @@ app.get("/spotify/callback", async (req, res) => {
   const stateCookieName=spotifyOAuthStateCookieName(stateValue);
   const stateCookie=stateCookieName?cookieValue(req,stateCookieName):"";
   if(stateCookieName)appendSpotifyCookie(res,stateCookieName+"=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0"+spotifySecureCookie(req));
-  const cookiePending=openOAuthState(stateCookie,SPOTIFY_SESSION_SECRET,"spotify",stateValue);
+  const cookiePending=openOAuthState(stateCookie,spotifyCookieSecret,"spotify",stateValue);
   const pending=cookiePending||(stateCookie===stateValue?memoryPending:null);
   if (!pending || Date.now() - pending.createdAt > 10 * 60 * 1000)
     return res.status(400).send("Autorização do Spotify inválida ou expirada. Inicie a conexão neste navegador.");
