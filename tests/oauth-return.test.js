@@ -61,7 +61,7 @@ test("OAuth return status preserves safe path, query and fragment without keepin
 test("Spotify OAuth is bound to the browser and returns to the original route", () => {
   const server = read("server.js");
   const index = read("public/index.html");
-  assert.match(server, /returnTo: safeSpotifyReturnTo\(req\.query\.returnTo\)/);
+  assert.ok(server.includes('returnTo:safeSpotifyReturnTo(req.query.returnTo)'));
   assert.match(server, /setSpotifyOAuthStateCookie\(req,res,state\)/);
   assert.ok(server.includes('sealOAuthState(pendingState,spotifyCookieSecret,"spotify")'));
   assert.ok(server.includes('openOAuthState(stateCookie,spotifyCookieSecret,"spotify",stateValue)'));
