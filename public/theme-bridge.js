@@ -14,7 +14,7 @@
     lime: ["#c4ff5e", "#62ffd3", "#416b68"],
     mono: ["#f0f0f0", "#aeb8c7", "#626c7b"],
     aero: ["#36c9e4", "#b1fff0", "#087fb5"],
-    classic: ["#000080", "#c0c0c0", "#008080"],
+    classic: ["#316ac5", "#d6e8c5", "#7ba6d8"],
     kodoku: ["#ffffff", "#d8d8d8", "#777777"],
     tsimiomi: ["#ff3324", "#d7d7d7", "#7d0505"]
   };
@@ -29,8 +29,8 @@
     const saved = settings && typeof settings === "object" ? settings : read("junto_theme");
     const name = Object.prototype.hasOwnProperty.call(palettes, saved.name) || saved.name === "custom"
       ? saved.name
-      : "y2k";
-    let colors = palettes[name] || palettes.y2k;
+      : "classic";
+    let colors = palettes[name] || palettes.classic;
     if (name === "custom") {
       const custom = /^#[0-9a-f]{6}$/i.test(saved.color || "") ? saved.color : "#ff78d2";
       colors = [custom, custom, "#252447"];
@@ -41,15 +41,8 @@
     let page, panel, surface, soft, text, muted, border, buttonText, scene;
 
     if (name === "classic") {
-      page = "#167bd1";
-      panel = "#f7fbff";
-      surface = "#ffffff";
-      soft = "#e1efff";
-      text = "#18345b";
-      muted = "#45698e";
-      border = "#7fafe0";
-      buttonText = "#ffffff";
-      scene = "radial-gradient(ellipse at 50% 48%, #d9efff 0%, #8dc5ee 58%, #4c91ca 100%)";
+      page = "#c4d5b3"; panel = "#ece9d8"; surface = "#ffffff"; soft = "#dce8c9"; text = "#1b2b22"; muted = "#4f6350"; border = "#7f9db9"; buttonText = "#1f2f44";
+      scene = "radial-gradient(ellipse at 50% 48%, #f7f8e8 0%, #dce8c9 58%, #b8cda8 100%)";
     } else if (name === "aero") {
       page = "#06334f";
       panel = "#073e60";
@@ -126,6 +119,8 @@
     return { name, colors };
   }
 
+  const classicStyle=document.createElement("style");classicStyle.textContent="html[data-jf-theme=\"classic\"]{color-scheme:light!important;--ink:#1b2b22;--muted:#4f6350;--jf-primary:#316ac5;--jf-secondary:#d6e8c5;--jf-glow:#7ba6d8;font-family:Tahoma,Verdana,Arial,sans-serif!important}\nhtml[data-jf-theme=\"classic\"] body{background:#c4d5b3!important;color:#1b2b22!important;font-family:Tahoma,Verdana,Arial,sans-serif!important}\nhtml[data-jf-theme=\"classic\"] body:before,html[data-jf-theme=\"classic\"] body:after{display:none!important}\nhtml[data-jf-theme=\"classic\"] main{max-width:1100px}\nhtml[data-jf-theme=\"classic\"] .brand,html[data-jf-theme=\"classic\"] h1,html[data-jf-theme=\"classic\"] h2,html[data-jf-theme=\"classic\"] h3{color:#1b2b22!important;text-shadow:none!important}\nhtml[data-jf-theme=\"classic\"] .panel,html[data-jf-theme=\"classic\"] .jf-home-social-hub,html[data-jf-theme=\"classic\"] .jf-chat-window,html[data-jf-theme=\"classic\"] .jf-modal,html[data-jf-theme=\"classic\"] .jf-room-modal{border:1px solid #7f9db9!important;border-radius:3px!important;background:#ece9d8!important;color:#1b2b22!important;box-shadow:inset 1px 1px #fff,inset -1px -1px #aca899,0 2px 4px #0003!important;backdrop-filter:none!important}\nhtml[data-jf-theme=\"classic\"] .btn,html[data-jf-theme=\"classic\"] button{border:1px solid #7f9db9;border-radius:3px;color:#1f2f44;background:linear-gradient(#fff,#f0f0e8 48%,#d9d9cd 50%,#ece9d8);box-shadow:inset 1px 1px #fff,inset -1px -1px #aca899,1px 1px #fff;text-shadow:none;font-family:Tahoma,Verdana,Arial,sans-serif}\nhtml[data-jf-theme=\"classic\"] .btn:active,html[data-jf-theme=\"classic\"] button:active{background:#d8d8ca;box-shadow:inset 1px 1px #aca899,inset -1px -1px #fff;transform:none}\nhtml[data-jf-theme=\"classic\"] input,html[data-jf-theme=\"classic\"] select,html[data-jf-theme=\"classic\"] textarea{border:1px solid #7f9db9;border-radius:2px;background:#fff;color:#1b2b22;box-shadow:inset 1px 1px #aca899;font-family:Tahoma,Verdana,Arial,sans-serif}\nhtml[data-jf-theme=\"classic\"] .jf-topbar,html[data-jf-theme=\"classic\"] header{background:linear-gradient(180deg,#3b80d5,#1b5eb6 55%,#154e9d);color:#fff;border:1px solid #083c85;border-radius:2px}\nhtml[data-jf-theme=\"classic\"] .jf-topbar a,html[data-jf-theme=\"classic\"] header a{color:#fff}\nhtml[data-jf-theme=\"classic\"] .small,html[data-jf-theme=\"classic\"] p,html[data-jf-theme=\"classic\"] label{color:#334b36}\nhtml[data-jf-theme=\"classic\"] .jf-chat-bubble{background:#fff;border:1px solid #7f9db9;border-radius:3px;color:#1b2b22}\nhtml[data-jf-theme=\"classic\"] .jf-chat-meta strong{color:#174b8f}\nhtml[data-jf-theme=\"classic\"] .jf-home-welcome-card{background:#f7f6ed;border:1px solid #b6b4a5;border-radius:3px;box-shadow:inset 1px 1px #fff}\nhtml[data-jf-theme=\"classic\"] .jf-home-explore-links{border-color:#b6b4a5}\nhtml[data-jf-theme=\"classic\"] .jf-home-explore-links a,html[data-jf-theme=\"classic\"] .jf-home-explore-links button{color:#174b8f}\nhtml[data-jf-theme=\"classic\"] .jf-chat-header{background:linear-gradient(180deg,#3b80d5,#1b5eb6);color:#fff;border-bottom:1px solid #083c85}\nhtml[data-jf-theme=\"classic\"] .jf-chat-heading{color:#fff}\nhtml[data-jf-theme=\"classic\"] .jf-chat-form{background:#ece9d8;border-color:#b6b4a5}\nhtml[data-jf-theme=\"classic\"] .jf-chat-log{background:#f7f6ed}\nhtml[data-jf-theme=\"classic\"] .jf-chat-launcher{border-radius:3px;background:linear-gradient(#fff,#d9d9cd);color:#174b8f;border:1px solid #7f9db9}\nhtml[data-jf-theme=\"classic\"] .jf-modal-backdrop{backdrop-filter:none!important;background:#0006}\nhtml[data-jf-theme=\"classic\"] footer{color:#4f6350;text-shadow:none}";document.head.appendChild(classicStyle);
+  document.addEventListener("DOMContentLoaded",()=>document.head.appendChild(classicStyle));
   window.JFThemeBridge = { apply, palettes };
   apply(read("junto_theme"));
   window.addEventListener("jf-theme-updated", event => apply(event.detail));
