@@ -178,6 +178,8 @@ module.exports=function setupAccounts(app){
     }catch(e){res.status(503).json({configured:false,loggedIn:false,error:"Serviço de contas indisponível."});}
   });
   app.get("/auth/google",async(req,res)=>{
+    res.set("Cache-Control","no-store");
+    res.set("Pragma","no-cache");
     if(!enabled||!await ready)return res.status(503).send("Login Google ainda não configurado.");
     const state=crypto.randomBytes(24).toString("hex");
     const pendingState={state,createdAt:Date.now(),expires:Date.now()+600000,returnTo:safeAppReturnTo(req.query.returnTo,"/feed")};
@@ -189,6 +191,8 @@ module.exports=function setupAccounts(app){
     res.redirect(url.toString());
   });
   app.get("/auth/google/callback",async(req,res)=>{
+    res.set("Cache-Control","no-store");
+    res.set("Pragma","no-cache");
     const state=String(req.query.state||"");
     const memoryPending=states.get(state);states.delete(state);
     const stateCookieName=/^[a-f0-9]{48}$/.test(state)?"junto_google_state_"+state:"";
