@@ -1995,6 +1995,11 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
     }finally{jfSavingFavorite=false;jfUpdateFavoriteButton();}
   }
   $("spotifyFavorite").addEventListener("click",jfFavoriteCurrentTrack);
+  $("spotifyConnect").addEventListener("click",()=>{
+    if(joined&&document.body.classList.contains("jf-tv-open")){
+      try{sessionStorage.setItem("jfOpenTvAfterJoin","1");}catch(_){}
+    }
+  });
   async function refreshSpotifyStatus() {
     try {
       const response = await fetch('/api/spotify/status');
@@ -2768,7 +2773,7 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
   socket.on('disconnect', () => knownPeers.clear());
 
   // Perfil local e temas visuais: mudanças isoladas nesta branch de teste.
-  const jfThemes={y2k:["#ff78d2","#70f4ff","#5656a8"],pastel:["#F4B8D8","#B8E8E0","#8B80B8"],lavender:["#DCCBFF","#B9D5FF","#8272B8"],peach:["#FFC9B9","#FFE2A9","#B86E72"],mint:["#BDEFD9","#D5F4C7","#5B9C88"],"baby-pink":["#F8C8DC","#FFE3EE","#B86D91"],ocean:["#65cfff","#8fffe0","#245b9b"],sunset:["#ff986b","#ffd166","#9a3d7a"],lime:["#c4ff5e","#62ffd3","#416b68"],mono:["#f0f0f0","#aeb8c7","#626c7b"],aero:["#36c9e4","#b1fff0","#087fb5"],classic:["#316ac5","#d6e8c5","#7ba6d8"],kodoku:["#ffffff","#d8d8d8","#777777"],tsimiomi:["#ff3324","#d7d7d7","#7d0505"]};
+  const jfThemes={y2k:["#ff78d2","#70f4ff","#5656a8"],pastel:["#F4B8D8","#B8E8E0","#8B80B8"],lavender:["#DCCBFF","#B9D5FF","#8272B8"],peach:["#FFC9B9","#FFE2A9","#B86E72"],mint:["#BDEFD9","#D5F4C7","#5B9C88"],"baby-pink":["#F8C8DC","#FFE3EE","#B86D91"],ocean:["#65cfff","#8fffe0","#245b9b"],sunset:["#ff986b","#ffd166","#9a3d7a"],lime:["#c4ff5e","#62ffd3","#416b68"],mono:["#f0f0f0","#aeb8c7","#626c7b"],aero:["#36c9e4","#b1fff0","#087fb5"],classic:["#316ac5","#d6e8f8","#7ba6d8"],kodoku:["#ffffff","#d8d8d8","#777777"],tsimiomi:["#ff3324","#d7d7d7","#7d0505"]};
   let jfProfile={name:"Ouvinte",avatar:"",motto:"",bubbleStyle:"classic",wardrobe:{hat:"nenhum",glasses:"nenhum",headphones:"nenhum",outfit:"padrao"}};
   const jfPeerProfiles=new Map();
   const jfPeerClientIds=new Map();
