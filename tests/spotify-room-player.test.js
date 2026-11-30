@@ -26,7 +26,7 @@ test("Room owner gets Spotify metadata as soon as connected, without starting au
   assert.match(index,/if \(!joined \|\| !jfRoomOwner \|\| !spotifyConnected\) return;/);
   assert.match(index,/if \(spotifyConnected && joined && jfRoomOwner\) startSpotifyPolling\(\);/);
   assert.match(index,/if \(spotifyConnected && jfRoomOwner\) startSpotifyPolling\(\);/);
-  assert.match(index,/if \(jfRoomOwner && spotifyConnected\)startSpotifyPolling\(\)/);
+  assert.match(index,/if \(jfRoomOwner && spotifyConnected\)\s*startSpotifyPolling\(\)/);
 });
 
 test("Spotify disconnect clears the local player and broadcasts a clear-track event",()=>{
