@@ -42,7 +42,7 @@ test("Spotify OAuth rejects external, protocol-relative and unsafe return destin
 test("Spotify login stores a validated return route and callback uses it on success or denial", () => {
   const server = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8");
   const index = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
-  assert.match(server, /returnTo: safeSpotifyReturnTo\(req\.query\.returnTo\)/);
+  assert.ok(server.includes('returnTo:safeSpotifyReturnTo(req.query.returnTo)'));
   assert.match(server, /stateCookie !== state/);
   assert.match(server, /spotifyReturnLocation\(pending\.returnTo, "connected"\)/);
   assert.match(index, /const returnTo=location\.pathname\+location\.search\+location\.hash/);
