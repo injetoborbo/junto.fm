@@ -34,7 +34,7 @@
   async function request(url,options={}){
     const response=await fetch(url,{credentials:"same-origin",cache:"no-store",...options});
     const data=await response.json().catch(()=>({}));
-    if(!response.ok){if(response.status===401){location.replace("/");throw new Error("Sua sessão expirou. Entre novamente.");}throw new Error(data.error||"Não foi possível concluir.");}
+    if(!response.ok){if(response.status===401){location.replace("/?feed=login");throw new Error("Sua sessão expirou. Entre novamente.");}throw new Error(data.error||"Não foi possível concluir.");}
     return data;
   }
   function dateLabel(value){
@@ -143,7 +143,7 @@
     catch(error){button.disabled=false;feedStatus.textContent=error.message;}
   });
   request("/api/account/status").then(data=>{
-    if(!data.loggedIn){location.replace("/");return;}
+    if(!data.loggedIn){location.replace("/?feed=login");return;}
     profile=data.profile||{};
     $("composerName").textContent=profile.name||"Você";
     const src=avatarSource(profile.avatar);
