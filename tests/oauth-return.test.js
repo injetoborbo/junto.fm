@@ -79,13 +79,13 @@ test("Google and GitHub admin OAuth preserve route and use per-request browser s
   const admin = read("admin-auth.js");
   const home = read("public/home-entry.js");
   const index = read("public/index.html");
-  assert.match(account, /returnTo:safeAppReturnTo\(req\.query\.returnTo,"\/feed"\)/);
+  assert.ok(account.includes('returnTo:safeAppReturnTo(req.query.returnTo,"/feed")'));
   assert.match(account, /returnWithStatus\(pending\.returnTo,"account","connected","\/feed"\)/);
   assert.match(account, /returnWithStatus\(pending\.returnTo,"account","denied","\/feed"\)/);
   assert.match(account, /junto_google_state_"\+state/);
   assert.ok(account.includes('sealOAuthState(pendingState,secret,"google")'));
   assert.ok(account.includes('openOAuthState(stateCookie,secret,"google",state)'));
-  assert.match(admin, /returnTo: safeAppReturnTo\(req\.query\.returnTo, "\/feed"\)/);
+  assert.ok(admin.includes('returnTo:safeAppReturnTo(req.query.returnTo,"/feed")'));
   assert.match(admin, /returnWithStatus\(pending\.returnTo, "admin", "connected", "\/feed"\)/);
   assert.match(admin, /junto_admin_oauth_state_" \+ state/);
   assert.match(admin, /stateCookie !== state/);
@@ -101,9 +101,11 @@ test("Email verification finishes on the feed and the feed displays the one-time
   const html = read("public/feed.html");
   assert.match(account, /res\.redirect\(303,"\/feed\?email_verified=1"\)/);
   assert.match(feed, /emailVerified=returnParams\.get\("email_verified"\)==="1"/);
-  assert.match(feed, /E-mail confirmado! Sua conta está pronta para usar\./);
+  assert.ok(feed.includes("E-mail confirmado! Sua conta está pronta para usar."));
   assert.match(html, /theme-bridge\.js\?v=3/);
   assert.match(html, /feed\.js\?v=oauth-return-flow-1/);
+  assert.ok(feed.includes('adminConnected=returnParams.get("admin")==="connected"'));
+  assert.ok(feed.includes('adminDenied=returnParams.get("admin")==="denied"'));
 });
 
 test("Expired feed sessions reopen login instead of landing on a blank home state", () => {
@@ -111,7 +113,7 @@ test("Expired feed sessions reopen login instead of landing on a blank home stat
   const home = read("public/home-entry.js");
   const feed = read("public/feed.js");
   assert.match(social, /res\.redirect\(302,"\/\?feed=login"\)/);
-  assert.match(feed, /location\.replace\("\/?feed=login"\)/);
+  assert.ok(feed.includes('location.replace("/?feed=login")'));
   assert.match(home, /returnParams\.get\("feed"\) === "login"/);
   assert.match(home, /openAccount\("login"\)/);
   assert.match(home, /history\.replaceState\(history\.state/);
