@@ -190,12 +190,12 @@ module.exports=function setupAccounts(app){
   });
   app.get("/auth/google/callback",async(req,res)=>{
     const state=String(req.query.state||"");
-    const pending=states.get(state);states.delete(state);
+    const memoryPending=states.get(state);states.delete(state);
     const stateCookieName=/^[a-f0-9]{48}$/.test(state)?"junto_google_state_"+state:"";
     const stateCookie=stateCookieName?cookie(req,stateCookieName):"";
     if(stateCookieName)setCookie(req,res,stateCookieName,"",0);
     const fromCookie=openOAuthState(stateCookie,secret,"google",state);
-    const fromMemory=stateCookie===state?pending:null;
+    const fromMemory=stateCookie===state?memoryPending:null;
     const validPending=fromCookie||fromMemory;
     if(!validPending||validPending.expires<Date.now())return res.status(400).send("Login inválido ou expirado.");
     const pending=validPending;
