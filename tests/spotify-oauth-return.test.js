@@ -43,7 +43,7 @@ test("Spotify login stores a validated return route and callback uses it on succ
   const server = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8");
   const index = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   assert.ok(server.includes('returnTo:safeSpotifyReturnTo(req.query.returnTo)'));
-  assert.match(server, /stateCookie !== state/);
+  assert.ok(server.includes('openOAuthState(stateCookie,spotifyCookieSecret,"spotify",stateValue)'));
   assert.match(server, /spotifyReturnLocation\(pending\.returnTo, "connected"\)/);
   assert.match(index, /const returnTo=location\.pathname\+location\.search\+location\.hash/);
   assert.match(index, /\/spotify\/login\?returnTo="\+encodeURIComponent\(returnTo\)/);
