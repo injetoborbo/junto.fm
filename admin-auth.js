@@ -36,6 +36,8 @@ module.exports = function setupAdmin(app) {
   const redirectUri = process.env.GITHUB_OAUTH_REDIRECT_URI;
   app.get("/api/admin/status", (req, res) => res.json({ configured: Boolean(clientId && clientSecret), admin: Boolean(session(req)), skin: session(req) ? "capitao-patria" : null }));
   app.get("/auth/github", (req, res) => {
+    res.set("Cache-Control","no-store");
+    res.set("Pragma","no-cache");
     if (!clientId || !clientSecret) return res.status(503).send("Login administrativo não configurado.");
     const state = crypto.randomBytes(24).toString("hex");
     const pendingState={state,createdAt:Date.now(),expires:Date.now()+10*60*1000,returnTo:safeAppReturnTo(req.query.returnTo,"/feed")};
@@ -47,6 +49,8 @@ module.exports = function setupAdmin(app) {
     res.redirect(url.toString());
   });
   app.get("/auth/github/callback", async (req, res) => {
+    res.set("Cache-Control","no-store");
+    res.set("Pragma","no-cache");
     const state = String(req.query.state || "");
     const memoryPending = states.get(state);
     states.delete(state);
