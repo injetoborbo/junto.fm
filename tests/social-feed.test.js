@@ -20,7 +20,8 @@ test("feed uses the existing account session and persistent PostgreSQL tables",(
 test("feed page and API remain separated from the existing landing page",()=>{
   const server=read("server.js");
   assert.match(server,/social-feed"\)\(app,accountAuth\)/);
-  assert.match(server,/accountFromRequest\(req\).*?redirect\(302,"\/feed"\)/s);
+  assert.ok(server.includes("accountAuth.accountFromRequest(req)"));
+  assert.ok(server.includes('return res.redirect(302,"/feed"+(query?"?"+query:""));'));
   assert.ok(fs.existsSync(path.join(root,"public","feed.html")));
   assert.ok(fs.existsSync(path.join(root,"public","feed.css")));
   assert.ok(fs.existsSync(path.join(root,"public","feed.js")));
