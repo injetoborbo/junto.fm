@@ -150,12 +150,19 @@
         '<aside class="jf-tv-chat-side" aria-label="Chat da Junto.TV"></aside>',
       '</div>',
       '<footer class="jf-tv-bottom-player"><div class="jf-tv-player-ident"><span class="jf-tv-equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span><strong>Player Junto.fm</strong><small>Faixa sincronizada da sala</small></span></div><div id="jfTvMusicDock" class="jf-tv-music-dock"></div><div class="jf-tv-bottom-status"><span></span> Sala conectada</div></footer>',
+      '<section class="jf-tv-subpage" id="jfTvSubpage" hidden aria-label="Tela interna da sala"><header class="jf-tv-subpage-head"><button type="button" id="jfTvSubpageBack">← Voltar à sala</button><strong id="jfTvSubpageTitle">Junto.fm</strong></header><iframe id="jfTvSubpageFrame" title="Página do Junto.fm" referrerpolicy="same-origin"></iframe></section>',
     '</section>'
   ].join("");
   document.body.appendChild(overlay);
   // Chat dentro da camada da TV: z-index externo não atravessa todos os contextos
   // de empilhamento dos temas. Mover os mesmos nós mantém listeners e histórico.
   const $=id=>document.getElementById(id);
+  const tvWindow=overlay.querySelector(".jf-tv-window"),tvSubpage=$("jfTvSubpage"),tvSubpageFrame=$("jfTvSubpageFrame");
+  function closeTvSubpage(){if(!tvSubpage||!tvWindow)return;tvSubpage.hidden=true;tvWindow.classList?.remove?.("jf-tv-subpage-open");if(tvSubpageFrame)tvSubpageFrame.src="about:blank";}
+  function openTvSubpage(url,title){if(!tvSubpage||!tvSubpageFrame||!tvWindow)return;tvSubpageTitle.textContent=title||url.pathname;tvSubpageFrame.src=url.href;tvSubpage.hidden=false;tvWindow.classList?.add?.("jf-tv-subpage-open");}
+  const tvSubpageTitle=$("jfTvSubpageTitle");
+  $("jfTvSubpageBack")?.addEventListener("click",closeTvSubpage);
+  window.addEventListener?.("message",event=>{if(event.origin!==location.origin||event.source!==tvSubpageFrame?.contentWindow)return;if(event.data?.type==="jf-tv-return-to-room")closeTvSubpage();});
   const tvChatNodes=["jfChatLauncher","jfChatWindow"].map(id=>$(id)).filter(Boolean);
   const tvChatAnchors=new Map();
   const tvChatOriginalHidden=new Map(tvChatNodes.map(node=>[node,node.hidden]));
@@ -403,6 +410,9 @@
   }));
   overlay.querySelectorAll("a[href]").forEach(anchor=>anchor.addEventListener("click",event=>{
     const url=new URL(anchor.href,location.href);if(url.origin!==location.origin)return;
+    if(["/","/quartos","/feed","/mural","/comunidades"].includes(url.pathname)){
+      event.preventDefault();openTvSubpage(url,anchor.textContent.trim());return;
+    }
     try{sessionStorage.setItem("jfTvReturnToRoomScreen","1");}catch(_){}
   }));
   overlay.addEventListener("click",event=>{if(event.target===overlay)closeTv();});
