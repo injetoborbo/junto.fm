@@ -14,7 +14,7 @@
     lime: ["#c4ff5e", "#62ffd3", "#416b68"],
     mono: ["#f0f0f0", "#aeb8c7", "#626c7b"],
     aero: ["#36c9e4", "#b1fff0", "#087fb5"],
-    classic: ["#000080", "#c0c0c0", "#008080"],
+    classic: ["#316ac5", "#d6e8c5", "#7ba6d8"],
     kodoku: ["#ffffff", "#d8d8d8", "#777777"],
     tsimiomi: ["#ff3324", "#d7d7d7", "#7d0505"]
   };
