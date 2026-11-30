@@ -792,8 +792,16 @@ html[data-jf-theme="aero"] .jf-audio-source option{background:#0b3855;color:#eff
   body.jf-in-room #jfChatLauncher{right:10px!important}
   body.jf-in-room #jfFriendsLauncher{right:62px!important}
   body.jf-in-room .jf-chat-window{bottom:65px!important}
-  body.jf-in-room .spotify-note{font-size:11px;line-height:1.4}
+  body.jf-in-room .spotify-note{display:none!important}
+  body.jf-in-room #jfRoomEntryPanel #help{display:none!important}
+  body.jf-in-room #jfRoomEntryPanel #roomCount{margin:5px 0!important}
   body.jf-in-room .track-card{gap:10px;padding:10px}
+  body.jf-in-room .jf-player-panel .player{gap:0;margin:0 0 9px}
+  body.jf-in-room .jf-player-panel .player .cover,
+  body.jf-in-room .jf-player-panel .player h2{display:none!important}
+  body.jf-in-room .jf-player-panel .player p{font-size:11px;line-height:1.4;color:var(--jf-ui-muted,var(--muted))}
+  body.jf-in-room #jfDjSpotifyOptions{margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--jf-ui-border,var(--line))}
+  body.jf-in-room #jfDjSpotifyOptions .small{flex:1 1 100%;font-size:10px;line-height:1.4}
 }
 @media(max-width:370px){body.jf-in-room .jf-top-actions{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 /* O Social só existe no hall; dentro da sala permanece a aba Amigos. */
@@ -1220,6 +1228,13 @@ html[data-jf-theme="aero"] body:not(.jf-in-room) .jf-topbar .brand{filter:drop-s
         </div>
       </div>
     </div>
+    <div class="spotify-actions" id="jfDjSpotifyOptions" hidden>
+      <a class="btn" id="spotifyConnect" href="/spotify/login">♫ Conectar Spotify</a>
+      <button class="btn secondary" id="spotifyDisconnect" type="button" hidden>Desconectar Spotify</button>
+      <button class="btn" id="spotifyFavorite" type="button" hidden>♡ Favoritar música</button>
+      <span class="small" id="spotifyStatus" role="status" aria-live="polite">Conecte o Spotify para mostrar a faixa atual.</span>
+    </div>
+    <p class="small" id="spotifyFavoriteStatus" aria-live="polite"></p>
     <div id="jfMobileFunBar" class="jf-mobile-fun-bar" aria-label="Ações da sala">
       <div class="jf-poll-tomato-stack">
         <button type="button" id="jfCommunityPollLaunch" class="jf-fun-image-btn" hidden aria-expanded="false" title="Apuração presidencial oficial do TSE" aria-label="Abrir contagem oficial de votos do TSE"><span aria-hidden="true">★</span></button>
@@ -1276,14 +1291,7 @@ html[data-jf-theme="aero"] body:not(.jf-in-room) .jf-topbar .brand{filter:drop-s
         </div>
       </section>
     </div>
-    <div class="spotify-actions" id="jfDjSpotifyOptions" hidden>
-      <a class="btn" id="spotifyConnect" href="/spotify/login">♫ Vincular Spotify (opcional)</a>
-      <button class="btn secondary" id="spotifyDisconnect" type="button" hidden>Desconectar Spotify</button>
-      <button class="btn" id="spotifyFavorite" type="button" hidden>♡ Favoritar música</button>
-      <span class="small" id="spotifyStatus">Opcional para o DJ: identifica a faixa e permite usar recursos do Spotify.</span>
-    </div>
-    <p class="spotify-note" id="jfDjSpotifyNote" hidden>Somente o DJ precisa vincular Spotify se quiser exibir capa, progresso e faixa atual ou usar a fila automática. A transmissão de áudio da aba funciona sem conectar Spotify na Junto.fm; os ouvintes não precisam de conta.</p>
-    <p class="small" id="spotifyFavoriteStatus" aria-live="polite"></p>
+
     <section class="jf-lyrics" aria-labelledby="jfLyricsHeading"><div class="jf-lyrics-head"><h3 id="jfLyricsHeading">♫ Letra da música</h3><span id="jfLyricsMode" class="small">Sincronizada quando disponível</span></div><div id="jfLyricsContent" class="jf-lyrics-content" aria-live="polite"><p class="small">A letra aparecerá aqui quando disponível.</p></div></section>
     <label for="jfAudioSource" class="small" style="display:block;margin-top:18px;margin-bottom:6px">Fonte do áudio (somente DJ)</label>
     <select id="jfAudioSource" class="jf-audio-source">
@@ -1992,6 +2000,13 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
       $("spotifyConnect").style.opacity = status.configured ? '1' : '.45';
       if (!status.configured) $("spotifyStatus").textContent = 'O servidor precisa de um Spotify Client ID para ativar esta integração.';
       else $("spotifyStatus").textContent = spotifyConnected ? 'Spotify conectado nesta sessão.' : 'Spotify ainda não conectado neste aparelho.';
+      if (spotifyConnected && joined && jfRoomOwner) startSpotifyPolling();
+      if (!spotifyConnected) {
+        if (spotifyPollTimer) clearInterval(spotifyPollTimer);
+        spotifyPollTimer = null;
+        renderTrack(null);
+        if (joined && jfRoomOwner) socket.emit('clear-track', { room });
+      }
       if (new URLSearchParams(location.search).get('spotify') === 'connected') {
         history.replaceState({}, '', location.pathname);
         $("spotifyStatus").textContent = 'Spotify conectado! Deixe uma música tocando e inicie a transmissão.';
@@ -2009,12 +2024,14 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
     } catch (_) { $("spotifyStatus").textContent = 'Não foi possível verificar a conexão com o Spotify.'; }
   }
   async function pollSpotifyTrack() {
-    if (!joined || !isSender || !spotifyConnected) return;
+    if (!joined || !jfRoomOwner || !spotifyConnected) return;
     try {
       const response = await fetch('/api/spotify/now-playing', { cache: 'no-store' });
       const data = await response.json();
       if (!response.ok) { $("spotifyStatus").textContent = data.error || 'Erro ao consultar Spotify.'; return; }
       if (!data.item) {
+        renderTrack(null);
+        socket.emit('clear-track', { room });
         $("spotifyStatus").textContent = 'Spotify conectado; nenhuma música ativa detectada.';
         return;
       }
@@ -2031,6 +2048,7 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
   }
   function startSpotifyPolling() {
     if (spotifyPollTimer) clearInterval(spotifyPollTimer);
+    if (!joined || !jfRoomOwner || !spotifyConnected) { spotifyPollTimer = null; return; }
     pollSpotifyTrack();
     spotifyPollTimer = setInterval(() => { updateTrackProgress(); pollSpotifyTrack(); }, 5000);
   }
@@ -2336,6 +2354,7 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
     setStatus(`Você entrou na sala “${room}”. Compartilhe o nome com os ouvintes.`, true);
     $("roomCount").textContent = `Sala: ${room} · participantes conectados: ${existingPeers.length + 1}`;
     enableControls();
+    if (spotifyConnected && jfRoomOwner) startSpotifyPolling();
     if (track) renderTrack(track, true); else renderTrack(null);
     jfRenderMiniDj(transmitter);
     if(isSender&&localStream)for(const id of existingPeers)await createSenderOffer(id);
@@ -2353,7 +2372,7 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
     if(typeof listenerId!=="string"||!listenerId||listenerId===socket.id)return;
     await createSenderOffer(listenerId);
   });
-  socket.on("room-owner-update",({ownerId}={})=>{jfRoomOwnerId=ownerId||null;jfSyncRoomOwnership();jfRenderPeople();enableControls();});
+  socket.on("room-owner-update",({ownerId}={})=>{jfRoomOwnerId=ownerId||null;jfSyncRoomOwnership();jfRenderPeople();enableControls();if(jfRoomOwner&&spotifyConnected)startSpotifyPolling();else if(spotifyPollTimer){clearInterval(spotifyPollTimer);spotifyPollTimer=null;}});
   socket.on("transmission-denied",({message}={})=>{
     if(isSender){resetSession();if(spotifyPollTimer)clearInterval(spotifyPollTimer);}
     setStatus(message||"Somente o dono da sala pode transmitir.");
@@ -2619,6 +2638,9 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
     spotifyConnected = false; $("spotifyConnect").hidden = false; $("spotifyDisconnect").hidden = true;
     $("spotifyStatus").textContent = 'Spotify desconectado.';
     if (spotifyPollTimer) clearInterval(spotifyPollTimer);
+    spotifyPollTimer = null;
+    renderTrack(null);
+    if (joined && jfRoomOwner) socket.emit('clear-track', { room });
   };
   $("pauseCmd").onclick = () => socket.emit('room-command', { room, command: 'pause' });
   $("nextCmd").onclick = () => socket.emit('room-command', { room, command: 'next' });
