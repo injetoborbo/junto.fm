@@ -70,9 +70,10 @@
     "#jfTvOverlay .jf-tv-workspace{display:grid;grid-template-columns:185px minmax(0,1fr) 290px;gap:8px;align-items:stretch;min-width:0}",
     "#jfTvOverlay .jf-tv-main-window{display:flex;flex-direction:column;min-width:0;overflow:auto}",
     "#jfTvOverlay .jf-tv-chat-side{display:flex;flex-direction:column;gap:9px;min-width:0;max-height:calc(100dvh - 210px);overflow:auto;padding:8px;background:#e4e9d9;border-left:1px solid #8a9db4;color:#24354c}",
-    "#jfTvOverlay .jf-tv-chat-side #jfChatLauncher{display:none!important}",
+    "#jfTvOverlay .jf-tv-chat-side #jfChatLauncher{position:static!important;inset:auto!important;display:flex!important;align-items:center;justify-content:center;width:100%!important;height:38px!important;min-height:38px!important;margin:0!important;border-radius:4px!important;background:linear-gradient(#fff,#dceaf6)!important;color:#245887!important;border:1px solid #8098b5!important;box-shadow:inset 1px 1px #fff!important}",
+    "#jfTvOverlay .jf-tv-chat-side #jfChatLauncher::after{content:\"Abrir chat\";margin-left:7px;font:700 12px Tahoma,Arial,sans-serif}",
+    "#jfTvOverlay .jf-tv-chat-side:has(#jfChatWindow:not([hidden])) #jfChatLauncher{display:none!important}",
     "#jfTvOverlay .jf-tv-chat-side #jfChatWindow{position:static!important;inset:auto!important;transform:none!important;display:flex!important;visibility:visible!important;width:100%!important;height:min(430px,46dvh)!important;min-height:260px!important;max-width:none!important;max-height:none!important;margin:0!important;border:1px solid #8098b5!important;border-radius:0!important;box-shadow:0 2px 4px #24456b30!important;z-index:auto!important;background:#f4f5ee!important;color:#20334b!important}",
-    "#jfTvOverlay .jf-tv-chat-side #jfChatWindow[hidden]{display:flex!important}",
     "#jfTvOverlay .jf-tv-chat-side .jf-lyrics{margin:0;max-height:30dvh;overflow:auto;border-radius:0}",
     "#jfTvOverlay .jf-tv-bottom-player{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:38dvh;overflow:auto;padding:8px;background:#e4e9d9;border-top:1px solid #8298b1;color:#20334b}",
     "#jfTvOverlay .jf-tv-player-ident,#jfTvOverlay .jf-tv-bottom-status{display:none!important}",
@@ -156,7 +157,7 @@
     const destination=overlay.querySelector(".jf-tv-chat-side");
     if(!destination)return;
     const launcher=$("jfChatLauncher"),chat=$("jfChatWindow");
-    if(launcher){destination.appendChild(launcher);launcher.hidden=true;}
+    if(launcher){destination.appendChild(launcher);launcher.hidden=false;}
     if(chat){destination.appendChild(chat);chat.hidden=false;}
     if($("jfChatHeading"))$("jfChatHeading").textContent="Chat da Junto.TV";
     const sub=chat?.querySelector(".jf-chat-subheading");if(sub)sub.textContent="Converse com quem está assistindo";
