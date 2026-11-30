@@ -7,6 +7,7 @@ const path=require("node:path");
 const tv=fs.readFileSync(path.join(__dirname,"../public/junto-tv.js"),"utf8");
 const rooms=fs.readFileSync(path.join(__dirname,"../public/quartos.js"),"utf8");
 const roomHtml=fs.readFileSync(path.join(__dirname,"../public/quartos.html"),"utf8");
+const index=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
 
 test("Junto.TV player, chat and shell use the selected theme tokens",()=>{
   for(const selector of [
@@ -20,13 +21,23 @@ test("Junto.TV player, chat and shell use the selected theme tokens",()=>{
   assert.match(tv,/var\(--jf-ui-page/);
 });
 
-test("TV navigation opens same-origin pages inside the room instead of unloading its socket",()=>{
+test("TV navigation opens same-origin pages without creating a stuck browser-history entry",()=>{
   assert.match(tv,/openTvSubpage\(url,anchor\.textContent\.trim\(\)\)/);
-  assert.match(tv,/event\.preventDefault\(\);openTvSubpage/);
-  assert.match(tv,/jf-tv-subpage-open/);
+  assert.match(tv,/history\.pushState\(\{\.\.\.history\.state,jfTvSubpage:true\}/);
+  assert.match(tv,/window\.addEventListener\?\.\("popstate"/);
+  assert.match(tv,/returnFromTvSubpage\(\)/);
+  assert.match(tv,/childDocument\.addEventListener\("click"/);
+  assert.match(tv,/childWindow\.location\.replace\(url\.href\)/);
   assert.match(tv,/event\.source!==tvSubpageFrame\?\.contentWindow/);
-  assert.match(tv,/event\.data\?\.type==="jf-tv-return-to-room"/);
+  assert.match(tv,/event\.data\.type==="jf-tv-child-room-joined"/);
+  assert.match(tv,/location\.replace\("\/"\+encodeURIComponent\(nextRoom\)\)/);
   assert.match(tv,/jfTvSubpageFrame/);
+});
+
+test("A room created or joined in the TV subpage is promoted to the top-level room app",()=>{
+  assert.match(index,/window\.parent!==window\).*?jf-tv-child-room-joined/s);
+  assert.match(index,/postMessage\(\{type:"jf-tv-child-room-joined",room:joinedRoom\}/);
+  assert.match(tv,/sessionStorage\.setItem\("jfOpenTvAfterJoin","1"\)/);
 });
 
 test("Quartos return action exits the embedded page to the active room view",()=>{
