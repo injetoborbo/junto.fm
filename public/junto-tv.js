@@ -118,7 +118,8 @@
   const originalChatHeading=$("jfChatHeading")?.textContent||"Chat da sala";
   const originalChatSubheading=$("jfChatWindow")?.querySelector(".jf-chat-subheading")?.textContent||"Converse com quem está ouvindo";
   for(const node of tvChatNodes){const anchor=document.createComment("jf-tv-chat-original-position");node.parentNode.insertBefore(anchor,node);tvChatAnchors.set(node,anchor);}
-  const tvMusicNodes=[document.querySelector(".jf-player-panel > .track-card")].filter(Boolean);
+  const tvMusicNode=typeof document.querySelector==="function"?document.querySelector(".jf-player-panel > .track-card"):null;
+  const tvMusicNodes=[tvMusicNode].filter(Boolean);
   const tvMusicAnchors=new Map();
   for(const node of tvMusicNodes){const anchor=document.createComment("jf-tv-music-original-position");node.parentNode.insertBefore(anchor,node);tvMusicAnchors.set(node,anchor);}
   function syncTvProfile(){
@@ -337,10 +338,11 @@
   $("jfTvClose").onclick=closeTv;
   $("jfTvWindowClose").onclick=closeTv;
   $("jfTvMinimize").onclick=()=>overlay.classList.toggle("jf-tv-minimized");
-  overlay.querySelector("[data-jf-tv-minimize]")?.addEventListener("click",()=>overlay.classList.toggle("jf-tv-minimized"));
+  const findTvControl=selector=>{const node=typeof overlay.querySelector==="function"?overlay.querySelector(selector):null;return node&&typeof node.addEventListener==="function"?node:null;};
+  findTvControl("[data-jf-tv-minimize]")?.addEventListener("click",()=>overlay.classList.toggle("jf-tv-minimized"));
   const toggleWindowSize=()=>overlay.classList.toggle("jf-tv-windowed");
   $("jfTvMaximize").onclick=toggleWindowSize;
-  overlay.querySelector("[data-jf-tv-maximize]")?.addEventListener("click",toggleWindowSize);
+  findTvControl("[data-jf-tv-maximize]")?.addEventListener("click",toggleWindowSize);
   overlay.querySelectorAll("[data-jf-tv-action]").forEach(button=>button.addEventListener("click",()=>{
     const targets={friends:"jfFriendsLauncher",messages:"jfMessagesLauncher",achievements:"jfHomeAchievements",wardrobe:"jfOpenWardrobe",settings:"jfOpenOptions"};
     suspendTvForShortcut(targets[button.dataset.jfTvAction]);
