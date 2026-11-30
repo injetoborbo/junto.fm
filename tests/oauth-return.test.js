@@ -13,6 +13,7 @@ test("OAuth entry and callback routes are never cached",()=>{
     const source=read(file);
     assert.match(source,/res\.set\("Cache-Control","no-store"\)/,file);
     assert.match(source,/res\.set\("Pragma","no-cache"\)/,file);
+  if(file==="server.js")assert.match(source,/app\.get\("\/api\/spotify\/status", \(req, res\) => \{\s*res\.set\("Cache-Control","no-store"\)/);
   }
 });
 
@@ -124,6 +125,7 @@ test("Email verification finishes on the feed and the feed displays the one-time
   assert.match(html, /feed\.js\?v=oauth-return-flow-1/);
   assert.ok(feed.includes('adminConnected=returnParams.get("admin")==="connected"'));
   assert.ok(feed.includes('adminDenied=returnParams.get("admin")==="denied"'));
+  assert.ok(feed.includes('accountDenied=returnParams.get("account")==="denied"'));
 });
 
 test("Expired feed sessions reopen login instead of landing on a blank home state", () => {
