@@ -1996,6 +1996,8 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
   }
   $("spotifyFavorite").addEventListener("click",jfFavoriteCurrentTrack);
   $("spotifyConnect").addEventListener("click",()=>{
+    const returnTo=location.pathname+location.search+location.hash;
+    $("spotifyConnect").href="/spotify/login?returnTo="+encodeURIComponent(returnTo);
     if(joined&&document.body.classList.contains("jf-tv-open")){
       try{sessionStorage.setItem("jfOpenTvAfterJoin","1");}catch(_){}
     }
