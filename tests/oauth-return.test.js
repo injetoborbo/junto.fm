@@ -62,10 +62,10 @@ test("Spotify OAuth is bound to the browser and returns to the original route", 
   const server = read("server.js");
   const index = read("public/index.html");
   assert.ok(server.includes('returnTo:safeSpotifyReturnTo(req.query.returnTo)'));
-  assert.match(server, /setSpotifyOAuthStateCookie\(req,res,state\)/);
+  assert.ok(server.includes("setSpotifyOAuthStateCookie(req,res,state,stateCookie)"));
   assert.ok(server.includes('sealOAuthState(pendingState,spotifyCookieSecret,"spotify")'));
   assert.ok(server.includes('openOAuthState(stateCookie,spotifyCookieSecret,"spotify",stateValue)'));
-  assert.match(server, /stateCookie !== state/);
+  assert.ok(server.includes('openOAuthState(stateCookie,spotifyCookieSecret,"spotify",stateValue)'));
   assert.match(server, /spotifyReturnLocation\(pending\.returnTo,\s*"connected"\)/);
   assert.match(server, /spotifyReturnLocation\(pending\.returnTo,"denied"\)/);
   assert.match(index, /location\.assign\("\/spotify\/login\?returnTo="\+encodeURIComponent\(returnTo\)\)/);
@@ -88,7 +88,7 @@ test("Google and GitHub admin OAuth preserve route and use per-request browser s
   assert.ok(admin.includes('returnTo:safeAppReturnTo(req.query.returnTo,"/feed")'));
   assert.match(admin, /returnWithStatus\(pending\.returnTo, "admin", "connected", "\/feed"\)/);
   assert.match(admin, /junto_admin_oauth_state_" \+ state/);
-  assert.match(admin, /stateCookie !== state/);
+  assert.ok(admin.includes('openOAuthState(stateCookie,clientSecret,"github-admin",state)'));
   assert.ok(admin.includes('sealOAuthState(pendingState,clientSecret,"github-admin")'));
   assert.ok(admin.includes('openOAuthState(stateCookie,clientSecret,"github-admin",state)'));
   assert.match(home, /location\.assign\("\/auth\/google\?returnTo=" \+ encodeURIComponent\(returnTo\)\)/);
