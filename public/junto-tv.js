@@ -74,6 +74,7 @@
     "#jfTvOverlay .jf-tv-chat-side #jfChatLauncher::after{content:\"Abrir chat\";margin-left:7px;font:700 12px Tahoma,Arial,sans-serif}",
     "#jfTvOverlay .jf-tv-chat-side:has(#jfChatWindow:not([hidden])) #jfChatLauncher{display:none!important}",
     "#jfTvOverlay .jf-tv-chat-side #jfChatWindow{position:static!important;inset:auto!important;transform:none!important;display:flex!important;visibility:visible!important;width:100%!important;height:min(430px,46dvh)!important;min-height:260px!important;max-width:none!important;max-height:none!important;margin:0!important;border:1px solid #8098b5!important;border-radius:0!important;box-shadow:0 2px 4px #24456b30!important;z-index:auto!important;background:#f4f5ee!important;color:#20334b!important}",
+    "#jfTvOverlay .jf-tv-chat-side #jfChatWindow[hidden]{display:none!important}",
     "#jfTvOverlay .jf-tv-chat-side .jf-lyrics{margin:0;max-height:30dvh;overflow:auto;border-radius:0}",
     "#jfTvOverlay .jf-tv-bottom-player{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:38dvh;overflow:auto;padding:8px;background:#e4e9d9;border-top:1px solid #8298b1;color:#20334b}",
     "#jfTvOverlay .jf-tv-player-ident,#jfTvOverlay .jf-tv-bottom-status{display:none!important}",
