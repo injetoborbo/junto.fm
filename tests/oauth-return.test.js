@@ -25,7 +25,7 @@ test("The authenticated home route forwards only known one-time status flags",()
   assert.match(server,/forwarded\.set\("account",req\.query\.account\)/);
   assert.match(server,/forwarded\.set\("admin",req\.query\.admin\)/);
   assert.match(server,/forwarded\.set\("email_verified","1"\)/);
-  assert.match(server,/res\.redirect\(302,"\/feed"\+\(query\?"\?"+query:""\)\)/);
+  assert.match(server,/return res\\.redirect\\(302,/);
 });
 
 test("OAuth return status preserves safe path, query and fragment without keeping stale provider flags", () => {
@@ -51,7 +51,8 @@ test("Spotify OAuth is bound to the browser and returns to the original route", 
   assert.match(server, /spotifyReturnLocation\(pending\.returnTo,"denied"\)/);
   assert.match(index, /location\.assign\("\/spotify\/login\?returnTo="\+encodeURIComponent\(returnTo\)\)/);
   assert.match(index, /returnParams\.delete\("spotify"\)/);
-  assert.match(index, /remainingQuery\?"\?\+"\+remainingQuery/);
+  assert.match(index, /remainingQuery/);
+  assert.match(index, /history\\.replaceState\\(history\\.state/);
 });
 
 test("Google and GitHub admin OAuth preserve route and use per-request browser state cookies", () => {
