@@ -8,6 +8,8 @@ const tv=fs.readFileSync(path.join(__dirname,"../public/junto-tv.js"),"utf8");
 const rooms=fs.readFileSync(path.join(__dirname,"../public/quartos.js"),"utf8");
 const roomHtml=fs.readFileSync(path.join(__dirname,"../public/quartos.html"),"utf8");
 const index=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
+const feedCss=fs.readFileSync(path.join(__dirname,"../public/feed.css"),"utf8");
+const feedHtml=fs.readFileSync(path.join(__dirname,"../public/feed.html"),"utf8");
 
 test("Junto.TV player, chat and shell use the selected theme tokens",()=>{
   for(const selector of [
@@ -46,4 +48,12 @@ test("Quartos return action exits the embedded page to the active room view",()=
   assert.match(rooms,/postMessage\(\{type:'jf-tv-return-to-room'\},location\.origin\)/);
   assert.match(rooms,/document\.referrer/);
   assert.match(rooms,/history\.back\(\)/);
+});
+
+test("Social feed follows selected theme instead of forcing a green palette",()=>{
+  for(const token of ["--jf-ui-page","--jf-ui-panel","--jf-ui-surface","--jf-ui-soft","--jf-ui-text","--jf-ui-muted","--jf-ui-border","--jf-ui-button","--jf-ui-button-text"])
+    assert.ok(feedCss.includes(token),`Feed must use theme token ${token}`);
+  assert.match(feedHtml,/theme-bridge\.js/);
+  assert.match(feedHtml,/feed\.css\?v=3/);
+  assert.doesNotMatch(feedCss,/#b6d987|#4b9c3c|#e4eee0|#f8fbf4/i,"Old hard-coded green surfaces must not return");
 });
