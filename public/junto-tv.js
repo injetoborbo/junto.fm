@@ -66,6 +66,7 @@
 
     "#jfTvOverlay #jfChatLauncher{z-index:25!important;visibility:visible!important;pointer-events:auto!important}",
     "#jfTvOverlay #jfChatWindow{z-index:24!important;visibility:visible!important;pointer-events:auto!important}",
+    "#jfTvOverlay .jf-tv-window{width:min(1500px,96vw);max-height:96dvh;border-radius:4px;overflow:auto}",
     "#jfTvOverlay .jf-tv-workspace{display:grid;grid-template-columns:185px minmax(0,1fr) 290px;gap:8px;align-items:stretch;min-width:0}",
     "#jfTvOverlay .jf-tv-main-window{display:flex;flex-direction:column;min-width:0;overflow:auto}",
     "#jfTvOverlay .jf-tv-chat-side{display:flex;flex-direction:column;gap:9px;min-width:0;max-height:calc(100dvh - 210px);overflow:auto;padding:8px;background:#e4e9d9;border-left:1px solid #8a9db4;color:#24354c}",
