@@ -172,7 +172,6 @@
     if(targetId==="music"){$("jfTvMusicDock")?.scrollIntoView({behavior:"smooth",block:"start"});return;}
     const target=$(targetId);if(!target)return;
     mobileLayout?.close();restoreChatFromTv();restoreMusicFromTv();overlay.hidden=true;opened=false;document.body.classList?.remove?.("jf-tv-open");
-    try{sessionStorage.setItem("jfTvReturnToRoomScreen","1");}catch(_){}
     target.click();
   }
   const stage=$("jfTvStreamVideo"), frame=$("jfTvYoutubeFrame"), ytWrapper=$("jfTvYoutubeWrapper"), pauseShield=$("jfTvYoutubeShield");
@@ -363,6 +362,7 @@
   }
   $("jfTvClose").onclick=closeTv;
   $("jfTvWindowClose").onclick=closeTv;
+  window.addEventListener("jf-dance-room-left",()=>{if(opened)closeTv();});
   $("jfTvMinimize").onclick=()=>overlay.classList.toggle("jf-tv-minimized");
   const findTvControl=selector=>{const node=typeof overlay.querySelector==="function"?overlay.querySelector(selector):null;return node&&typeof node.addEventListener==="function"?node:null;};
   findTvControl("[data-jf-tv-minimize]")?.addEventListener("click",()=>overlay.classList.toggle("jf-tv-minimized"));
