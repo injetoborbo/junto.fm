@@ -198,16 +198,16 @@ html[data-jf-theme="classic"] body:not(.jf-in-room) #jfMessagesLauncher{
 }
 #jfTvOverlay .jf-tv-workspace{
   grid-row:4;display:grid;grid-template-columns:232px minmax(0,1fr) 360px;
-  gap:5px;min-width:0;min-height:0;padding:6px;background:#d7e0d9;overflow:hidden
+  gap:5px;min-width:0;min-height:0;padding:6px;background:#dce8f5;overflow:hidden
 }
 #jfTvOverlay .jf-tv-left{
   grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:0;min-width:0;min-height:0;
-  overflow:auto;padding:0;border:1px solid #9caeaf;background:linear-gradient(180deg,#e8edda,#dce4d2);
-  color:#1b2b22;font:12px Tahoma,Verdana,Arial,sans-serif
+  overflow:auto;padding:0;border:1px solid #9caeaf;background:linear-gradient(180deg,#f4f8fc,#e0ebf6);
+  color:#1d3856;font:12px Tahoma,Verdana,Arial,sans-serif
 }
 #jfTvOverlay .jf-tv-user-card{
   display:flex;align-items:center;gap:10px;padding:14px 12px 11px;
-  border-bottom:1px solid #c3cbbd;background:linear-gradient(#f7f8ed,#e6eadb)
+  border-bottom:1px solid #c2d3e3;background:linear-gradient(#f7fbff,#e2eef8)
 }
 #jfTvOverlay .jf-tv-user-avatar{
   display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;overflow:hidden;
@@ -216,12 +216,12 @@ html[data-jf-theme="classic"] body:not(.jf-in-room) #jfMessagesLauncher{
 }
 #jfTvOverlay .jf-tv-user-avatar img{display:block;width:100%;height:100%;object-fit:cover}
 #jfTvOverlay .jf-tv-user-data{display:grid;gap:5px;min-width:0}
-#jfTvOverlay .jf-tv-user-data strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1b2b22;font:700 15px Tahoma,Verdana,Arial,sans-serif}
-#jfTvOverlay .jf-tv-user-data small{display:flex;align-items:center;gap:6px;color:#52644e;font:11px Tahoma,Verdana,Arial,sans-serif}
+#jfTvOverlay .jf-tv-user-data strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1d3856;font:700 15px Tahoma,Verdana,Arial,sans-serif}
+#jfTvOverlay .jf-tv-user-data small{display:flex;align-items:center;gap:6px;color:#55718e;font:11px Tahoma,Verdana,Arial,sans-serif}
 #jfTvOverlay .jf-tv-user-data small i{width:8px;height:8px;border-radius:50%;background:#38a952;border:1px solid #23843a;box-shadow:0 0 4px #38a952}
 #jfTvOverlay .jf-tv-banana-line{
-  display:flex;align-items:center;gap:9px;padding:10px 14px;border-bottom:1px solid #c3cbbd;
-  color:#465c37;background:#e8ecd9;font:700 12px Tahoma,Verdana,Arial,sans-serif
+  display:flex;align-items:center;gap:9px;padding:10px 14px;border-bottom:1px solid #c2d3e3;
+  color:#3f6386;background:#e4effa;font:700 12px Tahoma,Verdana,Arial,sans-serif
 }
 #jfTvOverlay .jf-tv-banana-line span{font-size:20px}
 #jfTvOverlay .jf-tv-side-nav{display:grid;gap:2px;padding:9px 7px;align-content:start}
@@ -229,18 +229,18 @@ html[data-jf-theme="classic"] body:not(.jf-in-room) #jfMessagesLauncher{
 #jfTvOverlay .jf-tv-side-nav button{
   display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:39px;
   padding:7px 10px;border:1px solid transparent;border-radius:3px;text-align:left;
-  color:#1d3027;background:transparent;font:13px Tahoma,Verdana,Arial,sans-serif;
+  color:#264463;background:transparent;font:13px Tahoma,Verdana,Arial,sans-serif;
   text-decoration:none;cursor:pointer;box-shadow:none
 }
 #jfTvOverlay .jf-tv-side-nav a:hover,
-#jfTvOverlay .jf-tv-side-nav button:hover{border-color:#a6b6b8;background:linear-gradient(#f8fbf4,#e0eadb)}
+#jfTvOverlay .jf-tv-side-nav button:hover{border-color:#a5bfd7;background:linear-gradient(#f8fbff,#e1edf8)}
 #jfTvOverlay .jf-tv-side-nav a.is-active{
   border-color:#8fb1cf;background:linear-gradient(#dcecff,#a9caeb);
   color:#164e88;font-weight:700;box-shadow:inset 1px 1px #fff,0 1px 2px #9aafbd
 }
 #jfTvOverlay .jf-tv-sidebar-footer{
-  margin-top:auto;padding:10px 8px;border-top:1px solid #c0c8ba;
-  color:#7b8c7d;text-align:center;font:800 8px Tahoma,Verdana,Arial,sans-serif;letter-spacing:1.1px
+  margin-top:auto;padding:10px 8px;border-top:1px solid #c2d3e3;
+  color:#6a849f;text-align:center;font:800 8px Tahoma,Verdana,Arial,sans-serif;letter-spacing:1.1px
 }
 #jfTvOverlay .jf-tv-sidebar-footer span{padding:0 4px;color:#6999bd}
 #jfTvOverlay .jf-tv-main-window{
@@ -270,14 +270,14 @@ html[data-jf-theme="classic"] body:not(.jf-in-room) #jfMessagesLauncher{
 }
 #jfTvOverlay .jf-tv-menu{
   grid-row:2;display:flex;align-items:center;gap:0;min-height:25px;padding:1px 6px;
-  border-bottom:1px solid #c3c1b4;background:#f4f2e7;color:#1b2b22;
+  border-bottom:1px solid #c3c1b4;background:#f4f2e7;color:#1d3856;
   font:12px Tahoma,Verdana,Arial,sans-serif
 }
 #jfTvOverlay .jf-tv-menu span{padding:4px 9px;white-space:nowrap}
 #jfTvOverlay .jf-tv-inner{
-  grid-row:3;display:grid!important;grid-template-rows:auto minmax(180px,1fr) auto auto auto;
+  grid-row:3;display:grid!important;grid-template-rows:auto auto minmax(180px,1fr) auto auto auto;
   align-content:stretch;gap:7px!important;min-width:0;min-height:0;height:100%;
-  overflow:auto!important;padding:8px!important;background:#ece9d8!important;color:#1b2b22!important
+  overflow:auto!important;padding:8px!important;background:#ece9d8!important;color:#1d3856!important
 }
 #jfTvOverlay .jf-tv-tabs{
   display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:2px 0 7px;
@@ -313,18 +313,18 @@ html[data-jf-theme="classic"] body:not(.jf-in-room) #jfMessagesLauncher{
 #jfTvOverlay .jf-tv-people{
   display:flex;align-items:center;justify-content:flex-start;gap:10px;min-width:0;
   padding:5px 8px!important;border:1px solid #b9b7a9!important;border-radius:2px!important;
-  background:#f6f5eb!important;box-shadow:inset 1px 1px #fff!important
+  background:#f3f8fd!important;box-shadow:inset 1px 1px #fff!important
 }
-#jfTvOverlay .jf-tv-people-head{display:flex;align-items:center;gap:10px;color:#334b36!important;font:700 10px Tahoma,Verdana,Arial,sans-serif!important}
+#jfTvOverlay .jf-tv-people-head{display:flex;align-items:center;gap:10px;color:#3e5d7c!important;font:700 10px Tahoma,Verdana,Arial,sans-serif!important}
 #jfTvOverlay .jf-tv-people-count{padding:3px 8px;border:1px solid #8fa9bd;border-radius:10px;background:#dce9f6;color:#194d7e;font:700 10px Tahoma,Verdana,Arial,sans-serif}
 #jfTvOverlay .jf-tv-people-list{display:none!important}
-#jfTvOverlay .jf-tv-tools{display:grid;gap:8px;color:#253b30}
-#jfTvOverlay .jf-tv-tools label{display:grid;gap:5px;color:#354b3a;font:700 11px Tahoma,Verdana,Arial,sans-serif}
+#jfTvOverlay .jf-tv-tools{display:grid;gap:8px;color:#2d4b6b}
+#jfTvOverlay .jf-tv-tools label{display:grid;gap:5px;color:#3d5d7c;font:700 11px Tahoma,Verdana,Arial,sans-serif}
 #jfTvOverlay .jf-tv-tools input[type="url"],
 #jfTvOverlay .jf-tv-tools input[type="file"],
 #jfTvOverlay .jf-tv-tools input[type="text"]{
   width:100%;min-width:0;padding:8px;border:1px solid #7f9db9;border-radius:2px;
-  background:#fff;color:#1b2b22;font:12px Tahoma,Verdana,Arial,sans-serif
+  background:#fff;color:#1d3856;font:12px Tahoma,Verdana,Arial,sans-serif
 }
 #jfTvOverlay .jf-tv-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #jfTvOverlay .jf-tv-actions button,
@@ -335,12 +335,12 @@ html[data-jf-theme="classic"] body:not(.jf-in-room) #jfMessagesLauncher{
 }
 #jfTvOverlay .jf-tv-status{
   padding:6px 8px;border:1px solid #b9b7a9;border-radius:2px;
-  color:#354b3a;background:#f7f6ed;font:11px/1.45 Tahoma,Verdana,Arial,sans-serif
+  color:#3d5d7c;background:#f4f8fc;font:11px/1.45 Tahoma,Verdana,Arial,sans-serif
 }
-#jfTvOverlay .jf-tv-note{margin:0;color:#64725e!important;font:10px/1.45 Tahoma,Verdana,Arial,sans-serif!important}
+#jfTvOverlay .jf-tv-note{margin:0;color:#657f9a!important;font:10px/1.45 Tahoma,Verdana,Arial,sans-serif!important}
 #jfTvOverlay .jf-tv-request-panel{
   display:grid;gap:7px;padding:9px;border:1px solid #b9b7a9;border-radius:2px;
-  color:#263b31;background:#f7f6ed;font:11px Tahoma,Verdana,Arial,sans-serif
+  color:#2c4969;background:#f4f8fc;font:11px Tahoma,Verdana,Arial,sans-serif
 }
 #jfTvOverlay .jf-tv-chat-side{
   grid-column:3;grid-row:1;display:flex;flex-direction:column;gap:0;min-width:0;min-height:0;
@@ -369,19 +369,19 @@ html[data-jf-theme="classic"] body:not(.jf-in-room) #jfMessagesLauncher{
   border-radius:2px;color:#fff;background:linear-gradient(#ef938b,#d64c43 52%,#ae251f)
 }
 #jfTvOverlay #jfChatWindow .jf-chat-log{
-  flex:1 1 auto;min-height:0;padding:10px;background:#fff!important;color:#1b2b22!important;
+  flex:1 1 auto;min-height:0;padding:10px;background:#fff!important;color:#1d3856!important;
   gap:10px;overflow-y:auto
 }
-#jfTvOverlay #jfChatWindow .jf-chat-empty{color:#65735e!important;font:11px Tahoma,Verdana,Arial,sans-serif}
+#jfTvOverlay #jfChatWindow .jf-chat-empty{color:#627f9b!important;font:11px Tahoma,Verdana,Arial,sans-serif}
 #jfTvOverlay #jfChatWindow .jf-chat-message{gap:8px}
 #jfTvOverlay #jfChatWindow .jf-chat-avatar{width:35px;height:35px;flex-basis:35px;border-radius:4px}
 #jfTvOverlay #jfChatWindow .jf-chat-bubble{
   padding:7px 9px;border:1px solid #d0d0ca;border-radius:2px;
-  background:#fff!important;color:#1b2b22!important;box-shadow:0 1px 1px #0001
+  background:#fff!important;color:#1d3856!important;box-shadow:0 1px 1px #0001
 }
 #jfTvOverlay #jfChatWindow .jf-chat-meta strong{color:#154c83!important;font:700 11px Tahoma,Verdana,Arial,sans-serif}
 #jfTvOverlay #jfChatWindow .jf-chat-meta time{color:#858b8d!important;font:9px Tahoma,Verdana,Arial,sans-serif}
-#jfTvOverlay #jfChatWindow .jf-chat-text{color:#1b2b22!important;font:12px/1.42 Tahoma,Verdana,Arial,sans-serif}
+#jfTvOverlay #jfChatWindow .jf-chat-text{color:#1d3856!important;font:12px/1.42 Tahoma,Verdana,Arial,sans-serif}
 #jfTvOverlay #jfChatWindow .jf-chat-tools{display:flex;gap:4px;padding:5px 7px;background:#ece9d8}
 #jfTvOverlay #jfChatWindow .jf-chat-tools button{min-height:25px;padding:3px 8px;border-radius:2px;font:11px Tahoma,Verdana,Arial,sans-serif}
 #jfTvOverlay #jfChatWindow .jf-chat-form{
@@ -390,23 +390,23 @@ html[data-jf-theme="classic"] body:not(.jf-in-room) #jfMessagesLauncher{
 }
 #jfTvOverlay #jfChatWindow .jf-chat-form input{
   min-width:0;min-height:43px;padding:8px;border:1px solid #7f9db9;border-radius:2px;
-  background:#fff;color:#1b2b22;font:12px Tahoma,Verdana,Arial,sans-serif
+  background:#fff;color:#1d3856;font:12px Tahoma,Verdana,Arial,sans-serif
 }
 #jfTvOverlay #jfChatWindow .jf-chat-form button{
   min-width:40px;padding:5px;border:1px solid #7f9db9;border-radius:2px;
   color:#1e3349;background:linear-gradient(#fff,#d9d9cd);box-shadow:inset 1px 1px #fff;font:16px Tahoma
 }
-#jfTvOverlay #jfChatWindow .jf-chat-status{padding:0 8px 5px;color:#60705e;font:9px Tahoma,Verdana,Arial,sans-serif}
+#jfTvOverlay #jfChatWindow .jf-chat-status{padding:0 8px 5px;color:#617c98;font:9px Tahoma,Verdana,Arial,sans-serif}
 #jfTvOverlay .jf-tv-bottom-player{
   grid-row:5;display:grid;grid-template-columns:190px minmax(0,1fr) 180px;gap:12px;
   align-items:center;min-width:0;min-height:0;padding:6px 12px;
-  border-top:2px solid #9eb0b2;background:linear-gradient(#f4f4e9,#dfe4d6);
+  border-top:2px solid #9eb0b2;background:linear-gradient(#f6faff,#e0ebf6);
   box-shadow:inset 0 2px #fff
 }
 #jfTvOverlay .jf-tv-player-ident{display:flex;align-items:center;gap:10px;min-width:0}
 #jfTvOverlay .jf-tv-player-ident>span:last-child{display:grid;gap:3px;min-width:0}
-#jfTvOverlay .jf-tv-player-ident strong{color:#1b2b22;font:700 13px Tahoma,Verdana,Arial,sans-serif}
-#jfTvOverlay .jf-tv-player-ident small{color:#62715e;font:10px Tahoma,Verdana,Arial,sans-serif}
+#jfTvOverlay .jf-tv-player-ident strong{color:#1d3856;font:700 13px Tahoma,Verdana,Arial,sans-serif}
+#jfTvOverlay .jf-tv-player-ident small{color:#627d98;font:10px Tahoma,Verdana,Arial,sans-serif}
 #jfTvOverlay .jf-tv-equalizer{
   display:flex;align-items:center;justify-content:center;gap:3px;flex:0 0 48px;width:48px;height:50px;
   border:1px solid #8fa9bd;border-radius:2px;background:linear-gradient(#f8ffff,#c6e0f0);
@@ -432,15 +432,15 @@ html[data-jf-theme="classic"] body:not(.jf-in-room) #jfMessagesLauncher{
 #jfTvOverlay .jf-tv-music-dock .jf-track-content{display:block!important;min-width:0!important}
 #jfTvOverlay .jf-tv-music-dock .jf-track-info{display:grid!important;gap:2px!important;min-width:0!important}
 #jfTvOverlay .jf-tv-music-dock .track-kicker{font-size:8px!important;letter-spacing:1px!important;color:#3274a7!important}
-#jfTvOverlay .jf-tv-music-dock .track-title{margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1b2b22!important;font:700 13px Tahoma,Verdana,Arial,sans-serif!important}
+#jfTvOverlay .jf-tv-music-dock .track-title{margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1d3856!important;font:700 13px Tahoma,Verdana,Arial,sans-serif!important}
 #jfTvOverlay .jf-tv-music-dock .track-artist,
-#jfTvOverlay .jf-tv-music-dock .track-album{margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#526650!important;font:10px Tahoma,Verdana,Arial,sans-serif!important}
+#jfTvOverlay .jf-tv-music-dock .track-album{margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#55718c!important;font:10px Tahoma,Verdana,Arial,sans-serif!important}
 #jfTvOverlay .jf-tv-music-dock .progress-wrap{height:5px!important;margin-top:4px!important;border:1px solid #9eafbd!important;background:#fff!important}
-#jfTvOverlay .jf-tv-music-dock .track-times{font:8px Tahoma,Verdana,Arial,sans-serif!important;color:#64736e!important}
+#jfTvOverlay .jf-tv-music-dock .track-times{font:8px Tahoma,Verdana,Arial,sans-serif!important;color:#637e99!important}
 #jfTvOverlay .jf-tv-music-dock .jf-mini-dj{display:none!important}
 #jfTvOverlay .jf-tv-bottom-status{
   display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:0;
-  color:#556b57;font:10px Tahoma,Verdana,Arial,sans-serif;white-space:nowrap
+  color:#567490;font:10px Tahoma,Verdana,Arial,sans-serif;white-space:nowrap
 }
 #jfTvOverlay .jf-tv-bottom-status span{width:8px;height:8px;border-radius:50%;background:#3aa95b;border:1px solid #238143;box-shadow:0 0 5px #4ebd68}
 #jfTvOverlay.jf-tv-windowed{padding:16px!important;place-items:center!important;background:#8ea4ba!important}

@@ -110,6 +110,15 @@
     "#jfTvOverlay .jf-tv-subpage-head{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--jf-ui-panel,var(--jf-ui-page));border-bottom:1px solid var(--jf-ui-border,var(--jf-secondary))}",
     "#jfTvOverlay .jf-tv-subpage-head button{background:var(--jf-ui-button,var(--jf-primary));color:var(--jf-ui-button-text,#fff);border:1px solid var(--jf-ui-button-border,var(--jf-ui-border));padding:8px 12px;border-radius:4px;font-weight:bold;cursor:pointer}",
     "#jfTvOverlay .jf-tv-subpage-head strong{color:var(--jf-ui-text,var(--ink));font-size:12px}",
+    "#jfTvOverlay .jf-tv-spotify-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-width:0;padding:8px 10px;border:1px solid var(--jf-ui-border,var(--jf-secondary));background:var(--jf-ui-surface,var(--jf-ui-panel));color:var(--jf-ui-text,var(--ink))}",
+    "#jfTvOverlay .jf-tv-spotify-controls:has(#jfDjSpotifyOptions[hidden]){display:none!important}",
+    "#jfTvOverlay .jf-tv-spotify-heading{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;min-width:0;font:700 12px Tahoma,Verdana,Arial,sans-serif}",
+    "#jfTvOverlay .jf-tv-spotify-heading small{font-size:10px;font-weight:400;color:var(--jf-ui-muted,var(--muted))}",
+    "#jfTvOverlay #jfTvSpotifyControls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}",
+    "#jfTvOverlay #jfDjSpotifyOptions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0!important;padding:0!important;border:0!important}",
+    "#jfTvOverlay #jfDjSpotifyOptions[hidden]{display:none!important}",
+    "#jfTvOverlay #jfDjSpotifyOptions .small{flex:1 1 100%;font-size:10px;line-height:1.35;color:var(--jf-ui-muted,var(--muted))}",
+    "#jfTvOverlay #jfDjSpotifyOptions .btn{min-height:30px;padding:6px 10px;border-radius:3px}",
     "#jfTvOverlay .jf-tv-subpage iframe{display:block;flex:1;width:100%;min-height:0;border:0;background:var(--jf-ui-page,#101020)}",
     "#jfTvOverlay .jf-tv-window.jf-tv-subpage-open .jf-tv-toolbar,#jfTvOverlay .jf-tv-window.jf-tv-subpage-open .jf-tv-workspace,#jfTvOverlay .jf-tv-window.jf-tv-subpage-open .jf-tv-bottom-player{display:none!important}",
     "@media(max-width:540px){#jfTvOverlay .jf-tv-subpage{inset:70px 0 0}#jfTvOverlay .jf-tv-subpage-head{padding:6px}#jfTvOverlay .jf-tv-subpage iframe{min-height:55dvh}}"
@@ -135,6 +144,7 @@
           '<div class="jf-tv-menu"><span>Arquivo</span><span>Reprodução</span><span>Exibir</span><span>Favoritos</span><span>Ajuda</span></div>',
           '<div class="jf-tv-inner">',
             '<div class="jf-tv-tabs" id="jfTvTabs" role="tablist" aria-label="Tipo de vídeo"><button type="button" data-tv-tab="youtube" role="tab" aria-selected="true">▶ YouTube</button><button type="button" data-tv-tab="link" role="tab" aria-selected="false">🔗 Link de vídeo</button><button type="button" data-tv-tab="local" role="tab" aria-selected="false">📁 Vídeo local</button><button type="button" data-tv-tab="screen" role="tab" aria-selected="false">🖥️ Transmissão de tela</button></div>',
+            '<section class="jf-tv-spotify-controls" aria-label="Controle do Spotify"><div class="jf-tv-spotify-heading"><strong>♫ Spotify</strong><small>Mostre a faixa atual no player da sala</small></div><div id="jfTvSpotifyControls"></div></section>',
             '<div class="jf-tv-screen"><div class="jf-tv-empty" id="jfTvEmpty"><span>📺</span><strong>Nada na telinha ainda</strong><small>O administrador escolhe o que assistir.</small></div><div id="jfTvYoutubeWrapper" hidden><div id="jfTvYoutubeFrame"></div></div><div id="jfTvYoutubeShield" class="jf-tv-youtube-shield" hidden><span>⏸ Pausado pelo administrador</span></div><div id="jfTvLinkStage" hidden></div><video id="jfTvStreamVideo" autoplay playsinline hidden></video></div>',
             '<section class="jf-tv-people" aria-label="Participantes da sala"><div class="jf-tv-people-head"><span>👥 ASSISTINDO AGORA</span><span id="jfTvPeopleCount" class="jf-tv-people-count">0 pessoas</span></div><div id="jfTvPeopleList" class="jf-tv-people-list" aria-live="polite"><p class="jf-tv-people-empty">Entre em uma sala para ver quem está aqui.</p></div></section>',
             '<div id="jfTvLinkControls" hidden></div>',
@@ -209,6 +219,9 @@
   for(const node of tvMusicNodes){const anchor=document.createComment("jf-tv-music-original-position");node.parentNode.insertBefore(anchor,node);tvMusicAnchors.set(node,anchor);}
   const tvLyricsAnchor=tvLyricsNode?document.createComment("jf-tv-lyrics-original-position"):null;
   if(tvLyricsNode&&tvLyricsAnchor)tvLyricsNode.parentNode.insertBefore(tvLyricsAnchor,tvLyricsNode);
+  const tvSpotifyNode=$("jfDjSpotifyOptions");
+  const tvSpotifyAnchor=tvSpotifyNode?document.createComment("jf-tv-spotify-original-position"):null;
+  if(tvSpotifyNode&&tvSpotifyAnchor)tvSpotifyNode.parentNode.insertBefore(tvSpotifyAnchor,tvSpotifyNode);
   function syncTvProfile(){
     const displayName=$("jfName")?.value?.trim()||"Ouvinte";
     const name=$("jfTvUserName");if(name)name.textContent=displayName;
@@ -234,8 +247,18 @@
     if($("jfChatHeading"))$("jfChatHeading").textContent=originalChatHeading;
     const sub=$("jfChatWindow")?.querySelector(".jf-chat-subheading");if(sub)sub.textContent=originalChatSubheading;
   }
-  function placeMusicInTv(){const dock=$("jfTvMusicDock"),side=overlay.querySelector(".jf-tv-chat-side");if(!dock)return;for(const node of tvMusicNodes)dock.appendChild(node);if(tvLyricsNode&&side)side.appendChild(tvLyricsNode);}
-  function restoreMusicFromTv(){if(tvLyricsNode&&tvLyricsAnchor?.parentNode)tvLyricsAnchor.parentNode.insertBefore(tvLyricsNode,tvLyricsAnchor);for(const [node,anchor] of tvMusicAnchors){if(anchor.parentNode)anchor.parentNode.insertBefore(node,anchor);}}
+  function placeMusicInTv(){
+    const dock=$("jfTvMusicDock"),side=overlay.querySelector(".jf-tv-chat-side"),spotifyDock=$("jfTvSpotifyControls");
+    if(!dock)return;
+    for(const node of tvMusicNodes)dock.appendChild(node);
+    if(tvSpotifyNode&&spotifyDock)spotifyDock.appendChild(tvSpotifyNode);
+    if(tvLyricsNode&&side)side.appendChild(tvLyricsNode);
+  }
+  function restoreMusicFromTv(){
+    if(tvLyricsNode&&tvLyricsAnchor?.parentNode)tvLyricsAnchor.parentNode.insertBefore(tvLyricsNode,tvLyricsAnchor);
+    for(const [node,anchor] of tvMusicAnchors){if(anchor.parentNode)anchor.parentNode.insertBefore(node,anchor);}
+    if(tvSpotifyNode&&tvSpotifyAnchor?.parentNode)tvSpotifyAnchor.parentNode.insertBefore(tvSpotifyNode,tvSpotifyAnchor);
+  }
   function suspendTvForShortcut(targetId){
     if(targetId==="music"){$("jfTvMusicDock")?.scrollIntoView({behavior:"smooth",block:"start"});return;}
     const target=$(targetId);if(!target)return;
