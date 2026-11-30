@@ -11,7 +11,7 @@ const roomHtml=fs.readFileSync(path.join(__dirname,"../public/quartos.html"),"ut
 test("Junto.TV player, chat and shell use the selected theme tokens",()=>{
   for(const selector of [
     ".jf-tv-window{position:relative!important;background:linear-gradient(155deg,var(--jf-ui-panel",
-    ".jf-tv-chat-side,#jfTvOverlay .jf-tv-bottom-player",
+    "#jfTvOverlay .jf-tv-chat-side,#jfTvOverlay .jf-tv-bottom-player",
     ".jf-tv-music-dock>.jf-player-panel",
     ".jf-tv-tabs button",
     "#jfTvOverlay input,#jfTvOverlay select,#jfTvOverlay textarea"
