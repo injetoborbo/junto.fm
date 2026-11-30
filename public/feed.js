@@ -3,6 +3,15 @@
   const $=id=>document.getElementById(id);
   const postsNode=$("feedPosts"),feedStatus=$("feedStatus"),postBody=$("postBody");
   let profile=null,posts=[],clientKey=crypto.randomUUID();
+  const returnParams=new URLSearchParams(location.search);
+  const emailVerified=returnParams.get("email_verified")==="1";
+  const accountConnected=returnParams.get("account")==="connected";
+  if(emailVerified||accountConnected){
+    returnParams.delete("email_verified");
+    returnParams.delete("account");
+    const query=returnParams.toString();
+    history.replaceState(history.state,"",location.pathname+(query?"?"+query:"")+location.hash);
+  }
   const escapeUrl=value=>{
     try{const url=new URL(value);return ["http:","https:"].includes(url.protocol)?url.href:"";}catch{return "";}
   };
@@ -141,6 +150,9 @@
     if(src){$("composerAvatar").src=src;$("composerAvatar").hidden=false;$("composerFallback").hidden=true;}
     const href=profileLink(profile.username);
     if(href){$("feedProfileLink").href=href;$("feedProfileLink").hidden=false;}
-    return loadFeed();
+    return loadFeed().then(()=>{
+      if(emailVerified)feedStatus.textContent="E-mail confirmado! Sua conta está pronta para usar.";
+      else if(accountConnected)feedStatus.textContent="Conta conectada. Boas-vindas à galera!";
+    });
   }).catch(error=>{feedStatus.textContent=error.message;});
 })();
