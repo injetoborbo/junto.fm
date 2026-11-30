@@ -158,11 +158,43 @@
   // de empilhamento dos temas. Mover os mesmos nós mantém listeners e histórico.
   const $=id=>document.getElementById(id);
   const tvWindow=overlay.querySelector(".jf-tv-window"),tvSubpage=$("jfTvSubpage"),tvSubpageFrame=$("jfTvSubpageFrame");
-  function closeTvSubpage(){if(!tvSubpage||!tvWindow)return;tvSubpage.hidden=true;tvWindow.classList?.remove?.("jf-tv-subpage-open");if(tvSubpageFrame)tvSubpageFrame.src="about:blank";}
-  function openTvSubpage(url,title){if(!tvSubpage||!tvSubpageFrame||!tvWindow)return;if(tvSubpageTitle)tvSubpageTitle.textContent=title||url.pathname;tvSubpageFrame.src=url.href;tvSubpage.hidden=false;tvWindow.classList?.add?.("jf-tv-subpage-open");}
   const tvSubpageTitle=$("jfTvSubpageTitle");
-  $("jfTvSubpageBack")?.addEventListener("click",closeTvSubpage);
-  window.addEventListener?.("message",event=>{if(event.origin!==location.origin||event.source!==tvSubpageFrame?.contentWindow)return;if(event.data?.type==="jf-tv-return-to-room")closeTvSubpage();});
+  let tvSubpageHistoryOpen=false;
+  function hideTvSubpage(){if(!tvSubpage||!tvWindow)return;tvSubpage.hidden=true;tvWindow.classList?.remove?.("jf-tv-subpage-open");if(tvSubpageFrame)tvSubpageFrame.src="about:blank";}
+  function closeTvSubpage({restoreHistory=true}={}){if(!tvSubpage||tvSubpage.hidden)return;hideTvSubpage();if(restoreHistory&&tvSubpageHistoryOpen){tvSubpageHistoryOpen=false;try{history.back();}catch(_){}}else tvSubpageHistoryOpen=false;}
+  function openTvSubpage(url,title){if(!tvSubpage||!tvSubpageFrame||!tvWindow)return;if(!tvSubpageHistoryOpen){try{history.pushState({...history.state,jfTvSubpage:true},"",location.href);tvSubpageHistoryOpen=true;}catch(_){}}if(tvSubpageTitle)tvSubpageTitle.textContent=title||url.pathname;tvSubpage.hidden=false;tvWindow.classList?.add?.("jf-tv-subpage-open");tvSubpageFrame.src=url.href;}
+  function returnFromTvSubpage(){closeTvSubpage();}
+  $("jfTvSubpageBack")?.addEventListener("click",returnFromTvSubpage);
+  window.addEventListener?.("popstate",()=>{if(tvSubpageHistoryOpen){tvSubpageHistoryOpen=false;hideTvSubpage();}});
+  function handleTvSubpageMessage(event){
+    if(event.origin!==location.origin||event.source!==tvSubpageFrame?.contentWindow||!event.data)return;
+    if(event.data.type==="jf-tv-return-to-room"){returnFromTvSubpage();return;}
+    if(event.data.type==="jf-tv-child-room-joined"){
+      const nextRoom=String(event.data.room||"");
+      if(!/^[a-zA-Z0-9_-]{1,40}$/.test(nextRoom))return;
+      // A room joined from the embedded page belongs in the top-level app, not in a nested TV iframe.
+      closeTvSubpage({restoreHistory:false});
+      location.assign("/"+encodeURIComponent(nextRoom));
+    }
+  }
+  window.addEventListener?.("message",handleTvSubpageMessage);
+  function bindTvSubpageNavigation(){
+    try{
+      const childWindow=tvSubpageFrame?.contentWindow,childDocument=childWindow?.document;
+      if(!childDocument||childDocument.documentElement.dataset.jfTvNavigationBound==="1")return;
+      childDocument.documentElement.dataset.jfTvNavigationBound="1";
+      childDocument.addEventListener("click",event=>{
+        const anchor=event.target?.closest?.("a[href]");if(!anchor||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+        const target=String(anchor.getAttribute("target")||"").toLowerCase();if(target&&target!=="_self")return;
+        let url;try{url=new URL(anchor.href,childWindow.location.href);}catch(_){return;}
+        if(url.origin!==location.origin)return;
+        if(url.pathname==="/"&&childWindow.location.pathname!=="/"){event.preventDefault();event.stopImmediatePropagation();window.postMessage({type:"jf-tv-return-to-room"},location.origin);return;}
+        // Keep internal browsing in the embedded view without creating a second browser-history stack.
+        if(url.pathname!==childWindow.location.pathname||url.search!==childWindow.location.search||url.hash!==childWindow.location.hash){event.preventDefault();event.stopImmediatePropagation();childWindow.location.replace(url.href);}
+      },true);
+    }catch(_){/* Only same-origin pages can be enhanced; cross-origin links remain untouched. */}
+  }
+  tvSubpageFrame?.addEventListener?.("load",bindTvSubpageNavigation);
   const tvChatNodes=["jfChatLauncher","jfChatWindow"].map(id=>$(id)).filter(Boolean);
   const tvChatAnchors=new Map();
   const tvChatOriginalHidden=new Map(tvChatNodes.map(node=>[node,node.hidden]));
