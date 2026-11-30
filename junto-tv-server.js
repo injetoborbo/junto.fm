@@ -183,7 +183,7 @@ module.exports = function createJuntoTv(io, isRoomOwner, isRateLimited) {
       try {
         const request = archiveRequest(url);
         if (request) {
-          const resolved = await resolveArchiveVideo(request);
+          const resolved = await resolveArchiveVideo(request, undefined, data?.archiveQuality === "compatible" ? "compatible" : "original");
           if (pendingLinks.get(room) !== pending || socket.data.room !== room || !isRoomOwner(socket,room)) return;
           url = resolved.url; format = resolved.format;
         }
