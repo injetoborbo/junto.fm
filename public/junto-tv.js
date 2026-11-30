@@ -132,6 +132,7 @@
          '<div class="jf-tv-status" role="status" aria-live="polite" id="jfTvStatus">Entre em uma sala para usar a TV.</div>',
         '<p class="jf-tv-note">🔗 Links: cada pessoa recebe o vídeo da origem, com controles sincronizados. YouTube: cada pessoa assiste pelo YouTube. Tela (vídeo e áudio) e arquivos: LiveKit Cloud para tela e arquivos, sem enviar o arquivo ao Render. A música continua independente.</p>',
       '</div>',
+      '<aside class="jf-tv-chat-side"><div class="jf-tv-chat-caption">💬 Chat da Junto.TV</div></aside>',
     '</section>'
   ].join("");
   document.body.appendChild(overlay);
@@ -145,9 +146,9 @@
     tvChatAnchors.set(node,anchor);
   }
   function placeChatInTv(){
-    // Os controles do chat pertencem ao diálogo também na árvore acessível.
-    const dialog=$("jfTvTitle").closest("[role=dialog]");
-    for(const node of tvChatNodes)dialog.appendChild(node);
+    // Mantém o chat real ao lado do vídeo no layout desktop, sem recriar seus listeners.
+    const side=overlay.querySelector(".jf-tv-chat-side");
+    for(const node of tvChatNodes)side.appendChild(node);
   }
   function restoreChatFromTv(){
     for(const [node,anchor] of tvChatAnchors){
@@ -1040,4 +1041,22 @@
   updateUi();
 })();
 
+
+#jfTvOverlay .jf-tv-window{display:grid!important;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto minmax(0,1fr);width:min(1450px,98vw)!important;max-height:96dvh!important;overflow:hidden!important}
+#jfTvOverlay .jf-tv-head{grid-column:1/-1;grid-row:1}
+#jfTvOverlay .jf-tv-menu{grid-column:1/-1;grid-row:2}
+#jfTvOverlay .jf-tv-inner{grid-column:1;grid-row:3;min-width:0;max-height:calc(96dvh - 65px);overflow:auto}
+#jfTvOverlay .jf-tv-chat-side{grid-column:2;grid-row:3;min-width:0;display:flex;flex-direction:column;gap:6px;padding:8px;border-left:1px solid #7f9db9;background:linear-gradient(#dce8f7,#b9cfe9);overflow:hidden}
+#jfTvOverlay .jf-tv-chat-caption{flex:0 0 auto;padding:6px 8px;border:1px solid #1b5eb6;background:linear-gradient(#3b80d5,#1b5eb6);color:#fff;font:700 12px Tahoma,Verdana,Arial,sans-serif;box-shadow:inset 1px 1px #ffffff80}
+#jfTvOverlay #jfChatWindow{position:relative!important;inset:auto!important;display:flex!important;flex:1 1 auto!important;width:100%!important;max-width:none!important;height:auto!important;min-height:250px!important;max-height:none!important;margin:0!important;border:1px solid #7f9db9!important;border-radius:2px!important;background:#ece9d8!important;box-shadow:inset 1px 1px #fff,inset -1px -1px #aca899!important;transform:none!important}
+#jfTvOverlay #jfChatLauncher{display:none!important}
+#jfTvOverlay #jfChatWindow .jf-chat-header{border-radius:0!important;background:linear-gradient(#3b80d5,#1b5eb6)!important;color:#fff!important}
+#jfTvOverlay #jfChatWindow .jf-chat-log{background:#fff!important;color:#1b2b22!important}
+#jfTvOverlay #jfChatWindow .jf-chat-form{background:#ece9d8!important;border-top:1px solid #aca899!important}
+#jfTvOverlay #jfChatWindow .jf-chat-bubble{border:1px solid #c3c3c3!important;border-radius:2px!important;background:#fff!important;color:#1b2b22!important}
+#jfTvOverlay .jf-tv-screen{min-height:0!important}
+#jfTvOverlay .jf-tv-actions{gap:4px!important}
+#jfTvOverlay .jf-tv-live-badge{margin-left:auto;margin-right:6px}
+@media(max-width:850px){#jfTvOverlay .jf-tv-window{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr) auto!important;width:min(100%,760px)!important;overflow:auto!important}#jfTvOverlay .jf-tv-inner{grid-column:1;grid-row:3;max-height:none;overflow:visible}#jfTvOverlay .jf-tv-chat-side{grid-column:1;grid-row:4;border-left:0;border-top:1px solid #7f9db9;max-height:40dvh}#jfTvOverlay #jfChatWindow{min-height:200px!important}#jfTvOverlay .jf-tv-screen{min-height:200px!important}}
+@media(max-width:520px){#jfTvOverlay .jf-tv-window{width:100%!important;max-height:100dvh!important;border:0!important}#jfTvOverlay .jf-tv-inner{padding:6px!important}#jfTvOverlay .jf-tv-menu span{padding:2px 5px!important;font-size:10px}}
 
