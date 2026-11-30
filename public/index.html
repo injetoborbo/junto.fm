@@ -2302,6 +2302,8 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
   socket.on("room-created", ({room: createdRoom}) => {
     $("jfConfirmCreateRoom").disabled = false;
     closeCreateRoomModal();
+    // Open the retro room experience immediately after the newly created room joins.
+    try { sessionStorage.setItem("jfOpenTvAfterJoin", "1"); } catch (_) {}
     joinRoom(createdRoom, pendingCreatePassword);
     pendingCreatePassword = "";
   });
@@ -2601,7 +2603,9 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
     setStatus(reason||(socket.connected?"Você saiu da sala. Crie ou entre em outra sala.":"Desconectado do servidor."));
   }
   $("jfLeaveRoom").onclick=()=>jfLeaveCurrentRoom();
-  window.addEventListener("popstate",()=>{if(joined&&location.pathname!=="/"+encodeURIComponent(room))jfLeaveCurrentRoom();else if(!joined&&location.pathname!=="/")history.replaceState({}, "", "/");});
+  // Browser Back changes the viewed page; it must not silently leave the listening room.
+  // Leaving is an explicit action (or a server kick), not a side effect of navigation.
+  window.addEventListener("popstate",()=>{if(joined)jfUpdateRoomView();});
   socket.on("room-kicked",({room:kickedRoom,message}={})=>{
     if(joined&&room===kickedRoom)jfLeaveCurrentRoom({notifyServer:false,reason:message||"Você foi removido desta sala."});
   });
