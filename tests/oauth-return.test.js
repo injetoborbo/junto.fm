@@ -8,6 +8,14 @@ const { safeAppReturnTo, returnWithStatus } = require("../oauth-return");
 const { sealOAuthState, openOAuthState } = require("../oauth-state-cookie");
 const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
 
+test("OAuth entry and callback routes are never cached",()=>{
+  for(const file of ["server.js","account-auth.js","admin-auth.js"]){
+    const source=read(file);
+    assert.match(source,/res\.set\("Cache-Control","no-store"\)/,file);
+    assert.match(source,/res\.set\("Pragma","no-cache"\)/,file);
+  }
+});
+
 test("OAuth state cookies are encrypted, provider-bound, tamper-resistant and expire", () => {
   const secret = "a-long-provider-secret-used-for-oauth-state-tests";
   const createdAt = 1_700_000_000_000;
