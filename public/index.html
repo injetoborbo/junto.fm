@@ -792,17 +792,22 @@ html[data-jf-theme="aero"] .jf-audio-source option{background:#0b3855;color:#eff
   body.jf-in-room #jfChatLauncher{right:10px!important}
   body.jf-in-room #jfFriendsLauncher{right:62px!important}
   body.jf-in-room .jf-chat-window{bottom:65px!important}
-  body.jf-in-room .spotify-note{display:none!important}
-  body.jf-in-room #jfRoomEntryPanel #help{display:none!important}
-  body.jf-in-room #jfRoomEntryPanel #roomCount{margin:5px 0!important}
-  body.jf-in-room .track-card{gap:10px;padding:10px}
-  body.jf-in-room .jf-player-panel .player{gap:0;margin:0 0 9px}
-  body.jf-in-room .jf-player-panel .player .cover,
-  body.jf-in-room .jf-player-panel .player h2{display:none!important}
-  body.jf-in-room .jf-player-panel .player p{font-size:11px;line-height:1.4;color:var(--jf-ui-muted,var(--muted))}
-  body.jf-in-room #jfDjSpotifyOptions{margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--jf-ui-border,var(--line))}
-  body.jf-in-room #jfDjSpotifyOptions .small{flex:1 1 100%;font-size:10px;line-height:1.4}
 }
+body.jf-in-room .spotify-note{display:none!important}
+body.jf-in-room #jfRoomEntryPanel #help{display:none!important}
+body.jf-in-room #jfRoomEntryPanel #roomCount{margin:5px 0!important}
+body.jf-in-room .track-card{gap:10px;padding:10px}
+body.jf-in-room .jf-player-panel .player{gap:0;margin:0 0 9px}
+body.jf-in-room .jf-player-panel .player .cover,
+body.jf-in-room .jf-player-panel .player h2{display:none!important}
+body.jf-in-room .jf-player-panel .player p{font-size:11px;line-height:1.4;color:var(--jf-ui-muted,var(--muted))}
+body.jf-in-room #jfDjSpotifyOptions{margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--jf-ui-border,var(--line))}
+body.jf-in-room #jfDjSpotifyOptions .small{flex:1 1 100%;font-size:10px;line-height:1.4}
+body.jf-in-room #jfRoomEntryPanel button.btn:not(.secondary),
+body.jf-in-room .jf-player-panel button.btn:not(.secondary){background:var(--jf-ui-button)!important;color:var(--jf-ui-button-text)!important;border-color:var(--jf-ui-button-border)!important}
+body.jf-in-room #jfRoomEntryPanel button.btn.secondary,
+body.jf-in-room .jf-player-panel button.btn.secondary{background:var(--jf-ui-surface)!important;color:var(--jf-ui-text)!important;border-color:var(--jf-ui-border)!important}
+@media(max-width:760px){
 @media(max-width:370px){body.jf-in-room .jf-top-actions{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 /* O Social só existe no hall; dentro da sala permanece a aba Amigos. */
 body.jf-in-room #jfEntryMural,body.jf-in-room #jfHomeSocial,body.jf-in-room #jfHomeMural{display:none!important}
@@ -2004,8 +2009,6 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
       if (!spotifyConnected) {
         if (spotifyPollTimer) clearInterval(spotifyPollTimer);
         spotifyPollTimer = null;
-        renderTrack(null);
-        if (joined && jfRoomOwner) socket.emit('clear-track', { room });
       }
       if (new URLSearchParams(location.search).get('spotify') === 'connected') {
         history.replaceState({}, '', location.pathname);
@@ -2030,8 +2033,10 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
       const data = await response.json();
       if (!response.ok) { $("spotifyStatus").textContent = data.error || 'Erro ao consultar Spotify.'; return; }
       if (!data.item) {
-        renderTrack(null);
-        socket.emit('clear-track', { room });
+        if (currentTrack) {
+          renderTrack(null);
+          socket.emit('clear-track', { room });
+        }
         $("spotifyStatus").textContent = 'Spotify conectado; nenhuma música ativa detectada.';
         return;
       }
