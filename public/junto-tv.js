@@ -89,7 +89,30 @@
     "@media(max-width:540px){#jfTvOverlay .jf-tv-workspace{display:flex;flex-direction:column}#jfTvOverlay .jf-tv-left{display:none}#jfTvOverlay .jf-tv-chat-side{display:flex;max-height:none;overflow:visible}#jfTvOverlay .jf-tv-chat-side #jfChatWindow{height:300px!important;min-height:220px!important}#jfTvOverlay .jf-tv-bottom-player{max-height:42dvh}}",
     "#jfTvOverlay .jf-tv-live-badge[hidden]{display:none!important}",
     "#jfTvOverlay .jf-tv-live-badge{display:inline-flex;align-items:center;background:#c51f34;color:#fff;border-radius:5px;padding:4px 7px;font:800 11px/1 Tahoma,Arial,sans-serif;letter-spacing:.6px;white-space:nowrap;box-shadow:0 1px 5px #0005}",
-    "@media(max-width:540px){#jfTvOverlay{padding:5px}#jfTvOverlay .jf-tv-window{max-height:97dvh;border-radius:9px}#jfTvOverlay .jf-tv-inner{padding:9px;gap:8px}#jfTvOverlay .jf-tv-tabs button{min-width:70px;font-size:11px;padding:8px 4px}#jfTvOverlay .jf-tv-screen{min-height:165px}.jf-tv-dock #jfOpenDance,.jf-tv-dock #jfTvLaunch{font-size:11px}}"
+    "@media(max-width:540px){#jfTvOverlay{padding:5px}#jfTvOverlay .jf-tv-window{max-height:97dvh;border-radius:9px}#jfTvOverlay .jf-tv-inner{padding:9px;gap:8px}#jfTvOverlay .jf-tv-tabs button{min-width:70px;font-size:11px;padding:8px 4px}#jfTvOverlay .jf-tv-screen{min-height:165px}.jf-tv-dock #jfOpenDance,.jf-tv-dock #jfTvLaunch{font-size:11px}}",
+    "#jfTvOverlay .jf-tv-window{position:relative!important;background:linear-gradient(155deg,var(--jf-ui-panel,#201d4b),var(--jf-ui-page,#101020))!important;border-color:var(--jf-ui-border,var(--jf-secondary))!important;color:var(--jf-ui-text,var(--ink,#f6f8ff))!important}",
+    "#jfTvOverlay .jf-tv-head,#jfTvOverlay .jf-app-titlebar{background:var(--jf-ui-button,var(--jf-primary))!important;border-color:var(--jf-ui-button-border,var(--jf-ui-border))!important;color:var(--jf-ui-button-text,#fff)!important}",
+    "#jfTvOverlay .jf-tv-toolbar,#jfTvOverlay .jf-tv-menu,#jfTvOverlay .jf-app-menubar,#jfTvOverlay .jf-tv-left{background:var(--jf-ui-panel,var(--jf-ui-page))!important;border-color:var(--jf-ui-border,var(--jf-secondary))!important;color:var(--jf-ui-text,var(--ink))!important}",
+    "#jfTvOverlay .jf-tv-toolbar a,#jfTvOverlay .jf-tv-toolbar button,#jfTvOverlay .jf-tv-side-nav a,#jfTvOverlay .jf-tv-side-nav button{background:var(--jf-ui-surface,var(--jf-ui-panel))!important;border-color:var(--jf-ui-border,var(--jf-secondary))!important;color:var(--jf-ui-text,var(--ink))!important}",
+    "#jfTvOverlay .jf-tv-toolbar a:hover,#jfTvOverlay .jf-tv-toolbar button:hover,#jfTvOverlay .jf-tv-side-nav a:hover,#jfTvOverlay .jf-tv-side-nav button:hover{background:var(--jf-ui-soft,var(--jf-ui-panel))!important;filter:brightness(1.08)}",
+    "#jfTvOverlay .jf-tv-side-nav .is-active,#jfTvOverlay .jf-tv-toolbar .jf-tv-toolbar-current{background:var(--jf-ui-button,var(--jf-primary))!important;color:var(--jf-ui-button-text,#fff)!important;border-color:var(--jf-ui-button-border,var(--jf-ui-border))!important}",
+    "#jfTvOverlay .jf-tv-chat-side,#jfTvOverlay .jf-tv-bottom-player,#jfTvOverlay .jf-tv-chat-side #jfChatWindow,#jfTvOverlay .jf-tv-music-dock>.jf-player-panel{background:var(--jf-ui-panel,var(--jf-ui-page))!important;border-color:var(--jf-ui-border,var(--jf-secondary))!important;color:var(--jf-ui-text,var(--ink))!important}",
+    "#jfTvOverlay .jf-tv-chat-side #jfChatWindow .jf-chat-header,#jfTvOverlay .jf-tv-chat-side #jfChatWindow .jf-chat-tools,#jfTvOverlay .jf-tv-chat-side #jfChatWindow .jf-chat-form{background:var(--jf-ui-soft,var(--jf-ui-panel))!important;border-color:var(--jf-ui-border,var(--jf-secondary))!important;color:var(--jf-ui-text,var(--ink))!important}",
+    "#jfTvOverlay .jf-tv-chat-side #jfChatWindow .jf-chat-log,#jfTvOverlay .jf-tv-music-dock .track-card,#jfTvOverlay .jf-tv-music-dock .jf-lyrics{background:var(--jf-ui-surface,var(--jf-ui-panel))!important;border-color:var(--jf-ui-border,var(--jf-secondary))!important;color:var(--jf-ui-text,var(--ink))!important}",
+    "#jfTvOverlay .jf-tv-tabs button,#jfTvOverlay .jf-tv-actions button,#jfTvOverlay .jf-tv-request-panel>button,#jfTvOverlay .jf-tv-queue-item button{background:var(--jf-ui-button,var(--jf-primary))!important;border-color:var(--jf-ui-button-border,var(--jf-ui-border))!important;color:var(--jf-ui-button-text,#fff)!important}",
+    "#jfTvOverlay .jf-tv-tabs button[aria-selected=true]{box-shadow:inset 0 1px #ffffff55,0 0 0 1px var(--jf-ui-border)!important;filter:brightness(1.05)}",
+    "#jfTvOverlay input,#jfTvOverlay select,#jfTvOverlay textarea{background:var(--jf-ui-surface,var(--jf-ui-panel))!important;border-color:var(--jf-ui-border,var(--jf-secondary))!important;color:var(--jf-ui-text,var(--ink))!important}",
+    "#jfTvOverlay input::placeholder,#jfTvOverlay .jf-tv-note,#jfTvOverlay .jf-tv-status,#jfTvOverlay .jf-tv-empty{color:var(--jf-ui-muted,var(--muted))!important}",
+    "#jfTvOverlay .jf-tv-status,#jfTvOverlay .jf-tv-request-panel,#jfTvOverlay .jf-tv-people{background:var(--jf-ui-soft,var(--jf-ui-panel))!important;border-color:var(--jf-ui-border,var(--jf-secondary))!important;color:var(--jf-ui-text,var(--ink))!important}",
+    "#jfTvOverlay .jf-tv-person{background:var(--jf-ui-surface,var(--jf-ui-panel))!important;border-color:var(--jf-ui-border,var(--jf-secondary))!important;color:var(--jf-ui-text,var(--ink))!important}",
+    "#jfTvOverlay .jf-tv-subpage{position:absolute;inset:84px 0 0;z-index:40;display:flex;flex-direction:column;min-height:0;background:var(--jf-ui-page,#101020);color:var(--jf-ui-text,var(--ink))!important;border-top:1px solid var(--jf-ui-border,var(--jf-secondary))}",
+    "#jfTvOverlay .jf-tv-subpage[hidden]{display:none!important}",
+    "#jfTvOverlay .jf-tv-subpage-head{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--jf-ui-panel,var(--jf-ui-page));border-bottom:1px solid var(--jf-ui-border,var(--jf-secondary))}",
+    "#jfTvOverlay .jf-tv-subpage-head button{background:var(--jf-ui-button,var(--jf-primary));color:var(--jf-ui-button-text,#fff);border:1px solid var(--jf-ui-button-border,var(--jf-ui-border));padding:8px 12px;border-radius:4px;font-weight:bold;cursor:pointer}",
+    "#jfTvOverlay .jf-tv-subpage-head strong{color:var(--jf-ui-text,var(--ink));font-size:12px}",
+    "#jfTvOverlay .jf-tv-subpage iframe{display:block;flex:1;width:100%;min-height:0;border:0;background:var(--jf-ui-page,#101020)}",
+    "#jfTvOverlay .jf-tv-window.jf-tv-subpage-open .jf-tv-toolbar,#jfTvOverlay .jf-tv-window.jf-tv-subpage-open .jf-tv-workspace,#jfTvOverlay .jf-tv-window.jf-tv-subpage-open .jf-tv-bottom-player{display:none!important}",
+    "@media(max-width:540px){#jfTvOverlay .jf-tv-subpage{inset:70px 0 0}#jfTvOverlay .jf-tv-subpage-head{padding:6px}#jfTvOverlay .jf-tv-subpage iframe{min-height:55dvh}}"
   ].join("\n");
   document.head.appendChild(style);
 
@@ -127,12 +150,19 @@
         '<aside class="jf-tv-chat-side" aria-label="Chat da Junto.TV"></aside>',
       '</div>',
       '<footer class="jf-tv-bottom-player"><div class="jf-tv-player-ident"><span class="jf-tv-equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span><strong>Player Junto.fm</strong><small>Faixa sincronizada da sala</small></span></div><div id="jfTvMusicDock" class="jf-tv-music-dock"></div><div class="jf-tv-bottom-status"><span></span> Sala conectada</div></footer>',
+      '<section class="jf-tv-subpage" id="jfTvSubpage" hidden aria-label="Tela interna da sala"><header class="jf-tv-subpage-head"><button type="button" id="jfTvSubpageBack">← Voltar à sala</button><strong id="jfTvSubpageTitle">Junto.fm</strong></header><iframe id="jfTvSubpageFrame" title="Página do Junto.fm" referrerpolicy="same-origin"></iframe></section>',
     '</section>'
   ].join("");
   document.body.appendChild(overlay);
   // Chat dentro da camada da TV: z-index externo não atravessa todos os contextos
   // de empilhamento dos temas. Mover os mesmos nós mantém listeners e histórico.
   const $=id=>document.getElementById(id);
+  const tvWindow=overlay.querySelector(".jf-tv-window"),tvSubpage=$("jfTvSubpage"),tvSubpageFrame=$("jfTvSubpageFrame");
+  function closeTvSubpage(){if(!tvSubpage||!tvWindow)return;tvSubpage.hidden=true;tvWindow.classList?.remove?.("jf-tv-subpage-open");if(tvSubpageFrame)tvSubpageFrame.src="about:blank";}
+  function openTvSubpage(url,title){if(!tvSubpage||!tvSubpageFrame||!tvWindow)return;if(tvSubpageTitle)tvSubpageTitle.textContent=title||url.pathname;tvSubpageFrame.src=url.href;tvSubpage.hidden=false;tvWindow.classList?.add?.("jf-tv-subpage-open");}
+  const tvSubpageTitle=$("jfTvSubpageTitle");
+  $("jfTvSubpageBack")?.addEventListener("click",closeTvSubpage);
+  window.addEventListener?.("message",event=>{if(event.origin!==location.origin||event.source!==tvSubpageFrame?.contentWindow)return;if(event.data?.type==="jf-tv-return-to-room")closeTvSubpage();});
   const tvChatNodes=["jfChatLauncher","jfChatWindow"].map(id=>$(id)).filter(Boolean);
   const tvChatAnchors=new Map();
   const tvChatOriginalHidden=new Map(tvChatNodes.map(node=>[node,node.hidden]));
@@ -380,6 +410,9 @@
   }));
   overlay.querySelectorAll("a[href]").forEach(anchor=>anchor.addEventListener("click",event=>{
     const url=new URL(anchor.href,location.href);if(url.origin!==location.origin)return;
+    if(["/","/quartos","/feed","/mural","/comunidades"].includes(url.pathname)){
+      event.preventDefault();openTvSubpage(url,anchor.textContent.trim());return;
+    }
     try{sessionStorage.setItem("jfTvReturnToRoomScreen","1");}catch(_){}
   }));
   overlay.addEventListener("click",event=>{if(event.target===overlay)closeTv();});
