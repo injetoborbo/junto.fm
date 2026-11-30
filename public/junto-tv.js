@@ -122,6 +122,47 @@
     "#jfTvOverlay .jf-tv-subpage iframe{display:block;flex:1;width:100%;min-height:0;border:0;background:var(--jf-ui-page,#101020)}",
     "#jfTvOverlay .jf-tv-window.jf-tv-subpage-open .jf-tv-toolbar,#jfTvOverlay .jf-tv-window.jf-tv-subpage-open .jf-tv-workspace,#jfTvOverlay .jf-tv-window.jf-tv-subpage-open .jf-tv-bottom-player{display:none!important}",
     "@media(max-width:540px){#jfTvOverlay .jf-tv-subpage{inset:70px 0 0}#jfTvOverlay .jf-tv-subpage-head{padding:6px}#jfTvOverlay .jf-tv-subpage iframe{min-height:55dvh}}"
+    "#jfTvOverlay .jf-tv-spotify-controls{display:none!important}",
+    "#jfTvOverlay .jf-tv-bottom-player{display:grid!important;grid-template-columns:minmax(260px,1.05fr) minmax(150px,.95fr) minmax(230px,auto)!important;grid-template-rows:1fr!important;gap:12px!important;align-items:center!important;max-height:79px!important;min-height:79px!important;overflow:visible!important;padding:6px 12px!important;background:linear-gradient(#fff,#e6eef5)!important;border-top:2px solid #9eb0b2!important;color:#203b55!important}",
+    "#jfTvOverlay .jf-tv-bottom-player .jf-tv-player-ident{grid-column:1;display:grid!important;grid-template-columns:48px minmax(0,1fr) 58px!important;align-items:center!important;gap:10px!important;min-width:0!important}",
+    "#jfTvOverlay .jf-tv-player-meta{display:grid!important;gap:2px!important;min-width:0!important;overflow:hidden}",
+    "#jfTvOverlay .jf-tv-player-meta>strong{color:#1d3856!important;font:700 13px Tahoma,Verdana,Arial,sans-serif!important;white-space:nowrap}",
+    "#jfTvOverlay #jfTvNowPlaying{display:block;min-width:0;overflow:hidden}",
+    "#jfTvOverlay #jfTvNowPlaying #trackTitle{display:block!important;max-width:100%;margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1d3856!important;font:700 12px Tahoma,Verdana,Arial,sans-serif!important}",
+    "#jfTvOverlay #jfTvNowArtist #trackArtist{display:block!important;max-width:100%;margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#627d98!important;font:10px Tahoma,Verdana,Arial,sans-serif!important}",
+    "#jfTvOverlay .jf-tv-dj-dock{display:grid;place-items:center;width:58px;height:58px;min-width:58px;overflow:visible}",
+    "#jfTvOverlay #jfTvDjDock #jfMiniDj[hidden]{display:none!important}",
+    "#jfTvOverlay #jfTvDjDock #jfMiniDj:not([hidden]){display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:58px!important;height:58px!important;min-width:58px!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;overflow:visible!important}",
+    "#jfTvOverlay #jfTvDjDock .jf-dj-stage{width:56px!important;height:56px!important;min-height:56px!important;flex:0 0 56px!important;overflow:visible!important}",
+    "#jfTvOverlay #jfTvDjDock .jf-dj-stage:before{display:none!important}",
+    "#jfTvOverlay #jfTvDjDock .jf-dj-caption{display:none!important}",
+    "#jfTvOverlay .jf-tv-music-dock{grid-column:2;display:flex!important;align-items:center!important;min-width:0!important;width:100%!important;max-height:70px!important;overflow:visible!important}",
+    "#jfTvOverlay .jf-tv-music-dock>.jf-player-panel{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;max-height:70px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#203b55!important;box-shadow:none!important;overflow:visible!important}",
+    "#jfTvOverlay .jf-tv-music-dock .track-card{display:flex!important;flex:1 1 auto!important;align-items:center!important;min-width:0!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}",
+    "#jfTvOverlay .jf-tv-music-dock .track-art,#jfTvOverlay .jf-tv-music-dock #trackPlaceholder{display:none!important}",
+    "#jfTvOverlay .jf-tv-music-dock .jf-track-content{display:block!important;flex:1 1 auto!important;min-width:0!important}",
+    "#jfTvOverlay .jf-tv-music-dock .jf-track-info{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:3px!important;min-width:0!important}",
+    "#jfTvOverlay .jf-tv-music-dock .track-kicker,#jfTvOverlay .jf-tv-music-dock .track-album{display:none!important}",
+    "#jfTvOverlay .jf-tv-music-dock .progress-wrap{height:7px!important;margin:0!important;border:1px solid #9eafbd!important;border-radius:4px!important;background:#fff!important;box-shadow:inset 1px 1px #d9e3eb!important}",
+    "#jfTvOverlay .jf-tv-music-dock .progress-fill{background:linear-gradient(90deg,#75a9df,#3b79bd)!important;box-shadow:none!important}",
+    "#jfTvOverlay .jf-tv-music-dock .track-times{display:flex!important;justify-content:space-between!important;margin:0!important;color:#637e99!important;font:9px Tahoma,Verdana,Arial,sans-serif!important}",
+    "#jfTvOverlay .jf-tv-spotify-dock{grid-column:3;display:flex!important;align-items:center!important;justify-content:flex-end!important;min-width:0!important;width:100%!important;max-width:310px!important}",
+    "#jfTvOverlay .jf-tv-spotify-dock #jfDjSpotifyOptions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;flex-wrap:wrap!important;min-width:0!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}",
+    "#jfTvOverlay .jf-tv-spotify-dock #jfDjSpotifyOptions[hidden]{display:none!important}",
+    "#jfTvOverlay .jf-tv-spotify-dock #jfDjSpotifyOptions .btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 1 auto!important;min-width:0!important;min-height:29px!important;padding:5px 8px!important;border:1px solid #7f9db9!important;border-radius:3px!important;background:linear-gradient(#fff,#e5edf5)!important;color:#1e3a56!important;box-shadow:inset 1px 1px #fff,0 1px 2px #0002!important;text-shadow:none!important;font:700 10px Tahoma,Verdana,Arial,sans-serif!important}",
+    "#jfTvOverlay .jf-tv-spotify-dock #jfDjSpotifyOptions .small{flex:1 1 100%!important;min-width:0!important;margin:0!important;color:#5d7892!important;font:9px/1.25 Tahoma,Verdana,Arial,sans-serif!important;text-align:right!important}",
+    "#jfTvOverlay .jf-tv-audio-details{position:relative!important;flex:0 0 auto!important;align-self:center!important;z-index:12!important}",
+    "#jfTvOverlay .jf-tv-audio-details>summary{display:block!important;list-style:none!important;padding:6px 8px!important;border:1px solid #8da6ba!important;border-radius:3px!important;background:linear-gradient(#fff,#e5edf5)!important;color:#315675!important;box-shadow:inset 1px 1px #fff,0 1px 2px #0002!important;font:700 10px Tahoma,Verdana,Arial,sans-serif!important;white-space:nowrap!important;cursor:pointer!important}",
+    "#jfTvOverlay .jf-tv-audio-details>summary::-webkit-details-marker{display:none}",
+    "#jfTvOverlay .jf-tv-audio-details-content{display:none}",
+    "#jfTvOverlay .jf-tv-audio-details[open] .jf-tv-audio-details-content{position:absolute!important;display:grid!important;gap:8px!important;bottom:calc(100% + 8px)!important;left:0!important;width:min(540px,82vw)!important;max-height:58dvh!important;overflow:auto!important;padding:12px!important;border:1px solid #829db3!important;border-radius:4px!important;background:#f8fbff!important;color:#294765!important;box-shadow:0 8px 24px #0005!important}",
+    "#jfTvOverlay .jf-tv-audio-details-content .jf-mobile-fun-bar{position:relative!important;inset:auto!important;display:flex!important;align-items:center!important;gap:8px!important;width:auto!important;margin:0!important;padding:0!important;z-index:auto!important}",
+    "#jfTvOverlay .jf-tv-audio-details-content .jf-mobile-fun-bar button{position:relative!important;inset:auto!important;flex:0 0 auto!important}",
+    "#jfTvOverlay .jf-tv-audio-details-content .player{display:none!important}",
+    "#jfTvOverlay .jf-tv-audio-details-content #jfRoomOwnerStatus{display:none!important}",
+    "#jfTvOverlay .jf-tv-user-data small i{background:#8eb5dc!important;border-color:#608cb8!important;box-shadow:0 0 4px #8eb5dc!important}",
+    "@media(max-width:850px){#jfTvOverlay .jf-tv-bottom-player{grid-template-columns:minmax(0,1fr) minmax(190px,42%)!important;grid-template-rows:1fr 9px!important;gap:3px 8px!important;padding:4px 7px!important}#jfTvOverlay .jf-tv-bottom-player .jf-tv-player-ident{grid-column:1;grid-row:1;grid-template-columns:38px minmax(0,1fr) 45px!important;gap:6px!important}#jfTvOverlay .jf-tv-equalizer{width:36px!important;height:38px!important;flex-basis:36px!important}#jfTvOverlay .jf-tv-dj-dock,#jfTvOverlay #jfTvDjDock #jfMiniDj:not([hidden]){width:44px!important;height:44px!important;min-width:44px!important}#jfTvOverlay #jfTvDjDock .jf-dj-stage{width:42px!important;height:42px!important;min-height:42px!important;flex-basis:42px!important}#jfTvOverlay .jf-tv-music-dock{grid-column:1;grid-row:2;max-height:9px!important}#jfTvOverlay .jf-tv-music-dock .track-times{display:none!important}#jfTvOverlay .jf-tv-spotify-dock{grid-column:2;grid-row:1/3;max-width:none!important}#jfTvOverlay .jf-tv-spotify-dock #jfDjSpotifyOptions .small{font-size:8px!important}}",
+    "@media(max-width:620px){#jfTvOverlay .jf-tv-bottom-player{grid-template-columns:minmax(0,1fr) minmax(150px,42%)!important;grid-template-rows:1fr 8px!important;padding:3px 5px!important;gap:2px 5px!important}#jfTvOverlay .jf-tv-player-meta>strong{font-size:10px!important}#jfTvOverlay #jfTvNowPlaying #trackTitle{font-size:10px!important}#jfTvOverlay #jfTvNowArtist #trackArtist{font-size:8px!important}#jfTvOverlay .jf-tv-spotify-dock #jfDjSpotifyOptions{gap:3px!important}#jfTvOverlay .jf-tv-spotify-dock #jfDjSpotifyOptions .btn{min-height:24px!important;padding:3px 5px!important;font-size:8px!important}}",
   ].join("\n");
   document.head.appendChild(style);
 
@@ -159,7 +200,7 @@
         '</section>',
         '<aside class="jf-tv-chat-side" aria-label="Chat da Junto.TV"></aside>',
       '</div>',
-      '<footer class="jf-tv-bottom-player"><div class="jf-tv-player-ident"><span class="jf-tv-equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span><strong>Player Junto.fm</strong><small>Faixa sincronizada da sala</small></span></div><div id="jfTvMusicDock" class="jf-tv-music-dock"></div><div class="jf-tv-bottom-status"><span></span> Sala conectada</div></footer>',
+      '<footer class="jf-tv-bottom-player"><div class="jf-tv-player-ident"><span class="jf-tv-equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="jf-tv-player-meta"><strong>Player Junto.fm</strong><span id="jfTvNowPlaying"></span><small id="jfTvNowArtist"></small></span><div id="jfTvDjDock" class="jf-tv-dj-dock" aria-label="Macaquinho DJ"></div></div><div id="jfTvMusicDock" class="jf-tv-music-dock"></div><div id="jfTvSpotifyDock" class="jf-tv-spotify-dock" aria-label="Spotify"></div></footer>',
       '<section class="jf-tv-subpage" id="jfTvSubpage" hidden aria-label="Tela interna da sala"><header class="jf-tv-subpage-head"><button type="button" id="jfTvSubpageBack">← Voltar à sala</button><strong id="jfTvSubpageTitle">Junto.fm</strong></header><iframe id="jfTvSubpageFrame" title="Página do Junto.fm" referrerpolicy="same-origin"></iframe></section>',
     '</section>'
   ].join("");
@@ -222,6 +263,29 @@
   const tvSpotifyNode=$("jfDjSpotifyOptions");
   const tvSpotifyAnchor=tvSpotifyNode?document.createComment("jf-tv-spotify-original-position"):null;
   if(tvSpotifyNode&&tvSpotifyAnchor)tvSpotifyNode.parentNode.insertBefore(tvSpotifyAnchor,tvSpotifyNode);
+  const tvTrackTitle=$("trackTitle"),tvTrackArtist=$("trackArtist"),tvMiniDj=$("jfMiniDj");
+  const tvTrackNodes=[tvTrackTitle,tvTrackArtist,tvMiniDj].filter(Boolean);
+  const tvTrackAnchors=new Map();
+  for(const node of tvTrackNodes){const anchor=document.createComment("jf-tv-track-original-position");node.parentNode.insertBefore(anchor,node);tvTrackAnchors.set(node,anchor);}
+  const tvAudioDetails=document.createElement("details");tvAudioDetails.className="jf-tv-audio-details";
+  const tvAudioSummary=document.createElement("summary");tvAudioSummary.textContent="⚙ Áudio e ações";
+  const tvAudioDetailsBody=document.createElement("div");tvAudioDetailsBody.className="jf-tv-audio-details-content";
+  tvAudioDetails.append(tvAudioSummary,tvAudioDetailsBody);
+  const tvAudioAnchors=new Map();let tvAudioDetailsActive=false;
+  function placeAudioToolsInDetails(){
+    if(!tvMusicNode||tvAudioDetailsActive)return;
+    for(const node of Array.from(tvMusicNode.children)){
+      if(node===tvLyricsNode||node===tvSpotifyNode||node.classList?.contains("track-card")||node.id==="jfCommunityPollModal")continue;
+      const anchor=document.createComment("jf-tv-audio-control-original-position");
+      node.parentNode.insertBefore(anchor,node);tvAudioAnchors.set(node,anchor);tvAudioDetailsBody.appendChild(node);
+    }
+    tvMusicNode.appendChild(tvAudioDetails);tvAudioDetailsActive=true;
+  }
+  function restoreAudioToolsFromDetails(){
+    if(!tvAudioDetailsActive)return;
+    for(const [node,anchor] of tvAudioAnchors){if(anchor.parentNode)anchor.parentNode.insertBefore(node,anchor);anchor.remove();}
+    tvAudioAnchors.clear();tvAudioDetails.remove();tvAudioDetailsActive=false;
+  }
   function syncTvProfile(){
     const displayName=$("jfName")?.value?.trim()||"Ouvinte";
     const name=$("jfTvUserName");if(name)name.textContent=displayName;
@@ -248,13 +312,19 @@
     const sub=$("jfChatWindow")?.querySelector(".jf-chat-subheading");if(sub)sub.textContent=originalChatSubheading;
   }
   function placeMusicInTv(){
-    const dock=$("jfTvMusicDock"),side=overlay.querySelector(".jf-tv-chat-side"),spotifyDock=$("jfTvSpotifyControls");
+    const dock=$("jfTvMusicDock"),side=overlay.querySelector(".jf-tv-chat-side"),spotifyDock=$("jfTvSpotifyDock");
     if(!dock)return;
+    placeAudioToolsInDetails();
     for(const node of tvMusicNodes)dock.appendChild(node);
+    if(tvTrackTitle&&$("jfTvNowPlaying"))$("jfTvNowPlaying").appendChild(tvTrackTitle);
+    if(tvTrackArtist&&$("jfTvNowArtist"))$("jfTvNowArtist").appendChild(tvTrackArtist);
+    if(tvMiniDj&&$("jfTvDjDock"))$("jfTvDjDock").appendChild(tvMiniDj);
     if(tvSpotifyNode&&spotifyDock)spotifyDock.appendChild(tvSpotifyNode);
     if(tvLyricsNode&&side)side.appendChild(tvLyricsNode);
   }
   function restoreMusicFromTv(){
+    restoreAudioToolsFromDetails();
+    for(const [node,anchor] of tvTrackAnchors){if(anchor.parentNode)anchor.parentNode.insertBefore(node,anchor);}
     if(tvLyricsNode&&tvLyricsAnchor?.parentNode)tvLyricsAnchor.parentNode.insertBefore(tvLyricsNode,tvLyricsAnchor);
     for(const [node,anchor] of tvMusicAnchors){if(anchor.parentNode)anchor.parentNode.insertBefore(node,anchor);}
     if(tvSpotifyNode&&tvSpotifyAnchor?.parentNode)tvSpotifyAnchor.parentNode.insertBefore(tvSpotifyNode,tvSpotifyAnchor);
