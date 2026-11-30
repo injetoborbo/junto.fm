@@ -115,3 +115,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--jf-primary,#1a7ac4)
   .composer:before,.posts-section:before{margin-top:-13px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+
+/* CTA fixo no cabeçalho: criar sala sempre acessível a partir do Feed */
+.feed-nav .feed-nav-create{display:inline-flex;align-items:center;gap:5px;border-color:var(--feed-button-border);background:var(--feed-surface);color:var(--feed-text);font-weight:900;white-space:nowrap;box-shadow:inset 1px 1px #fff,0 2px 0 #0002}
+.feed-nav .feed-nav-create:hover{filter:brightness(1.06);transform:translateY(-1px)}
+@media(max-width:540px){.feed-nav .feed-nav-create{order:-1;margin-left:auto}}
