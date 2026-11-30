@@ -34,7 +34,7 @@ test("OAuth state cookies are encrypted, provider-bound, tamper-resistant and ex
 });
 
 test("OAuth return targets accept only real same-origin Junto.fm pages and room slugs", () => {
-  for (const path of ["/", "/feed", "/quartos", "/mural", "/comunidades", "/sala-fzg21b", "/u/macaco_123"]) {
+  for (const path of ["/", "/index.html?action=create-room", "/feed", "/quartos", "/mural", "/comunidades", "/sala-fzg21b", "/u/macaco_123"]) {
     assert.equal(safeAppReturnTo(path), path);
   }
   for (const value of [
