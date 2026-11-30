@@ -15,6 +15,7 @@ test("Junto.TV places the existing Spotify connect controls in the visible media
   assert.match(tv,/spotifyDock\.appendChild\(tvSpotifyNode\)/);
   assert.match(tv,/tvSpotifyAnchor\.parentNode\.insertBefore\(tvSpotifyNode,tvSpotifyAnchor\)/);
   assert.match(tv,/#jfTvOverlay #jfDjSpotifyOptions\[hidden\]\{display:none!important\}/);
+  assert.match(tv,/:has\(#jfDjSpotifyOptions\[hidden\]\)\{display:none!important\}/);
   assert.equal((index.match(/id="jfDjSpotifyOptions"/g)||[]).length,1);
   assert.match(index,/♫ Conectar Spotify/);
   assert.match(index,/Desconectar Spotify/);
