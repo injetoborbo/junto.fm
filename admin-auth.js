@@ -38,7 +38,7 @@ module.exports = function setupAdmin(app) {
     if (!clientId || !clientSecret) return res.status(503).send("Login administrativo não configurado.");
     const state = crypto.randomBytes(24).toString("hex");
     states.set(state, { expires: Date.now() + 10 * 60 * 1000, returnTo: safeAppReturnTo(req.query.returnTo, "/feed") });
-    setCookie(res, req, state, 600, "junto_admin_oauth_state");
+    setCookie(res, req, state, 600, "junto_admin_oauth_state_" + state);
     const url = new URL("https://github.com/login/oauth/authorize");
     url.search = new URLSearchParams({ client_id: clientId, redirect_uri: redirectUri || origin(req) + "/auth/github/callback", state }).toString();
     res.redirect(url.toString());
@@ -47,8 +47,9 @@ module.exports = function setupAdmin(app) {
     const state = String(req.query.state || "");
     const pending = states.get(state);
     states.delete(state);
-    const stateCookie = cookies(req).junto_admin_oauth_state || "";
-    setCookie(res, req, "", 0, "junto_admin_oauth_state");
+    const stateCookieName = /^[a-f0-9]{48}$/.test(state) ? "junto_admin_oauth_state_" + state : "";
+    const stateCookie = stateCookieName ? (cookies(req)[stateCookieName] || "") : "";
+    if (stateCookieName) setCookie(res, req, "", 0, stateCookieName);
     if (!pending || pending.expires < Date.now() || stateCookie !== state) return res.status(400).send("Autorização inválida ou expirada.");
     if (typeof req.query.error === "string") return res.redirect(303, returnWithStatus(pending.returnTo, "admin", "denied", "/feed"));
     if (typeof req.query.code !== "string") return res.status(400).send("Código de autorização ausente.");
