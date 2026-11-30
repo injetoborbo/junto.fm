@@ -46,10 +46,11 @@ const roomQueueJobs = new Map(); // Serializa pedidos por sala; respeita a ordem
 const SPOTIFY_SCOPES = "user-read-currently-playing user-read-playback-state user-library-modify user-modify-playback-state";
 
 function cookieValue(req, name) {
-  const cookies = String(req.headers.cookie || "").split(";");
-  for (const cookie of cookies) {
-    const [key, ...rest] = cookie.trim().split("=");
-    if (key === name) return decodeURIComponent(rest.join("="));
+  for (const part of String(req.headers.cookie || "").split(";")) {
+    const index = part.indexOf("=");
+    if (index < 0 || part.slice(0,index).trim() !== name) continue;
+    const raw = part.slice(index + 1).trim();
+    try { return decodeURIComponent(raw); } catch (_) { return raw; }
   }
   return "";
 }
@@ -222,6 +223,8 @@ app.get("/api/spotify/status", (req, res) => {
   res.json({ configured: Boolean(SPOTIFY_CLIENT_ID), connected: Boolean(getSession(req, res)?.refreshToken) });
 });
 app.get("/spotify/login", (req, res) => {
+  res.set("Cache-Control","no-store");
+  res.set("Pragma","no-cache");
   if (!SPOTIFY_CLIENT_ID) return res.status(503).send("Spotify não configurado. Defina SPOTIFY_CLIENT_ID no ambiente do servidor.");
   const verifier = crypto.randomBytes(48).toString("base64url");
   const challenge = crypto.createHash("sha256").update(verifier).digest("base64url");
@@ -239,6 +242,8 @@ app.get("/spotify/login", (req, res) => {
   res.redirect(url.toString());
 });
 app.get("/spotify/callback", async (req, res) => {
+  res.set("Cache-Control","no-store");
+  res.set("Pragma","no-cache");
   const { code, state, error } = req.query;
   const stateValue=String(state||"");
   const memoryPending=spotifyAuthStates.get(stateValue);
