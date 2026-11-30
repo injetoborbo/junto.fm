@@ -2329,6 +2329,8 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
     enableControls();
   });
   socket.on('joined-room', async ({ room: joinedRoom, peers: existingPeers = [], track = null, transmitter = null,ownerId=null }) => {
+    // If this landing page is inside the Junto.TV subpage iframe, promote the newly joined room to the top-level app.
+    if(window.parent!==window){try{window.parent.postMessage({type:"jf-tv-child-room-joined",room:joinedRoom},location.origin);}catch(_){}}
     if (joined && room !== joinedRoom) resetSession();
     joined = true; room = joinedRoom; shareWrap.hidden=false; if(location.pathname!=="/"+encodeURIComponent(joinedRoom))history.pushState({jfRoom:joinedRoom}, "", "/"+encodeURIComponent(joinedRoom)); jfRoomOwnerId=ownerId; jfSyncRoomOwnership(); try { sessionStorage.setItem("jfSpotifyReturnRoom", joinedRoom); } catch (_) {} jfUpdateRoomView(); $("room").value = room; $("jfExistingRoomPassword").value = ""; $("jfConfirmJoinRoom").disabled = false; closeJoinRoomModal(); socket.emit("suggestion-settings",{room,enabled:jfSuggestionEnabled}); jfUpdateSuggestionControls();
     setStatus(`Você entrou na sala “${room}”. Compartilhe o nome com os ouvintes.`, true);
