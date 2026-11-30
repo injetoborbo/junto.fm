@@ -121,7 +121,7 @@
     "#jfTvOverlay #jfDjSpotifyOptions .btn{min-height:30px;padding:6px 10px;border-radius:3px}",
     "#jfTvOverlay .jf-tv-subpage iframe{display:block;flex:1;width:100%;min-height:0;border:0;background:var(--jf-ui-page,#101020)}",
     "#jfTvOverlay .jf-tv-window.jf-tv-subpage-open .jf-tv-toolbar,#jfTvOverlay .jf-tv-window.jf-tv-subpage-open .jf-tv-workspace,#jfTvOverlay .jf-tv-window.jf-tv-subpage-open .jf-tv-bottom-player{display:none!important}",
-    "@media(max-width:540px){#jfTvOverlay .jf-tv-subpage{inset:70px 0 0}#jfTvOverlay .jf-tv-subpage-head{padding:6px}#jfTvOverlay .jf-tv-subpage iframe{min-height:55dvh}}"
+    "@media(max-width:540px){#jfTvOverlay .jf-tv-subpage{inset:70px 0 0}#jfTvOverlay .jf-tv-subpage-head{padding:6px}#jfTvOverlay .jf-tv-subpage iframe{min-height:55dvh}}",
     "#jfTvOverlay .jf-tv-spotify-controls{display:none!important}",
     "#jfTvOverlay .jf-tv-bottom-player{display:grid!important;grid-template-columns:minmax(260px,1.05fr) minmax(150px,.95fr) minmax(230px,auto)!important;grid-template-rows:1fr!important;gap:12px!important;align-items:center!important;max-height:79px!important;min-height:79px!important;overflow:visible!important;padding:6px 12px!important;background:linear-gradient(#fff,#e6eef5)!important;border-top:2px solid #9eb0b2!important;color:#203b55!important}",
     "#jfTvOverlay .jf-tv-bottom-player .jf-tv-player-ident{grid-column:1;display:grid!important;grid-template-columns:48px minmax(0,1fr) 58px!important;align-items:center!important;gap:10px!important;min-width:0!important}",
