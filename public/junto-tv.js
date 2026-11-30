@@ -350,7 +350,7 @@
   overlay.addEventListener("click",event=>{if(event.target===overlay)closeTv();});
   launch.onclick=()=>{
     if(!joined)return;
-    opened=true;overlay.hidden=false;overlay.classList.remove("jf-tv-minimized","jf-tv-windowed");document.body.classList?.add?.("jf-tv-open");syncTvProfile();placeChatInTv();placeMusicInTv();mobileLayout?.open();renderTvPeople();updateUi();
+    opened=true;overlay.hidden=false;overlay.classList?.toggle?.("jf-tv-minimized",false);overlay.classList?.toggle?.("jf-tv-windowed",false);document.body.classList?.add?.("jf-tv-open");syncTvProfile();placeChatInTv();placeMusicInTv();mobileLayout?.open();renderTvPeople();updateUi();
     socket.emit("tv:request-state");
     if(state?.mode==="youtube")void ensureYoutube();
     if(state?.mode==="link")linkPlayer?.apply(state);
