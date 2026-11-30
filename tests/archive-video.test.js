@@ -29,3 +29,9 @@ test("Prefere o arquivo original quando ele está disponível e deixa o derivado
  assert.equal((await resolveArchiveVideo(request,mock(["Episode.mp4","Episode.ia.mp4"]))).url,original);
  assert.equal((await resolveArchiveVideo(request,mock(["Episode.ia.mp4"]))).url,derivative);
 });
+
+test("Permite priorizar o derivado compatível quando o original trava ou não decodifica",async()=>{
+ const request=archiveRequest("https://archive.org/details/series/Episode.mp4");
+ const result=await resolveArchiveVideo(request,mock(["Episode.mp4","Episode.ia.mp4"]), "compatible");
+ assert.equal(result.url,"https://archive.org/download/series/Episode.ia.mp4");
+});
