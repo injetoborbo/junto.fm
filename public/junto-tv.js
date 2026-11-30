@@ -188,7 +188,7 @@
         const target=String(anchor.getAttribute("target")||"").toLowerCase();if(target&&target!=="_self")return;
         let url;try{url=new URL(anchor.href,childWindow.location.href);}catch(_){return;}
         if(url.origin!==location.origin)return;
-        if(url.pathname==="/"&&childWindow.location.pathname!=="/"){event.preventDefault();event.stopImmediatePropagation();window.postMessage({type:"jf-tv-return-to-room"},location.origin);return;}
+        if(url.pathname==="/"&&childWindow.location.pathname!=="/"){event.preventDefault();event.stopImmediatePropagation();returnFromTvSubpage();return;}
         // Keep internal browsing in the embedded view without creating a second browser-history stack.
         if(url.pathname!==childWindow.location.pathname||url.search!==childWindow.location.search||url.hash!==childWindow.location.hash){event.preventDefault();event.stopImmediatePropagation();childWindow.location.replace(url.href);}
       },true);
