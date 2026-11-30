@@ -9,22 +9,23 @@ const shell=fs.readFileSync(path.join(__dirname,"../public/windows-xp-shell.css"
 const theme=fs.readFileSync(path.join(__dirname,"../public/theme-bridge.js"),"utf8");
 const index=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
 
-test("Junto.TV places the existing Spotify connect controls in the visible media window",()=>{
+test("Junto.TV places Spotify, track name and the 3D DJ in the bottom player",()=>{
   assert.equal((tv.match(/id="jfTvSpotifyControls"/g)||[]).length,1);
   assert.match(tv,/const tvSpotifyNode=\$\("jfDjSpotifyOptions"\)/);
   assert.match(tv,/spotifyDock\.appendChild\(tvSpotifyNode\)/);
   assert.match(tv,/id="jfTvSpotifyDock"/);
-  assert.match(tv,/nowPlaying\.appendChild\(tvTrackTitle\)/);
+  assert.match(tv,/\$\("jfTvNowPlaying"\)\.appendChild\(tvTrackTitle\)/);
   assert.match(tv,/jfTvDjDock.*jfMiniDj/s);
   assert.match(tv,/restoreAudioToolsFromDetails\(\)/);
-  assert.match(shell,/#jfTvOverlay #jfTvDjDock #jfMiniDj:not\(\[hidden\]\)/);
-  assert.match(shell,/jf-tv-audio-details-content/);
+  assert.match(tv,/#jfTvOverlay #jfTvDjDock #jfMiniDj:not\(\[hidden\]\)/);
+  assert.match(tv,/jf-tv-audio-details-content/);
   assert.match(tv,/tvSpotifyAnchor\.parentNode\.insertBefore\(tvSpotifyNode,tvSpotifyAnchor\)/);
   assert.match(tv,/#jfTvOverlay #jfDjSpotifyOptions\[hidden\]\{display:none!important\}/);
   assert.match(tv,/:has\(#jfDjSpotifyOptions\[hidden\]\)\{display:none!important\}/);
   assert.match(tv,/jfTvSpotifyDock/);
+  assert.doesNotMatch(tv,/class="jf-tv-bottom-status"/);
   assert.match(tv,/jfTvNowPlaying/);
-  assert.match(tv,/tvMiniDj\)&&\$\("jfTvDjDock"\)/);
+  assert.match(tv,/\$\("jfTvDjDock"\)\.appendChild\(tvMiniDj\)/);
   assert.equal((index.match(/id="jfDjSpotifyOptions"/g)||[]).length,1);
   assert.match(index,/♫ Conectar Spotify/);
   assert.match(index,/Desconectar Spotify/);
