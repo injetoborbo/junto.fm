@@ -78,6 +78,11 @@ test("Google and GitHub admin OAuth preserve route and use per-request browser s
   const admin = read("admin-auth.js");
   const home = read("public/home-entry.js");
   const index = read("public/index.html");
+  assert.ok(index.includes('jfAuthReturnParams.get("account")'));
+  assert.ok(index.includes('jfAuthReturnParams.get("admin")'));
+  assert.ok(index.includes('jfAuthReturnParams.delete("account")'));
+  assert.ok(index.includes('jfAuthReturnParams.delete("admin")'));
+  assert.ok(index.includes('jfInitialOAuthStatusMessage="Acesso administrativo confirmado."'));
   assert.ok(account.includes('returnTo:safeAppReturnTo(req.query.returnTo,"/feed")'));
   assert.match(account, /returnWithStatus\(pending\.returnTo,"account","connected","\/feed"\)/);
   assert.match(account, /returnWithStatus\(pending\.returnTo,"account","denied","\/feed"\)/);
