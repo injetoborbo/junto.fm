@@ -5,8 +5,25 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { safeAppReturnTo, returnWithStatus } = require("../oauth-return");
-
+const { sealOAuthState, openOAuthState } = require("../oauth-state-cookie");
 const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+
+test("OAuth state cookies are encrypted, provider-bound, tamper-resistant and expire", () => {
+  const secret = "a-long-provider-secret-used-for-oauth-state-tests";
+  const createdAt = 1_700_000_000_000;
+  const payload = { state: "a".repeat(48), createdAt, returnTo: "/sala-fzg21b", verifier: "pkce-verifier" };
+  const token = sealOAuthState(payload, secret, "spotify");
+  assert.ok(token);
+  assert.notEqual(token, payload.state);
+  assert.deepEqual(openOAuthState(token, secret, "spotify", payload.state, createdAt + 1000), payload);
+  assert.equal(openOAuthState(token, secret, "google", payload.state, createdAt + 1000), null);
+  assert.equal(openOAuthState(token, "different-secret", "spotify", payload.state, createdAt + 1000), null);
+  assert.equal(openOAuthState(token, secret, "spotify", "b".repeat(48), createdAt + 1000), null);
+  assert.equal(openOAuthState(token, secret, "spotify", payload.state, createdAt + 600001), null);
+  const tampered = token.slice(0, -1) + (token.endsWith("A") ? "B" : "A");
+  assert.equal(openOAuthState(tampered, secret, "spotify", payload.state, createdAt + 1000), null);
+  assert.equal(sealOAuthState(payload, "short", "spotify"), "");
+});
 
 test("OAuth return targets accept only real same-origin Junto.fm pages and room slugs", () => {
   for (const path of ["/", "/feed", "/quartos", "/mural", "/comunidades", "/sala-fzg21b", "/u/macaco_123"]) {
@@ -25,7 +42,7 @@ test("The authenticated home route forwards only known one-time status flags",()
   assert.match(server,/forwarded\.set\("account",req\.query\.account\)/);
   assert.match(server,/forwarded\.set\("admin",req\.query\.admin\)/);
   assert.match(server,/forwarded\.set\("email_verified","1"\)/);
-  assert.match(server,/return res\\.redirect\\(302,/);
+  assert.ok(server.includes('return res.redirect(302,"/feed"+(query?"?"+query:""));'));
 });
 
 test("OAuth return status preserves safe path, query and fragment without keeping stale provider flags", () => {
@@ -46,13 +63,15 @@ test("Spotify OAuth is bound to the browser and returns to the original route", 
   const index = read("public/index.html");
   assert.match(server, /returnTo: safeSpotifyReturnTo\(req\.query\.returnTo\)/);
   assert.match(server, /setSpotifyOAuthStateCookie\(req,res,state\)/);
+  assert.ok(server.includes('sealOAuthState(pendingState,SPOTIFY_SESSION_SECRET,"spotify")'));
+  assert.ok(server.includes('openOAuthState(stateCookie,SPOTIFY_SESSION_SECRET,"spotify",stateValue)'));
   assert.match(server, /stateCookie !== state/);
   assert.match(server, /spotifyReturnLocation\(pending\.returnTo,\s*"connected"\)/);
   assert.match(server, /spotifyReturnLocation\(pending\.returnTo,"denied"\)/);
   assert.match(index, /location\.assign\("\/spotify\/login\?returnTo="\+encodeURIComponent\(returnTo\)\)/);
   assert.match(index, /returnParams\.delete\("spotify"\)/);
   assert.match(index, /remainingQuery/);
-  assert.match(index, /history\\.replaceState\\(history\\.state/);
+  assert.ok(index.includes("history.replaceState(history.state"));
 });
 
 test("Google and GitHub admin OAuth preserve route and use per-request browser state cookies", () => {
@@ -64,10 +83,14 @@ test("Google and GitHub admin OAuth preserve route and use per-request browser s
   assert.match(account, /returnWithStatus\(pending\.returnTo,"account","connected","\/feed"\)/);
   assert.match(account, /returnWithStatus\(pending\.returnTo,"account","denied","\/feed"\)/);
   assert.match(account, /junto_google_state_"\+state/);
+  assert.ok(account.includes('sealOAuthState(pendingState,secret,"google")'));
+  assert.ok(account.includes('openOAuthState(stateCookie,secret,"google",state)'));
   assert.match(admin, /returnTo: safeAppReturnTo\(req\.query\.returnTo, "\/feed"\)/);
   assert.match(admin, /returnWithStatus\(pending\.returnTo, "admin", "connected", "\/feed"\)/);
   assert.match(admin, /junto_admin_oauth_state_" \+ state/);
   assert.match(admin, /stateCookie !== state/);
+  assert.ok(admin.includes('sealOAuthState(pendingState,clientSecret,"github-admin")'));
+  assert.ok(admin.includes('openOAuthState(stateCookie,clientSecret,"github-admin",state)'));
   assert.match(home, /location\.assign\("\/auth\/google\?returnTo=" \+ encodeURIComponent\(returnTo\)\)/);
   assert.match(index, /location\.assign\("\/auth\/github\?returnTo="\+encodeURIComponent\(returnTo\)\)/);
 });
@@ -88,7 +111,7 @@ test("Expired feed sessions reopen login instead of landing on a blank home stat
   const home = read("public/home-entry.js");
   const feed = read("public/feed.js");
   assert.match(social, /res\.redirect\(302,"\/\?feed=login"\)/);
-  assert.match(feed, /location\.replace\("\/"\)/);
+  assert.match(feed, /location\.replace\("\/?feed=login"\)/);
   assert.match(home, /returnParams\.get\("feed"\) === "login"/);
   assert.match(home, /openAccount\("login"\)/);
   assert.match(home, /history\.replaceState\(history\.state/);
