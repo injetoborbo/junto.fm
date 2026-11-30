@@ -19,6 +19,9 @@ test("Junto.TV places the existing Spotify connect controls in the visible media
   assert.equal((index.match(/id="jfDjSpotifyOptions"/g)||[]).length,1);
   assert.match(index,/♫ Conectar Spotify/);
   assert.match(index,/Desconectar Spotify/);
+  assert.match(index,/theme-bridge\.js\?v=3/);
+  assert.match(index,/windows-xp-shell\.css\?v=windows-xp-shell-5/);
+  assert.match(index,/junto-tv\.js\?v=windows-tv-spotify-shell-1/);
 });
 
 test("Connecting Spotify from Junto.TV reopens the TV after OAuth returns to the room",()=>{
