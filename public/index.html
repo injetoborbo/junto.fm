@@ -2378,7 +2378,17 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
     if(typeof listenerId!=="string"||!listenerId||listenerId===socket.id)return;
     await createSenderOffer(listenerId);
   });
-  socket.on("room-owner-update",({ownerId}={})=>{jfRoomOwnerId=ownerId||null;jfSyncRoomOwnership();jfRenderPeople();enableControls();if(jfRoomOwner&&spotifyConnected)startSpotifyPolling();else if(spotifyPollTimer){clearInterval(spotifyPollTimer);spotifyPollTimer=null;}});
+  socket.on("room-owner-update", ({ownerId} = {}) => {
+    jfRoomOwnerId = ownerId || null;
+    jfSyncRoomOwnership();
+    jfRenderPeople();
+    enableControls();
+    if (jfRoomOwner && spotifyConnected) startSpotifyPolling();
+    else if (spotifyPollTimer) {
+      clearInterval(spotifyPollTimer);
+      spotifyPollTimer = null;
+    }
+  });
   socket.on("transmission-denied",({message}={})=>{
     if(isSender){resetSession();if(spotifyPollTimer)clearInterval(spotifyPollTimer);}
     setStatus(message||"Somente o dono da sala pode transmitir.");
