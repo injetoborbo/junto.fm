@@ -445,3 +445,27 @@ body:not(.jf-in-room) #jfHomeCommunity.jf-home-social-hub #jfEntryAccountLoggedI
   body:not(.jf-in-room) #jfHomeCommunity.jf-home-social-hub #jfEntryAccount{margin-bottom:14px!important}
 }
 @media(prefers-reduced-motion:reduce){.jf-home-social-hub .jf-home-welcome-card{transition:none}}
+
+
+/* Windows XP Luna landing-page correction: legible hierarchy, balanced width, no Y2K color bleed. */
+html[data-jf-theme="classic"] body:not(.jf-in-room) main{max-width:1180px!important;padding:18px 24px 42px!important;gap:0!important}
+html[data-jf-theme="classic"] body:not(.jf-in-room) .jf-topbar{width:min(100%,1120px)!important;min-height:54px!important;margin:0 auto 18px!important;padding:7px 14px!important;justify-content:center!important;border:1px solid #083c85!important;border-radius:2px!important;background:linear-gradient(180deg,#3b80d5,#1b5eb6 55%,#154e9d)!important;box-shadow:inset 1px 1px #ffffff80,0 2px 4px #0005!important}
+html[data-jf-theme="classic"] body:not(.jf-in-room) .jf-topbar .brand{color:#152d4d!important;font:900 24px Tahoma,Verdana,sans-serif!important;text-shadow:0 1px #8ab9ee!important}
+html[data-jf-theme="classic"] body:not(.jf-in-room) #jfRoomEntryPanel{width:min(100%,760px)!important;margin:0 auto 10px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-jf-theme="classic"] body:not(.jf-in-room) #jfRoomEntryPanel>.status{margin:0 auto 8px!important;color:#28466a!important;font:11px Tahoma,Verdana,sans-serif!important;text-shadow:0 1px #ffffff90}
+html[data-jf-theme="classic"] body:not(.jf-in-room) #jfHomeCommunity.jf-home-minimal{width:min(100%,760px)!important;padding:28px 32px 24px!important;margin:0 auto!important;border:1px solid #7f9db9!important;border-radius:3px!important;background:#ece9d8!important;color:#1b2b22!important;box-shadow:inset 1px 1px #fff,inset -1px -1px #aca899,0 3px 0 #8b9caa,0 8px 24px #0003!important}
+html[data-jf-theme="classic"] .jf-home-minimal .jf-home-minimal-head{margin:0 0 22px!important;padding:16px 12px 14px!important;border:1px solid #1b5eb6!important;border-radius:2px!important;background:linear-gradient(180deg,#3b80d5,#1b5eb6 55%,#154e9d)!important;text-align:center!important;box-shadow:inset 1px 1px #ffffff70!important}
+html[data-jf-theme="classic"] .jf-home-minimal .jf-home-minimal-kicker{color:#dcecff!important;font:700 9px Tahoma,Verdana,sans-serif!important;letter-spacing:1.2px!important}
+html[data-jf-theme="classic"] .jf-home-minimal .jf-home-minimal-head h2{margin:8px 0!important;color:#fff!important;font:700 clamp(27px,4vw,36px)/1.1 Georgia,"Times New Roman",serif!important;text-shadow:0 2px 0 #174b8f!important;letter-spacing:0!important}
+html[data-jf-theme="classic"] .jf-home-minimal .jf-home-minimal-head p{color:#eaf3ff!important;font:11px Tahoma,Verdana,sans-serif!important}
+html[data-jf-theme="classic"] .jf-home-minimal .jf-home-join-wrap{width:min(100%,520px)!important}
+html[data-jf-theme="classic"] .jf-home-minimal #jfRoomEntryActions{gap:12px!important}
+html[data-jf-theme="classic"] .jf-home-minimal #jfRoomEntryActions .btn{min-height:54px!important;border:1px solid #7f9db9!important;border-radius:3px!important;font:700 13px Tahoma,Verdana,sans-serif!important;box-shadow:inset 1px 1px #fff,inset -1px -1px #aca899,0 2px 0 #8b9caa!important}
+html[data-jf-theme="classic"] .jf-home-minimal #jfRoomEntryActions #join{color:#fff!important;border-color:#1b5eb6!important;background:linear-gradient(#75b9f7,#316ac5 48%,#1b5eb6)!important;text-shadow:0 1px #174b8f!important}
+html[data-jf-theme="classic"] .jf-home-minimal #jfRoomEntryActions #createRoom{color:#1b2b22!important;background:linear-gradient(#fff,#f0f0e8 48%,#d9d9cd 50%,#ece9d8)!important}
+html[data-jf-theme="classic"] .jf-home-minimal .jf-home-minimal-links{gap:8px 17px!important;margin-top:20px!important;padding-top:13px!important;border-top:1px solid #b6b4a5!important;font:11px Tahoma,Verdana,sans-serif!important}
+html[data-jf-theme="classic"] .jf-home-minimal .jf-home-minimal-links a,html[data-jf-theme="classic"] .jf-home-minimal .jf-home-minimal-links button{color:#174b8f!important;font:700 11px Tahoma,Verdana,sans-serif!important}
+html[data-jf-theme="classic"] .jf-home-minimal .jf-home-minimal-links a:hover,html[data-jf-theme="classic"] .jf-home-minimal .jf-home-minimal-links button:hover{color:#083c85!important;text-decoration:underline!important}
+html[data-jf-theme="classic"] .jf-home-minimal #jfEntryAccount{margin-top:14px!important;padding-top:12px!important;border-top:1px solid #b6b4a5!important}
+html[data-jf-theme="classic"] .jf-home-minimal #jfEntryAccountHint,html[data-jf-theme="classic"] .jf-home-minimal #jfEntryAccountLoggedIn{color:#4f6350!important;font:11px Tahoma,Verdana,sans-serif!important}
+@media(max-width:700px){html[data-jf-theme="classic"] body:not(.jf-in-room) main{padding:10px 14px 26px!important}html[data-jf-theme="classic"] body:not(.jf-in-room) #jfHomeCommunity.jf-home-minimal{padding:20px 16px!important}html[data-jf-theme="classic"] .jf-home-minimal .jf-home-minimal-head{padding:13px 8px!important}}

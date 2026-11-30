@@ -28,8 +28,11 @@ test("feed page and API remain separated from the existing landing page",()=>{
   assert.match(page,/Entrar em uma sala/);
   assert.match(page,/Criar uma sala/);
   assert.match(page,/href="\/quartos"/);
-  assert.match(page,/href="\/quartos\?action=create"/);
-  assert.match(read("public/quartos.js"),/params\.get\('action'\)==='create'/);
+  assert.match(page,/href="\/index\.html\?action=create-room"/);
+  const landing=read("public/index.html");
+  assert.match(landing,/new URLSearchParams\(location\.search\)\.get\("action"\) === "create-room"/);
+  assert.match(landing,/openCreateRoomModal\(\)/);
+  assert.match(landing,/history\.replaceState\(null, "", location\.pathname\)/);
 });
 
 test("feed renders user content safely and sends real post and comment requests",()=>{
