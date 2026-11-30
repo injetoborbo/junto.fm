@@ -220,6 +220,7 @@ app.get("/api/turn/ice-servers", async (_req, res) => {
 });
 
 app.get("/api/spotify/status", (req, res) => {
+  res.set("Cache-Control","no-store");
   res.json({ configured: Boolean(SPOTIFY_CLIENT_ID), connected: Boolean(getSession(req, res)?.refreshToken) });
 });
 app.get("/spotify/login", (req, res) => {
@@ -318,6 +319,7 @@ app.post("/api/spotify/save-track", async (req, res) => {
 });
 
 app.get("/api/spotify/now-playing", async (req, res) => {
+  res.set("Cache-Control","no-store");
   try {
     if (!SPOTIFY_CLIENT_ID) return res.status(503).json({ error: "Spotify ainda não foi configurado pelo administrador." });
     const token = await validSpotifyAccessToken(getSession(req, res),req,res);
