@@ -135,3 +135,8 @@ test("Falha de conexão LiveKit encerra também a reprodução local",async()=>{
  assert.match(app.el("jfTvStatus").textContent,/Falha ao publicar/);
  assert.equal(app.el("jfTvStartLocal").disabled,false);
 });
+
+test("Compartilhamento de tela usa pista de detalhe para preservar texto e interface",async()=>{
+ const app=setup();await app.el("jfTvStartGame").onclick();
+ assert.equal(app.stream.getVideoTracks()[0].contentHint,"detail");
+});
