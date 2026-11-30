@@ -1765,6 +1765,7 @@ html[data-jf-theme="aero"] body:not(.jf-in-room) .jf-topbar .brand{filter:drop-s
     setTimeout(()=>toast.hidden=true,6500);toast.onclick=()=>toast.hidden=true;
   }}catch(_){}
   let pendingDeepLink=/^[a-zA-Z0-9_-]{1,40}$/.test(location.pathname.slice(1))?location.pathname.slice(1):null;
+  const hasRoomDeepLink=Boolean(pendingDeepLink);
   function handleDeepLink(){
     if(!pendingDeepLink||!socket.connected)return;
     const name=pendingDeepLink;pendingDeepLink=null;
@@ -2025,7 +2026,7 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
         const restoreSpotifyRoom=()=>{
           let returnRoom="",returnPassword="";
           try{returnRoom=sessionStorage.getItem("jfSpotifyReturnRoom")||"";returnPassword=sessionStorage.getItem("jfSpotifyReturnPassword")||"";}catch(_){}
-          if(returnRoom&&!joined&&socket.connected){
+          if(returnRoom&&!joined&&socket.connected&&!hasRoomDeepLink){
             try{sessionStorage.removeItem("jfSpotifyReturnRoom");sessionStorage.removeItem("jfSpotifyReturnPassword");}catch(_){}
             joinRoom(returnRoom,returnPassword);
           }
