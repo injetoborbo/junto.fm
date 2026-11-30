@@ -191,7 +191,10 @@
   }
     const $=id=>document.getElementById(id);
   const stage=$("jfTvStreamVideo"), frame=$("jfTvYoutubeFrame"), ytWrapper=$("jfTvYoutubeWrapper"), pauseShield=$("jfTvYoutubeShield");
-  let joined=false, room="", ownerId=null, state=null, currentTab="youtube";
+  const roomPath=decodeURIComponent(window.location.pathname.split("/").filter(Boolean).pop()||"");
+  // A TV script is loaded with defer after the room socket may already have emitted joined-room.
+  // Treat a /sala-* route as an active room so the launch control cannot remain disabled forever.
+  let joined=document.body.classList.contains("jf-in-room")||/^sala(?:-|\/)/i.test(roomPath), room="", ownerId=null, state=null, currentTab="youtube";
   let player=null, playerReady=false, loadedId="", ytLoading=null, opened=false;
   let stateReceivedAt=Date.now(), syncAttempt=0, lastAdminSyncAt=0;
   // Abrir a TV é uma interação do usuário: tentar áudio audível desde o início.
