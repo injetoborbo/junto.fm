@@ -111,6 +111,14 @@ function getSession(req, res, create = false) {
   if(session?.refreshToken&&res)saveSpotifyCookie(req,res,session);
   return session||null;
 }
+function spotifyOAuthStateCookieName(state) {
+  return /^[a-f0-9]{48}$/.test(String(state || "")) ? "junto_spotify_state_" + state : "";
+}
+function setSpotifyOAuthStateCookie(req,res,state,maxAge=600){
+  const name=spotifyOAuthStateCookieName(state);
+  if(!name)return;
+  appendSpotifyCookie(res,name+"="+encodeURIComponent(state)+"; HttpOnly; SameSite=Lax; Path=/; Max-Age="+maxAge+spotifySecureCookie(req));
+}
 function spotifyRedirectUri(req) {
   if (SPOTIFY_REDIRECT_URI) return SPOTIFY_REDIRECT_URI;
   const proto = req.headers["x-forwarded-proto"] || req.protocol;
@@ -210,6 +218,7 @@ app.get("/spotify/login", (req, res) => {
   const challenge = crypto.createHash("sha256").update(verifier).digest("base64url");
   const state = crypto.randomBytes(24).toString("hex");
   spotifyAuthStates.set(state, { verifier, createdAt: Date.now(), returnTo: safeSpotifyReturnTo(req.query.returnTo) });
+  setSpotifyOAuthStateCookie(req,res,state);
   for (const [key, value] of spotifyAuthStates) if (Date.now() - value.createdAt > 10 * 60 * 1000) spotifyAuthStates.delete(key);
   const url = new URL("https://accounts.spotify.com/authorize");
   url.search = new URLSearchParams({
@@ -220,10 +229,16 @@ app.get("/spotify/login", (req, res) => {
 });
 app.get("/spotify/callback", async (req, res) => {
   const { code, state, error } = req.query;
-  const pending = spotifyAuthStates.get(String(state || ""));
-  spotifyAuthStates.delete(String(state || ""));
-  if (error) return res.redirect(spotifyReturnLocation(pending?.returnTo, "denied"));
-  if (!code || !pending || Date.now() - pending.createdAt > 10 * 60 * 1000) return res.status(400).send("Autorização do Spotify inválida ou expirada. Tente conectar novamente.");
+  const stateValue=String(state||"");
+  const pending = spotifyAuthStates.get(stateValue);
+  spotifyAuthStates.delete(stateValue);
+  const stateCookieName=spotifyOAuthStateCookieName(stateValue);
+  const stateCookie=stateCookieName?cookieValue(req,stateCookieName):"";
+  if(stateCookieName)appendSpotifyCookie(res,stateCookieName+"=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0"+spotifySecureCookie(req));
+  if (!pending || Date.now() - pending.createdAt > 10 * 60 * 1000 || stateCookie !== stateValue)
+    return res.status(400).send("Autorização do Spotify inválida ou expirada. Inicie a conexão neste navegador.");
+  if (error) return res.redirect(303,spotifyReturnLocation(pending.returnTo,"denied"));
+  if (!code) return res.status(400).send("Código de autorização ausente.");
   try {
     const tokens = await spotifyTokenRequest({
       client_id: SPOTIFY_CLIENT_ID, grant_type: "authorization_code", code: String(code),
