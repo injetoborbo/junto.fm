@@ -9,15 +9,23 @@ const { safeAppReturnTo, returnWithStatus } = require("../oauth-return");
 const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
 
 test("OAuth return targets accept only real same-origin Junto.fm pages and room slugs", () => {
-  for (const path of ["/feed", "/quartos", "/mural", "/comunidades", "/sala-fzg21b", "/u/macaco_123"]) {
+  for (const path of ["/", "/feed", "/quartos", "/mural", "/comunidades", "/sala-fzg21b", "/u/macaco_123"]) {
     assert.equal(safeAppReturnTo(path), path);
   }
   for (const value of [
-    "/", "https://evil.example/path", "//evil.example/path", "/\\\\evil.example",
+    "https://evil.example/path", "//evil.example/path", "/\\\\evil.example",
     "/api/feed/posts", "/auth/google", "/auth/github", "/spotify/callback",
     "/socket.io", "/health", "/not a page", "/too/ many/segments", "", null,
     "x".repeat(1025)
   ]) assert.equal(safeAppReturnTo(value), "/feed", String(value));
+});
+
+test("The authenticated home route forwards only known one-time status flags",()=>{
+  const server=read("server.js");
+  assert.match(server,/forwarded\.set\("account",req\.query\.account\)/);
+  assert.match(server,/forwarded\.set\("admin",req\.query\.admin\)/);
+  assert.match(server,/forwarded\.set\("email_verified","1"\)/);
+  assert.match(server,/res\.redirect\(302,"\/feed"\+\(query\?"\?"+query:""\)\)/);
 });
 
 test("OAuth return status preserves safe path, query and fragment without keeping stale provider flags", () => {
