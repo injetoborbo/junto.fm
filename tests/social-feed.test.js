@@ -27,6 +27,9 @@ test("feed page and API remain separated from the existing landing page",()=>{
   assert.ok(fs.existsSync(path.join(root,"public","feed.js")));
   const page=read("public/feed.html");
   assert.match(page,/Entrar em uma sala/);
+  assert.match(page,/<a class="feed-nav-create" href="\/index\.html\?action=create-room">/);
+  assert.match(page,/feed\.css\?v=4/);
+  assert.match(page,/feed\.js\?v=feed-room-entry-2/);
   assert.match(page,/Criar uma sala/);
   assert.match(page,/href="\/quartos"/);
   assert.match(page,/href="\/index\.html\?action=create-room"/);
