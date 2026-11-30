@@ -6,6 +6,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const sendChat = require("./chat-bandwidth");
 const {createSimiosGames}=require("./simios-games");
+const {safeSpotifyReturnTo,spotifyReturnLocation}=require("./spotify-oauth-return");
 
 // Carrega variáveis de um arquivo .env local sem exigir dependências extras.
 try {
@@ -208,7 +209,7 @@ app.get("/spotify/login", (req, res) => {
   const verifier = crypto.randomBytes(48).toString("base64url");
   const challenge = crypto.createHash("sha256").update(verifier).digest("base64url");
   const state = crypto.randomBytes(24).toString("hex");
-  spotifyAuthStates.set(state, { verifier, createdAt: Date.now() });
+  spotifyAuthStates.set(state, { verifier, createdAt: Date.now(), returnTo: safeSpotifyReturnTo(req.query.returnTo) });
   for (const [key, value] of spotifyAuthStates) if (Date.now() - value.createdAt > 10 * 60 * 1000) spotifyAuthStates.delete(key);
   const url = new URL("https://accounts.spotify.com/authorize");
   url.search = new URLSearchParams({
@@ -221,7 +222,7 @@ app.get("/spotify/callback", async (req, res) => {
   const { code, state, error } = req.query;
   const pending = spotifyAuthStates.get(String(state || ""));
   spotifyAuthStates.delete(String(state || ""));
-  if (error) return res.redirect("/?spotify=denied");
+  if (error) return res.redirect(spotifyReturnLocation(pending?.returnTo, "denied"));
   if (!code || !pending || Date.now() - pending.createdAt > 10 * 60 * 1000) return res.status(400).send("Autorização do Spotify inválida ou expirada. Tente conectar novamente.");
   try {
     const tokens = await spotifyTokenRequest({
@@ -234,7 +235,7 @@ app.get("/spotify/callback", async (req, res) => {
     session.refreshToken = tokens.refresh_token || session.refreshToken;
     session.expiresAt = Date.now() + (tokens.expires_in || 3600) * 1000;
     saveSpotifyCookie(req,res,session);
-    res.redirect("/?spotify=connected");
+    res.redirect(spotifyReturnLocation(pending.returnTo, "connected"));
   } catch (err) {
     console.error("Erro no OAuth Spotify:", err.message);
     res.status(502).send("Não foi possível conectar ao Spotify. Confira o Client ID e a Redirect URI e tente novamente.");
