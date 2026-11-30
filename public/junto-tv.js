@@ -159,7 +159,7 @@
   const $=id=>document.getElementById(id);
   const tvWindow=overlay.querySelector(".jf-tv-window"),tvSubpage=$("jfTvSubpage"),tvSubpageFrame=$("jfTvSubpageFrame");
   function closeTvSubpage(){if(!tvSubpage||!tvWindow)return;tvSubpage.hidden=true;tvWindow.classList?.remove?.("jf-tv-subpage-open");if(tvSubpageFrame)tvSubpageFrame.src="about:blank";}
-  function openTvSubpage(url,title){if(!tvSubpage||!tvSubpageFrame||!tvWindow)return;tvSubpageTitle.textContent=title||url.pathname;tvSubpageFrame.src=url.href;tvSubpage.hidden=false;tvWindow.classList?.add?.("jf-tv-subpage-open");}
+  function openTvSubpage(url,title){if(!tvSubpage||!tvSubpageFrame||!tvWindow)return;if(tvSubpageTitle)tvSubpageTitle.textContent=title||url.pathname;tvSubpageFrame.src=url.href;tvSubpage.hidden=false;tvWindow.classList?.add?.("jf-tv-subpage-open");}
   const tvSubpageTitle=$("jfTvSubpageTitle");
   $("jfTvSubpageBack")?.addEventListener("click",closeTvSubpage);
   window.addEventListener?.("message",event=>{if(event.origin!==location.origin||event.source!==tvSubpageFrame?.contentWindow)return;if(event.data?.type==="jf-tv-return-to-room")closeTvSubpage();});
