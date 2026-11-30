@@ -794,6 +794,9 @@ html[data-jf-theme="aero"] .jf-audio-source option{background:#0b3855;color:#eff
   body.jf-in-room .jf-chat-window{bottom:65px!important}
 }
 body.jf-in-room .spotify-note{display:none!important}
+body.jf-in-room #audioDiagnostics,
+body.jf-in-room #jfCaptureHelp,
+body.jf-in-room #spotifyFavoriteStatus:empty{display:none!important}
 body.jf-in-room #jfRoomEntryPanel #help{display:none!important}
 body.jf-in-room #jfRoomEntryPanel #roomCount{margin:5px 0!important}
 body.jf-in-room .track-card{gap:10px;padding:10px}
@@ -2061,7 +2064,6 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
     // Só o dono da sala vê a vinculação opcional do Spotify.
     const djSpotifyVisible=joined&&jfRoomOwner;
     $("jfDjSpotifyOptions").hidden=!djSpotifyVisible;
-    $("jfDjSpotifyNote").hidden=!djSpotifyVisible;
     $("join").disabled = !socket.connected;
     $("createRoom").disabled = !socket.connected;
     $("start").disabled = !joined || !jfRoomOwner || isSender;
