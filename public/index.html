@@ -2259,6 +2259,11 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
   }
   $("join").onclick = openJoinRoomModal;
   $("createRoom").onclick = openCreateRoomModal;
+  // Feed CTA opens the listening-room creation dialog, not the personal-room page.
+  if (new URLSearchParams(location.search).get("action") === "create-room") {
+    openCreateRoomModal();
+    history.replaceState(null, "", location.pathname);
+  }
   $("jfCloseJoinRoom").onclick = closeJoinRoomModal;
   $("jfCancelJoinRoom").onclick = closeJoinRoomModal;
   joinModal.addEventListener("click", event => { if (event.target === joinModal) closeJoinRoomModal(); });
