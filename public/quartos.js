@@ -1,5 +1,13 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),R=RoomRules,canvas=$('canvas'),ctx=canvas.getContext('2d');
+const returnToRoom=document.querySelector('header nav a[href="/"]');
+returnToRoom?.addEventListener('click',event=>{
+ event.preventDefault();
+ if(window.parent!==window){window.parent.postMessage({type:'jf-tv-return-to-room'},location.origin);return;}
+ let destination=null;try{const ref=new URL(document.referrer);if(ref.origin===location.origin&&ref.pathname!=='/quartos')destination=ref.href;}catch(_){}
+ if(destination){location.assign(destination);return;}
+ if(history.length>1)history.back();else location.assign('/');
+});
 let data,current,own=false,editing=false,draft,selected=null,people=[],bubbles=new Map(),zoom=1,hover=null,saving=false;
 const socket=io('/quartos',{autoConnect:false});
 const status=text=>$('status').textContent=text;
