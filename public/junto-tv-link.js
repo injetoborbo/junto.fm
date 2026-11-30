@@ -98,7 +98,7 @@
           if(video.canPlayType("application/vnd.apple.mpegurl")){video.src=url;video.load();return;}
           throw new Error("Este navegador não oferece suporte a HLS.");
         }
-        hls=new Hls({maxBufferLength:20,maxMaxBufferLength:40,backBufferLength:20});
+        hls=new Hls({maxBufferLength:30,maxMaxBufferLength:60,backBufferLength:20});
         hls.on(Hls.Events.MANIFEST_PARSED,()=>{if(token===generation){tracks();sync(true);}});
         hls.on(Hls.Events.AUDIO_TRACKS_UPDATED,tracks);
         hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED,tracks);
