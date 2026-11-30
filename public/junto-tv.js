@@ -173,8 +173,9 @@
       const nextRoom=String(event.data.room||"");
       if(!/^[a-zA-Z0-9_-]{1,40}$/.test(nextRoom))return;
       // A room joined from the embedded page belongs in the top-level app, not in a nested TV iframe.
+      try{sessionStorage.setItem("jfOpenTvAfterJoin","1");}catch(_){}
       closeTvSubpage({restoreHistory:false});
-      location.assign("/"+encodeURIComponent(nextRoom));
+      location.replace("/"+encodeURIComponent(nextRoom));
     }
   }
   window.addEventListener?.("message",handleTvSubpageMessage);
