@@ -8,6 +8,7 @@ const { safeSpotifyReturnTo, spotifyReturnLocation } = require("../spotify-oauth
 
 test("Spotify OAuth keeps the user on the room route after authorization", () => {
   assert.equal(safeSpotifyReturnTo("/sala-fzg21b"), "/sala-fzg21b");
+  assert.equal(safeSpotifyReturnTo("/"), "/");
   assert.equal(spotifyReturnLocation("/sala-fzg21b", "connected"), "/sala-fzg21b?spotify=connected");
 });
 
@@ -30,7 +31,7 @@ test("Spotify OAuth rejects external, protocol-relative and unsafe return destin
     "/spotify/callback",
     "/spotify/login",
     "/api/spotify/status",
-    "/",
+    "/auth/github/callback",
     "",
     "   ",
     null
