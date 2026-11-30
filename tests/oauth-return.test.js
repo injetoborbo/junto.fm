@@ -65,7 +65,6 @@ test("Spotify OAuth is bound to the browser and returns to the original route", 
   assert.ok(server.includes("setSpotifyOAuthStateCookie(req,res,state,stateCookie)"));
   assert.ok(server.includes('sealOAuthState(pendingState,spotifyCookieSecret,"spotify")'));
   assert.ok(server.includes('openOAuthState(stateCookie,spotifyCookieSecret,"spotify",stateValue)'));
-  assert.ok(server.includes('openOAuthState(stateCookie,spotifyCookieSecret,"spotify",stateValue)'));
   assert.match(server, /spotifyReturnLocation\(pending\.returnTo,\s*"connected"\)/);
   assert.match(server, /spotifyReturnLocation\(pending\.returnTo,"denied"\)/);
   assert.match(index, /location\.assign\("\/spotify\/login\?returnTo="\+encodeURIComponent\(returnTo\)\)/);
