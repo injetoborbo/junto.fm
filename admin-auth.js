@@ -1,6 +1,7 @@
 "use strict";
 const crypto = require("crypto");
 const {safeAppReturnTo,returnWithStatus}=require("./oauth-return");
+const {sealOAuthState,openOAuthState}=require("./oauth-state-cookie");
 const ADMIN_GITHUB_ID = 343716655;
 const sessions = new Map();
 const states = new Map();
@@ -37,8 +38,10 @@ module.exports = function setupAdmin(app) {
   app.get("/auth/github", (req, res) => {
     if (!clientId || !clientSecret) return res.status(503).send("Login administrativo não configurado.");
     const state = crypto.randomBytes(24).toString("hex");
-    states.set(state, { expires: Date.now() + 10 * 60 * 1000, returnTo: safeAppReturnTo(req.query.returnTo, "/feed") });
-    setCookie(res, req, state, 600, "junto_admin_oauth_state_" + state);
+    const pendingState={state,createdAt:Date.now(),expires:Date.now()+10*60*1000,returnTo:safeAppReturnTo(req.query.returnTo,"/feed")};
+    states.set(state,pendingState);
+    const stateCookie=sealOAuthState(pendingState,clientSecret,"github-admin")||state;
+    setCookie(res,req,stateCookie,600,"junto_admin_oauth_state_"+state);
     const url = new URL("https://github.com/login/oauth/authorize");
     url.search = new URLSearchParams({ client_id: clientId, redirect_uri: redirectUri || origin(req) + "/auth/github/callback", state }).toString();
     res.redirect(url.toString());
@@ -50,7 +53,11 @@ module.exports = function setupAdmin(app) {
     const stateCookieName = /^[a-f0-9]{48}$/.test(state) ? "junto_admin_oauth_state_" + state : "";
     const stateCookie = stateCookieName ? (cookies(req)[stateCookieName] || "") : "";
     if (stateCookieName) setCookie(res, req, "", 0, stateCookieName);
-    if (!pending || pending.expires < Date.now() || stateCookie !== state) return res.status(400).send("Autorização inválida ou expirada.");
+    const fromCookie=openOAuthState(stateCookie,clientSecret,"github-admin",state);
+    const fromMemory=stateCookie===state?pending:null;
+    const validPending=fromCookie||fromMemory;
+    if (!validPending || validPending.expires < Date.now()) return res.status(400).send("Autorização inválida ou expirada.");
+    const pending=validPending;
     if (typeof req.query.error === "string") return res.redirect(303, returnWithStatus(pending.returnTo, "admin", "denied", "/feed"));
     if (typeof req.query.code !== "string") return res.status(400).send("Código de autorização ausente.");
     try {
