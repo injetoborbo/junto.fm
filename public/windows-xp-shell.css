@@ -500,3 +500,65 @@ html[data-jf-theme="classic"] body:not(.jf-in-room) #jfMessagesLauncher{
 @media(prefers-reduced-motion:reduce){
   #jfTvOverlay *,html[data-jf-theme="classic"] body:not(.jf-in-room) *{scroll-behavior:auto!important;transition:none!important}
 }
+
+
+/* Junto.TV: manter a barra inferior dentro do viewport e dar prioridade à tela.
+   Os controles administrativos ficam recolhidos para não comprimir o vídeo. */
+#jfTvOverlay .jf-tv-window:not(.jf-tv-minimized){
+  height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;
+  grid-template-rows:33px 28px 57px minmax(0,1fr) 88px!important;
+}
+#jfTvOverlay .jf-tv-workspace{
+  min-height:0!important;overflow:hidden!important;
+}
+#jfTvOverlay .jf-tv-main-window{
+  min-height:0!important;overflow:hidden!important;
+}
+#jfTvOverlay .jf-tv-inner{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  align-content:normal!important;gap:7px!important;min-height:0!important;height:100%!important;
+  overflow:hidden!important;padding:8px!important;background:#ece9d8!important;
+}
+#jfTvOverlay .jf-tv-tabs{flex:0 0 auto!important;min-height:30px!important}
+#jfTvOverlay .jf-tv-screen{
+  flex:1 1 0!important;min-height:220px!important;min-width:0!important;
+  width:100%!important;height:auto!important;aspect-ratio:auto!important;
+}
+#jfTvOverlay .jf-tv-people{
+  display:flex!important;flex:0 0 auto!important;align-self:stretch!important;
+  align-items:center!important;justify-content:flex-start!important;gap:9px!important;
+  min-height:34px!important;max-height:42px!important;padding:4px 8px!important;
+  overflow:hidden!important;background:#f3f8fd!important;
+}
+#jfTvOverlay .jf-tv-people-head{justify-content:flex-start!important;gap:8px!important}
+#jfTvOverlay .jf-tv-people-count{white-space:nowrap!important}
+#jfTvOverlay .jf-tv-advanced-details{
+  position:relative!important;flex:0 0 auto!important;min-width:0!important;z-index:20!important;
+  border:1px solid #9aafc2!important;background:linear-gradient(#fff,#e7eef6)!important;
+  box-shadow:inset 1px 1px #fff,0 1px 2px #0002!important;
+}
+#jfTvOverlay .jf-tv-advanced-details>summary{
+  display:block!important;list-style:none!important;min-height:28px!important;padding:6px 9px!important;
+  color:#315675!important;font:700 11px Tahoma,Verdana,Arial,sans-serif!important;cursor:pointer!important;
+}
+#jfTvOverlay .jf-tv-advanced-details>summary::-webkit-details-marker{display:none}
+#jfTvOverlay .jf-tv-advanced-details-content{display:none!important}
+#jfTvOverlay .jf-tv-advanced-details[open] .jf-tv-advanced-details-content{
+  display:grid!important;gap:8px!important;max-height:48dvh!important;overflow:auto!important;
+  padding:10px!important;border-top:1px solid #b8c8d8!important;background:#f7faff!important;
+}
+#jfTvOverlay .jf-tv-window>.jf-tv-bottom-player{
+  height:88px!important;min-height:88px!important;max-height:88px!important;
+  box-sizing:border-box!important;overflow:hidden!important;
+}
+@media(max-width:850px){
+  #jfTvOverlay .jf-tv-window:not(.jf-tv-minimized){grid-template-rows:33px 27px 48px minmax(0,1fr) 88px!important}
+  #jfTvOverlay .jf-tv-inner{overflow:auto!important}
+  #jfTvOverlay .jf-tv-screen{min-height:190px!important;flex:1 0 190px!important}
+}
+@media(max-width:620px){
+  #jfTvOverlay .jf-tv-window:not(.jf-tv-minimized){grid-template-rows:32px 26px 44px minmax(0,1fr) 76px!important}
+  #jfTvOverlay .jf-tv-window>.jf-tv-bottom-player{height:76px!important;min-height:76px!important;max-height:76px!important}
+  #jfTvOverlay .jf-tv-inner{overflow:auto!important}
+  #jfTvOverlay .jf-tv-screen{min-height:160px!important}
+}
