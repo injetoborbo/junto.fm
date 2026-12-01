@@ -54,6 +54,6 @@ test("Social feed follows selected theme instead of forcing a green palette",()=
   for(const token of ["--jf-ui-page","--jf-ui-panel","--jf-ui-surface","--jf-ui-soft","--jf-ui-text","--jf-ui-muted","--jf-ui-border","--jf-ui-button","--jf-ui-button-text"])
     assert.ok(feedCss.includes(token),`Feed must use theme token ${token}`);
   assert.match(feedHtml,/theme-bridge\.js/);
-  assert.match(feedHtml,/feed\.css\?v=3/);
+  assert.match(feedHtml,/feed\.css\?v=4/);
   assert.doesNotMatch(feedCss,/#b6d987|#4b9c3c|#e4eee0|#f8fbf4/i,"Old hard-coded green surfaces must not return");
 });
