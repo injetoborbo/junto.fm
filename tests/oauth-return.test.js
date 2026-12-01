@@ -29,7 +29,8 @@ test("OAuth state cookies are encrypted, provider-bound, tamper-resistant and ex
   assert.equal(openOAuthState(token, "different-secret", "spotify", payload.state, createdAt + 1000), null);
   assert.equal(openOAuthState(token, secret, "spotify", "b".repeat(48), createdAt + 1000), null);
   assert.equal(openOAuthState(token, secret, "spotify", payload.state, createdAt + 600001), null);
-  const tampered = token.slice(0, -1) + (token.endsWith("A") ? "B" : "A");
+  const tamperedIndex = Math.min(42, token.length - 3);
+  const tampered = token.slice(0, tamperedIndex) + (token[tamperedIndex] === "A" ? "B" : "A") + token.slice(tamperedIndex + 1);
   assert.equal(openOAuthState(tampered, secret, "spotify", payload.state, createdAt + 1000), null);
   assert.equal(sealOAuthState(payload, "short", "spotify"), "");
 });
