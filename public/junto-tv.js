@@ -210,6 +210,39 @@
   const $=id=>document.getElementById(id);
   const tvWindow=overlay.querySelector(".jf-tv-window"),tvSubpage=$("jfTvSubpage"),tvSubpageFrame=$("jfTvSubpageFrame");
   const tvSubpageTitle=$("jfTvSubpageTitle");
+  const tvAdvancedInner=overlay.querySelector(".jf-tv-inner");
+  const tvAdvancedDetails=document.createElement("details");
+  tvAdvancedDetails.className="jf-tv-advanced-details";
+  const tvAdvancedSummary=document.createElement("summary");
+  tvAdvancedSummary.textContent="⚙ Controles da transmissão";
+  const tvAdvancedBody=document.createElement("div");
+  tvAdvancedBody.className="jf-tv-advanced-details-content";
+  tvAdvancedDetails.appendChild(tvAdvancedSummary);
+  tvAdvancedDetails.appendChild(tvAdvancedBody);
+  const tvAdvancedNodes=["jfTvAdminTools","jfTvViewerTools","jfTvRequests","jfTvStatus"].map(id=>$(id)).filter(Boolean);
+  const tvAdvancedAnchors=new Map();
+  let tvAdvancedPlaced=false;
+  function placeAdvancedControls(){
+    if(tvAdvancedPlaced||!tvAdvancedInner||typeof tvAdvancedInner.appendChild!=="function")return;
+    for(const node of tvAdvancedNodes){
+      if(!node.parentNode||typeof node.parentNode.insertBefore!=="function")continue;
+      const anchor=document.createComment("jf-tv-advanced-control-original-position");
+      node.parentNode.insertBefore(anchor,node);
+      tvAdvancedAnchors.set(node,anchor);
+      tvAdvancedBody.appendChild(node);
+    }
+    if(tvAdvancedAnchors.size){tvAdvancedInner.appendChild(tvAdvancedDetails);tvAdvancedPlaced=true;}
+  }
+  function restoreAdvancedControls(){
+    if(!tvAdvancedPlaced)return;
+    for(const [node,anchor] of tvAdvancedAnchors){
+      if(anchor.parentNode&&typeof anchor.parentNode.insertBefore==="function")anchor.parentNode.insertBefore(node,anchor);
+      if(anchor.parentNode&&typeof anchor.parentNode.removeChild==="function")anchor.parentNode.removeChild(anchor);
+    }
+    tvAdvancedAnchors.clear();
+    if(tvAdvancedDetails.parentNode&&typeof tvAdvancedDetails.parentNode.removeChild==="function")tvAdvancedDetails.parentNode.removeChild(tvAdvancedDetails);
+    tvAdvancedPlaced=false;
+  }
   let tvSubpageHistoryOpen=false;
   function hideTvSubpage(){if(!tvSubpage||!tvWindow)return;tvSubpage.hidden=true;tvWindow.classList?.remove?.("jf-tv-subpage-open");if(tvSubpageFrame)tvSubpageFrame.src="about:blank";}
   function closeTvSubpage({restoreHistory=true}={}){if(!tvSubpage||tvSubpage.hidden)return;hideTvSubpage();if(restoreHistory&&tvSubpageHistoryOpen){tvSubpageHistoryOpen=false;try{history.back();}catch(_){}}else tvSubpageHistoryOpen=false;}
@@ -332,7 +365,7 @@
   function suspendTvForShortcut(targetId){
     if(targetId==="music"){$("jfTvMusicDock")?.scrollIntoView({behavior:"smooth",block:"start"});return;}
     const target=$(targetId);if(!target)return;
-    mobileLayout?.close();restoreChatFromTv();restoreMusicFromTv();overlay.hidden=true;opened=false;document.body.classList?.remove?.("jf-tv-open");
+    mobileLayout?.close();restoreChatFromTv();restoreMusicFromTv();restoreAdvancedControls();overlay.hidden=true;opened=false;document.body.classList?.remove?.("jf-tv-open");
     target.click();
   }
   const stage=$("jfTvStreamVideo"), frame=$("jfTvYoutubeFrame"), ytWrapper=$("jfTvYoutubeWrapper"), pauseShield=$("jfTvYoutubeShield");
@@ -515,7 +548,7 @@
     mobileLayout?.close();
     ++captureRequest;
     if(state?.mode==="link")linkPlayer?.close();
-    restoreChatFromTv();restoreMusicFromTv();overlay.hidden=true;opened=false;document.body.classList?.remove?.("jf-tv-open");
+    restoreChatFromTv();restoreMusicFromTv();restoreAdvancedControls();overlay.hidden=true;opened=false;document.body.classList?.remove?.("jf-tv-open");
     if(isAdmin()&&(sourceStream||localVideo)) stopBroadcast(); // encerra também arquivo ainda carregando
     if(!isAdmin() && viewerRequested){socket.emit("tv:unwatch");viewerRequested=false;releasePeers();}
     if(playerReady && state?.mode==="youtube")try{player.pauseVideo()}catch(_){}
@@ -544,7 +577,7 @@
   overlay.addEventListener("click",event=>{if(event.target===overlay)closeTv();});
   function openTv(){
     if(!joined)return;
-    opened=true;overlay.hidden=false;overlay.classList?.toggle?.("jf-tv-minimized",false);overlay.classList?.toggle?.("jf-tv-windowed",false);document.body.classList?.add?.("jf-tv-open");syncTvProfile();placeChatInTv();placeMusicInTv();mobileLayout?.open();renderTvPeople();updateUi();
+    opened=true;overlay.hidden=false;overlay.classList?.toggle?.("jf-tv-minimized",false);overlay.classList?.toggle?.("jf-tv-windowed",false);document.body.classList?.add?.("jf-tv-open");placeAdvancedControls();syncTvProfile();placeChatInTv();placeMusicInTv();mobileLayout?.open();renderTvPeople();updateUi();
     socket.emit("tv:request-state");
     if(state?.mode==="youtube")void ensureYoutube();
     if(state?.mode==="link")linkPlayer?.apply(state);
@@ -1226,7 +1259,7 @@
   socket.on("room-owner-update",data=>{ownerId=data?.ownerId||null;renderTvPeople();updateUi();});
   function reset(){
     mobileLayout?.close();
-    restoreChatFromTv();restoreMusicFromTv();document.body.classList?.remove?.("jf-tv-open");
+    restoreChatFromTv();restoreMusicFromTv();restoreAdvancedControls();document.body.classList?.remove?.("jf-tv-open");
     linkPlayer?.destroySource();
     joined=false;room="";ownerId=null;state=null;viewerRequested=false;renderTvPeople();
     viewerAudioEnabled=true;viewerAudioBlocked=false;
