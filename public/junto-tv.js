@@ -270,7 +270,7 @@
   const tvAudioDetails=document.createElement("details");tvAudioDetails.className="jf-tv-audio-details";
   const tvAudioSummary=document.createElement("summary");tvAudioSummary.textContent="⚙ Áudio e ações";
   const tvAudioDetailsBody=document.createElement("div");tvAudioDetailsBody.className="jf-tv-audio-details-content";
-  tvAudioDetails.append(tvAudioSummary,tvAudioDetailsBody);
+  tvAudioDetails.appendChild(tvAudioSummary);tvAudioDetails.appendChild(tvAudioDetailsBody);
   const tvAudioAnchors=new Map();let tvAudioDetailsActive=false;
   function placeAudioToolsInDetails(){
     if(!tvMusicNode||tvAudioDetailsActive)return;
