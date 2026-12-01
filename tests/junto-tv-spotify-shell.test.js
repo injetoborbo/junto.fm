@@ -17,6 +17,15 @@ test("Junto.TV places Spotify, track name and the 3D DJ in the bottom player",()
   assert.match(tv,/\$\("jfTvNowPlaying"\)\.appendChild\(tvTrackTitle\)/);
   assert.match(tv,/jfTvDjDock.*jfMiniDj/s);
   assert.match(tv,/restoreAudioToolsFromDetails\(\)/);
+  assert.match(tv,/className="jf-tv-advanced-details"/);
+  assert.match(tv,/placeAdvancedControls\(\)/);
+  assert.match(tv,/restoreAdvancedControls\(\)/);
+  assert.match(tv,/jfTvAdminTools","jfTvViewerTools","jfTvRequests","jfTvStatus/);
+  assert.match(shell,/grid-template-rows:33px 28px 57px minmax\(0,1fr\) 88px/);
+  assert.match(shell,/\.jf-tv-inner\{\s*display:flex!important;flex-direction:column!important/);
+  assert.match(shell,/\.jf-tv-people\{\s*display:flex!important;flex:0 0 auto!important/);
+  assert.match(shell,/\.jf-tv-advanced-details/);
+  assert.match(shell,/jf-tv-window>\.jf-tv-bottom-player/);
   assert.match(tv,/#jfTvOverlay #jfTvDjDock #jfMiniDj:not\(\[hidden\]\)/);
   assert.match(tv,/jf-tv-audio-details-content/);
   assert.match(tv,/tvSpotifyAnchor\.parentNode\.insertBefore\(tvSpotifyNode,tvSpotifyAnchor\)/);
@@ -30,8 +39,8 @@ test("Junto.TV places Spotify, track name and the 3D DJ in the bottom player",()
   assert.match(index,/♫ Conectar Spotify/);
   assert.match(index,/Desconectar Spotify/);
   assert.match(index,/theme-bridge\.js\?v=3/);
-  assert.match(index,/windows-xp-shell\.css\?v=windows-xp-shell-5/);
-  assert.match(index,/junto-tv\.js\?v=windows-tv-spotify-shell-2/);
+  assert.match(index,/windows-xp-shell\.css\?v=windows-xp-shell-6/);
+  assert.match(index,/junto-tv\.js\?v=windows-tv-spotify-shell-3/);
   assert.match(index,/Sem música no momento/);
   assert.match(index,/Conecte o Spotify para mostrar a faixa atual/);
 });
