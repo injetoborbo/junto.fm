@@ -35,7 +35,7 @@ const contentSecurityPolicy = [
   "object-src 'none'",
   "frame-ancestors 'self'",
   "form-action 'self'",
-  "script-src 'self' https://esm.sh https://cdn.jsdelivr.net https://www.youtube.com 'unsafe-hashes' 'sha256-19MPRC/jgbuje9Sj2v588GWIfWiGkLWrXuMbofyBcfs=' 'sha256-jy48ARCNeOQRbNSLZLhN3iMu505AcDSu6VImIAOw5wY=' 'sha256-WNMjskiuZvunyhq5Nz4Tt/whahXdPgY+cz7Ty/5oda8=' 'sha256-T8zFl1KS1Q8mvD/qhyblhd5Ho5FyMt9nPG2wgh6oMng=' 'sha256-neiGpL0YtycjTTqX4lEPCnCxsBU6lkWms+xhyOSPJnM='",
+  "script-src 'self' https://esm.sh https://cdn.jsdelivr.net https://www.youtube.com 'unsafe-hashes' 'sha256-yePksr9bZP+mehjlc2jggDitPyHhAwJ2u3hlj1sbf00=' 'sha256-KisaDq7uNoy4inCmjTCyrt0F9rtfjc1NKXuOxu/cR4Y=' 'sha256-zugOLh5jD85mgf5gbaPLKg4PGZspXxdQtEwntcvvXco=' 'sha256-H1fT8xCoaZi8CWYK2mJEyX5TNwr+IL7I8KFt4fszgPk=' 'sha256-23UOrLrM8nPID6wHlY8QYrANb1+XUSvieT9tzpgWVAU='",
   "style-src 'self' 'unsafe-inline' https:",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https:",
