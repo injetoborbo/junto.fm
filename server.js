@@ -43,7 +43,7 @@ const io = new Server(server, {
     let allowed = false;
     try {
       const parsed = new URL(origin);
-      const proto = String(req.headers["x-forwarded-proto"] || "https").split(",")[0].trim();
+      const proto = String(req.headers["x-forwarded-proto"] || (req.socket && req.socket.encrypted ? "https" : "http")).split(",")[0].trim();
       allowed = parsed.host === req.headers.host && parsed.protocol === (proto + ":");
     } catch (_) {}
     callback(null, allowed);
