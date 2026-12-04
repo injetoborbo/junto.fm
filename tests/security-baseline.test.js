@@ -3,8 +3,10 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const crypto = require("node:crypto");
 
 const server = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8");
+const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
 
 test("HTTP and Socket.IO reject cross-origin browser requests", () => {
   assert.match(server, /function sameRequestOrigin\(req\)/);
@@ -45,9 +47,22 @@ test("Socket.IO rate limits are keyed by stable account or peer identity, not so
 test("Content Security Policy pins current inline scripts and denies arbitrary script sources", () => {
   assert.match(server, /Content-Security-Policy", contentSecurityPolicy/);
   assert.match(server, /script-src 'self' https:\/\/esm\.sh/);
+  assert.match(server, /https:\/\/cdn\.jsdelivr\.net/);
+  assert.match(server, /https:\/\/www\.youtube\.com/);
   assert.match(server, /'unsafe-hashes'/);
   assert.equal((server.match(/'sha256-[A-Za-z0-9+/]+=*'/g) || []).length, 5);
   assert.doesNotMatch(server, /script-src[^\n]*unsafe-inline/);
   assert.match(server, /object-src 'none'/);
   assert.match(server, /frame-ancestors 'self'/);
+  const inlineScripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)]
+    .filter(match => !/\\bsrc\\s*=/.test(match[1]));
+  for (const match of inlineScripts) {
+    const digest = crypto.createHash("sha256").update(match[2], "utf8").digest("base64");
+    assert.ok(server.includes("'sha256-" + digest + "'"), "missing CSP hash for inline script");
+  }
+  const handlers = [...html.matchAll(/\\son[a-z]+\\s*=\\s*(["'])([\\s\\S]*?)\\1/gi)];
+  for (const match of handlers) {
+    const digest = crypto.createHash("sha256").update(match[2], "utf8").digest("base64");
+    assert.ok(server.includes("'sha256-" + digest + "'"), "missing CSP hash for inline event handler");
+  }
 });
