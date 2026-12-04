@@ -22,9 +22,34 @@ const SPOTIFY_CLIENT_ID = process.env.SPOTIFY_CLIENT_ID || "";
 const SPOTIFY_REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI || "";
 
 const app = express();
+// Render terminates TLS at one trusted proxy. This keeps secure cookies and
+// origin checks aligned with the public HTTPS request.
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
 const server = http.createServer(app);
+function sameRequestOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return req.headers["sec-fetch-site"] !== "cross-site";
+  try {
+    const parsed = new URL(origin);
+    const forwardedProto = String(req.headers["x-forwarded-proto"] || req.protocol || "https").split(",")[0].trim();
+    return parsed.host === req.get("host") && parsed.protocol === (forwardedProto + ":");
+  } catch (_) { return false; }
+}
 const io = new Server(server, {
-  cors: { origin: true },
+  // Socket.IO is a same-origin application. Do not reflect arbitrary origins.
+  allowRequest: (req, callback) => {
+    const origin = req.headers.origin;
+    if (!origin) return callback(null, true); // native clients without browser Origin
+    let allowed = false;
+    try {
+      const parsed = new URL(origin);
+      const proto = String(req.headers["x-forwarded-proto"] || (req.socket && req.socket.encrypted ? "https" : "http")).split(",")[0].trim();
+      allowed = parsed.host === req.headers.host && parsed.protocol === (proto + ":");
+    } catch (_) {}
+    callback(null, allowed);
+  },
+  maxHttpBufferSize: 300000,
   pingInterval: 25000,
   pingTimeout: 20000
 });
@@ -150,6 +175,50 @@ async function validSpotifyAccessToken(session, req=null, res=null) {
   if(req&&res)saveSpotifyCookie(req,res,session);
   return session.accessToken;
 }
+
+// Baseline browser hardening for every route, including modules mounted below.
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(self), microphone=(self), geolocation=(), payment=()");
+  if (req.secure) res.setHeader("Strict-Transport-Security", "max-age=15552000");
+  if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method) && !sameRequestOrigin(req)) {
+    return res.status(403).json({ error: "Origem da requisição inválida." });
+  }
+  next();
+});
+
+// Lightweight per-IP throttling for HTTP APIs and OAuth entry points. Individual
+// account endpoints keep their stricter credential-attempt limits as well.
+const httpRateBuckets = new Map();
+function httpRateLimit(req, res, next) {
+  if (!req.path.startsWith("/api/") && !req.path.startsWith("/auth/") && !req.path.startsWith("/spotify/")) return next();
+  const now = Date.now();
+  const key = String(req.ip || req.socket.remoteAddress || "unknown") + ":" +
+    (req.path.startsWith("/auth/") || req.path === "/spotify/login" || req.path === "/spotify/callback" ? "auth" :
+     req.path.startsWith("/api/account/") ? "account" : req.path.startsWith("/api/") ? "api" : "spotify");
+  const policy = key.endsWith(":auth") ? [30, 15 * 60 * 1000] :
+    key.endsWith(":account") ? [40, 15 * 60 * 1000] :
+    key.endsWith(":api") ? [240, 60 * 1000] : [30, 15 * 60 * 1000];
+  const bucket = httpRateBuckets.get(key) || [];
+  const recent = bucket.filter(time => now - time < policy[1]);
+  if (recent.length >= policy[0]) {
+    res.setHeader("Retry-After", String(Math.ceil((policy[1] - (now - recent[0])) / 1000)));
+    return res.status(429).json({ error: "Muitas requisições. Aguarde um pouco e tente novamente." });
+  }
+  recent.push(now);
+  httpRateBuckets.set(key, recent);
+  next();
+}
+app.use(httpRateLimit);
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, bucket] of httpRateBuckets) {
+    const live = bucket.filter(time => now - time < 15 * 60 * 1000);
+    if (live.length) httpRateBuckets.set(key, live); else httpRateBuckets.delete(key);
+  }
+}, 15 * 60 * 1000).unref();
 
 app.use(express.json({ limit: "320kb" }));
 const adminAuth = require("./admin-auth")(app);
@@ -934,6 +1003,10 @@ io.on("connection", socket => {
     }
     const room = cleanRoom(payload && payload.room);
     const password = String(payload && payload.password || "");
+    if (password.length > 100) {
+      socket.emit("join-error", { message: "A senha deve ter no máximo 100 caracteres." });
+      return;
+    }
     if (!room) {
       socket.emit("join-error", { message: "Digite um nome válido para a sala." });
       return;

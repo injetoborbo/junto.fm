@@ -19,6 +19,8 @@ jobs:
         run: npm install --no-save --package-lock=false @electric-sql/pglite socket.io-client
       - name: Check JavaScript syntax
         run: |
+          node --check server.js
+          node --check tests/security-baseline.test.js
           node --check personal-rooms.js
           node --check public/quartos.js
           node --check public/room-rules.js
