@@ -21,6 +21,7 @@ jobs:
         run: |
           node --check server.js
           node --check tests/security-baseline.test.js
+          node --check server.js
           node --check personal-rooms.js
           node --check public/quartos.js
           node --check public/room-rules.js
