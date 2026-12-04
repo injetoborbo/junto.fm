@@ -196,7 +196,8 @@ async function validSpotifyAccessToken(session, req=null, res=null) {
 
 // Baseline browser hardening for every route, including modules mounted below.
 app.use((req, res, next) => {
-  res.setHeader("Content-Security-Policy", contentSecurityPolicy);\n  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Content-Security-Policy", contentSecurityPolicy);
+  res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "SAMEORIGIN");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("Permissions-Policy", "camera=(self), microphone=(self), geolocation=(), payment=()");
