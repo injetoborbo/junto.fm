@@ -1807,6 +1807,8 @@ html[data-jf-theme="aero"] body:not(.jf-in-room) .jf-topbar .brand{filter:drop-s
   let localStream = null;
   let spotifyConnected = false;
   let spotifyPollTimer = null;
+  let spotifyPollGeneration = 0;
+  let spotifyPollInFlight = false;
   let currentTrack = null;
   let trackBaseTime = Date.now();
   const peers = new Map(); // socketId -> RTCPeerConnection
@@ -2069,16 +2071,25 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
       }
     } catch (_) { $("spotifyStatus").textContent = 'Não foi possível verificar a conexão com o Spotify.'; }
   }
+  function invalidateSpotifyPoll() {
+    spotifyPollGeneration++;
+    spotifyPollInFlight = false;
+  }
   async function pollSpotifyTrack() {
-    if (!joined || !jfRoomOwner || !spotifyConnected) return;
+    if (!joined || !jfRoomOwner || !spotifyConnected || spotifyPollInFlight) return;
+    const requestedRoom = room;
+    const requestGeneration = ++spotifyPollGeneration;
+    spotifyPollInFlight = true;
+    const isCurrentRequest = () => requestGeneration === spotifyPollGeneration && joined && room === requestedRoom && jfRoomOwner && spotifyConnected;
     try {
       const response = await fetch('/api/spotify/now-playing', { cache: 'no-store' });
       const data = await response.json();
+      if (!isCurrentRequest()) return;
       if (!response.ok) { $("spotifyStatus").textContent = data.error || 'Erro ao consultar Spotify.'; return; }
       if (!data.item) {
         if (currentTrack) {
           renderTrack(null);
-          socket.emit('clear-track', { room });
+          socket.emit('clear-track', { room: requestedRoom });
         }
         $("spotifyStatus").textContent = 'Spotify conectado; nenhuma música ativa detectada.';
         return;
@@ -2089,10 +2100,15 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
         image: data.item.image, duration_ms: data.item.duration_ms, progress_ms: data.progress_ms,
         is_playing: data.is_playing
       };
+      if (!isCurrentRequest()) return;
       renderTrack(track);
-      socket.emit('track-update', { room, track });
+      socket.emit('track-update', { room: requestedRoom, track });
       $("spotifyStatus").textContent = 'Metadados sincronizados para a sala.';
-    } catch (_) { $("spotifyStatus").textContent = 'Falha ao atualizar a música atual.'; }
+    } catch (_) {
+      if (isCurrentRequest()) $("spotifyStatus").textContent = 'Falha ao atualizar a música atual.';
+    } finally {
+      if (requestGeneration === spotifyPollGeneration) spotifyPollInFlight = false;
+    }
   }
   function startSpotifyPolling() {
     if (spotifyPollTimer) clearInterval(spotifyPollTimer);
@@ -2391,7 +2407,7 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
   if(socket.connected&&jfInitialOAuthStatusMessage){setStatus(jfInitialOAuthStatusMessage,true);jfInitialOAuthStatusMessage="";}
   if(socket.connected)handleDeepLink();
   socket.on('connect_error', error => { joined = false; jfUpdateRoomView(); resetSession(); enableControls(); setStatus('Não foi possível conectar ao servidor.'); $("help").textContent = 'Confira a hospedagem/servidor e abra a aplicação por HTTP/HTTPS, não pelo arquivo HTML. ' + (error?.message || ''); });
-  socket.on('disconnect', () => { shareWrap.hidden=true; window.dispatchEvent(new Event("jf-dance-room-left")); jfRoomOwnerId=null; jfRoomOwner=false; joined = false; jfUpdateRoomView(); jfRenderMiniDj(null); resetSession(); $("roomCount").textContent = 'Desconectado do servidor.'; enableControls(); setStatus('Conexão perdida. Reconecte e entre na sala novamente.'); });
+  socket.on('disconnect', () => { invalidateSpotifyPoll(); shareWrap.hidden=true; window.dispatchEvent(new Event("jf-dance-room-left")); jfRoomOwnerId=null; jfRoomOwner=false; joined = false; jfUpdateRoomView(); jfRenderMiniDj(null); resetSession(); $("roomCount").textContent = 'Desconectado do servidor.'; enableControls(); setStatus('Conexão perdida. Reconecte e entre na sala novamente.'); });
   socket.on('join-error', ({message}) => {
     const errorMessage = message || 'Não foi possível entrar na sala.';
     if(pendingDeepLinkAutoJoin){
@@ -2411,6 +2427,7 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
     enableControls();
   });
   socket.on('joined-room', async ({ room: joinedRoom, peers: existingPeers = [], track = null, transmitter = null,ownerId=null }) => {
+    invalidateSpotifyPoll();
     // If this landing page is inside the Junto.TV subpage iframe, promote the newly joined room to the top-level app.
     if(window.parent!==window){try{window.parent.postMessage({type:"jf-tv-child-room-joined",room:joinedRoom},location.origin);}catch(_){}}
     if (joined && room !== joinedRoom) resetSession();
@@ -2439,6 +2456,7 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
   });
   socket.on("room-owner-update", ({ownerId} = {}) => {
     jfRoomOwnerId = ownerId || null;
+    if (!jfRoomOwner) invalidateSpotifyPoll();
     jfSyncRoomOwnership();
     jfRenderPeople();
     enableControls();
@@ -2679,6 +2697,7 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
   function jfLeaveCurrentRoom({notifyServer=true,reason=""}={}){
     if(!joined)return;
     const leavingRoom=room;
+    invalidateSpotifyPoll();
     if(isSender){
       if(notifyServer)stopTransmission();
       else{resetSession();if(spotifyPollTimer)clearInterval(spotifyPollTimer);}
@@ -2709,6 +2728,7 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
     setStatus(message||(ok?"Participante expulso.":"Não foi possível expulsar."));
   });
   $("spotifyDisconnect").onclick = async () => {
+    invalidateSpotifyPoll();
     try { await fetch('/api/spotify/logout', { method: 'POST' }); } catch (_) {}
     spotifyConnected = false; $("spotifyConnect").hidden = false; $("spotifyDisconnect").hidden = true;
     $("spotifyStatus").textContent = 'Spotify desconectado.';
