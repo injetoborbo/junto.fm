@@ -29,4 +29,5 @@ test("HTTP APIs and OAuth routes have per-IP throttling and bounded Socket.IO pa
   assert.match(server, /httpRateBuckets/);
   assert.match(server, /app\.use\(httpRateLimit\)/);
   assert.match(server, /maxHttpBufferSize:\s*300000/);
+  assert.match(server, /if \(password\.length > 100\)[\s\S]*?socket\.emit\("join-error"/);
 });
