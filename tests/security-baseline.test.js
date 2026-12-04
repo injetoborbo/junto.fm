@@ -54,13 +54,13 @@ test("Content Security Policy pins current inline scripts and denies arbitrary s
   assert.doesNotMatch(server, /script-src[^\n]*unsafe-inline/);
   assert.match(server, /object-src 'none'/);
   assert.match(server, /frame-ancestors 'self'/);
-  const inlineScripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)]
-    .filter(match => !/\\bsrc\\s*=/.test(match[1]));
+  const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
+    .filter(match => !/\bsrc\s*=/.test(match[1]));
   for (const match of inlineScripts) {
     const digest = crypto.createHash("sha256").update(match[2], "utf8").digest("base64");
     assert.ok(server.includes("'sha256-" + digest + "'"), "missing CSP hash for inline script");
   }
-  const handlers = [...html.matchAll(/\\son[a-z]+\\s*=\\s*(["'])([\\s\\S]*?)\\1/gi)];
+  const handlers = [...html.matchAll(/\son[a-z]+\s*=\s*(["'])([\s\S]*?)\1/gi)];
   for (const match of handlers) {
     const digest = crypto.createHash("sha256").update(match[2], "utf8").digest("base64");
     assert.ok(server.includes("'sha256-" + digest + "'"), "missing CSP hash for inline event handler");
