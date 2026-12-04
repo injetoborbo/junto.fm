@@ -23,7 +23,7 @@ test("Spotify controls sit beside the room player and are not duplicated below l
 });
 
 test("Room owner gets Spotify metadata as soon as connected, without starting audio capture",()=>{
-  assert.match(index,/if \(!joined \|\| !jfRoomOwner \|\| !spotifyConnected\) return;/);
+  assert.match(index,/if \(!joined \|\| !jfRoomOwner \|\| !spotifyConnected \|\| spotifyPollInFlight\) return;/);
   assert.match(index,/if \(spotifyConnected && joined && jfRoomOwner\) startSpotifyPolling\(\);/);
   assert.match(index,/if \(spotifyConnected && jfRoomOwner\) startSpotifyPolling\(\);/);
   assert.match(index,/if \(jfRoomOwner && spotifyConnected\)\s*startSpotifyPolling\(\)/);
