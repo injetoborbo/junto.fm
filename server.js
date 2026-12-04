@@ -25,6 +25,7 @@ const app = express();
 // Render terminates TLS at one trusted proxy. This keeps secure cookies and
 // origin checks aligned with the public HTTPS request.
 app.set("trust proxy", 1);
+app.disable("x-powered-by");
 const server = http.createServer(app);
 function sameRequestOrigin(req) {
   const origin = req.headers.origin;
