@@ -255,3 +255,17 @@ test("HLS recupera decodificação uma vez; falha repetida pausa a sala e libera
   assert.equal(guest.el("jfTvLinkVideo").paused,true);
   host.el("jfTvLinkRetry").onclick();for(let i=0;i<4;i++)await Promise.resolve();assert.equal(instances.length,3);
 });
+
+
+test("Evento stalled não pausa a sala; progress recupera o buffer sem falso watchdog",async()=>{
+  const app=await createRoom(),host=app.connect("host"),guest=app.connect("guest");
+  loadLink(host);guest.openLink();host.el("jfTvLinkPlay").onclick();
+  const video=host.el("jfTvLinkVideo");video.readyState=4;video.on_stalled();
+  for(let i=0;i<8;i++)host.tick();
+  assert.match(host.el("jfTvLinkHealth").textContent,/Aguardando recuperação/);
+  assert.equal(host.sent.some(x=>x.name==="tv:control"&&x.payload?.action==="pause"),false);
+  video.on_progress();
+  assert.match(host.el("jfTvLinkHealth").textContent,/Dados recebidos/);
+  assert.equal(host.sent.some(x=>x.name==="tv:control"&&x.payload?.action==="pause"),false);
+  assert.equal(guest.el("jfTvLinkVideo").paused,false);
+});
