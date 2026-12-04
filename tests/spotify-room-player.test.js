@@ -23,7 +23,7 @@ test("Spotify controls sit beside the room player and are not duplicated below l
 });
 
 test("Room owner gets Spotify metadata as soon as connected, without starting audio capture",()=>{
-  assert.match(index,/if \(!joined \|\| !jfRoomOwner \|\| !spotifyConnected\) return;/);
+  assert.match(index,/if \(!joined \|\| !jfRoomOwner \|\| !spotifyConnected \|\| spotifyPollInFlight\) return;/);
   assert.match(index,/if \(spotifyConnected && joined && jfRoomOwner\) startSpotifyPolling\(\);/);
   assert.match(index,/if \(spotifyConnected && jfRoomOwner\) startSpotifyPolling\(\);/);
   assert.match(index,/if \(jfRoomOwner && spotifyConnected\)\s*startSpotifyPolling\(\)/);
@@ -42,4 +42,17 @@ test("Room view hides duplicate help and styles controls from the active theme",
   assert.match(index,/body\.jf-in-room #jfRoomEntryPanel button\.btn:not\(\.secondary\)/);
   assert.match(index,/background:var\(--jf-ui-button\)!important;color:var\(--jf-ui-button-text\)!important/);
   assert.match(index,/body\.jf-in-room \.jf-player-panel \.player \.cover/);
+});
+
+test("Spotify polling ignores stale responses, serializes requests and binds updates to the requested room",()=>{
+  assert.match(index,/let spotifyPollGeneration = 0;/);
+  assert.match(index,/let spotifyPollInFlight = false;/);
+  assert.match(index,/if \(!joined \|\| !jfRoomOwner \|\| !spotifyConnected \|\| spotifyPollInFlight\) return;/);
+  assert.match(index,/const requestedRoom = room;/);
+  assert.match(index,/requestGeneration === spotifyPollGeneration && joined && room === requestedRoom && jfRoomOwner && spotifyConnected/);
+  assert.match(index,/socket\.emit\('track-update', \{ room: requestedRoom, track \}\)/);
+  assert.match(index,/socket\.emit\('clear-track', \{ room: requestedRoom \}\)/);
+  assert.match(index,/invalidateSpotifyPoll\(\);\s*\/\/ If this landing page|invalidateSpotifyPoll\(\);\s*\/\/ If this landing page/);
+  assert.match(index,/socket\.on\('disconnect', \(\) => \{ invalidateSpotifyPoll\(\);/);
+  assert.match(index,/const leavingRoom=room;\s*invalidateSpotifyPoll\(\);/);
 });
