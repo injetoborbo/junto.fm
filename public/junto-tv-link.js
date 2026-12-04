@@ -298,6 +298,8 @@
       buffering=false;stalledTicks=0;lastPosition=video.currentTime;message.hidden=true;report("Reproduzindo com a sala.");
     });
     video.addEventListener("waiting",()=>{if(active()){buffering=true;stalledTicks=0;report("Carregando buffer…");}});
+    video.addEventListener("stalled",()=>{if(active()){buffering=true;stalledTicks=0;report("A origem parou de enviar dados. Aguardando recuperação…");}});
+    video.addEventListener("progress",()=>{if(active()&&buffering&&video.readyState>=3){buffering=false;sync(false);report("Dados recebidos; retomando reprodução…");}});
     video.addEventListener("canplay",()=>{if(active()&&buffering){buffering=false;sync(false);}});
     video.addEventListener("ended",()=>{if(active()&&isAdmin())command("pause",video.duration);report("Vídeo encerrado.");});
     video.addEventListener("error",()=>{
