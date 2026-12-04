@@ -1002,6 +1002,10 @@ io.on("connection", socket => {
     }
     const room = cleanRoom(payload && payload.room);
     const password = String(payload && payload.password || "");
+    if (password.length > 100) {
+      socket.emit("join-error", { message: "A senha deve ter no máximo 100 caracteres." });
+      return;
+    }
     if (!room) {
       socket.emit("join-error", { message: "Digite um nome válido para a sala." });
       return;
