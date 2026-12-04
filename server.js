@@ -26,6 +26,24 @@ const app = express();
 // origin checks aligned with the public HTTPS request.
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
+// Strict script policy: inline blocks are pinned by SHA-256, including the
+// single legacy inline event handler. Styles remain inline-compatible for the
+// current theme system; scripts from arbitrary HTTPS origins are not allowed.
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'self'",
+  "form-action 'self'",
+  "script-src 'self' https://esm.sh https://cdn.jsdelivr.net https://www.youtube.com 'unsafe-hashes' 'sha256-yePksr9bZP+mehjlc2jggDitPyHhAwJ2u3hlj1sbf00=' 'sha256-KisaDq7uNoy4inCmjTCyrt0F9rtfjc1NKXuOxu/cR4Y=' 'sha256-zugOLh5jD85mgf5gbaPLKg4PGZspXxdQtEwntcvvXco=' 'sha256-H1fT8xCoaZi8CWYK2mJEyX5TNwr+IL7I8KFt4fszgPk=' 'sha256-23UOrLrM8nPID6wHlY8QYrANb1+XUSvieT9tzpgWVAU='",
+  "style-src 'self' 'unsafe-inline' https:",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data: https:",
+  "connect-src 'self' https: wss:",
+  "media-src 'self' data: blob: https:",
+  "frame-src https:",
+  "worker-src 'self' blob:"
+].join("; ");
 const server = http.createServer(app);
 function sameRequestOrigin(req) {
   const origin = req.headers.origin;
@@ -178,6 +196,7 @@ async function validSpotifyAccessToken(session, req=null, res=null) {
 
 // Baseline browser hardening for every route, including modules mounted below.
 app.use((req, res, next) => {
+  res.setHeader("Content-Security-Policy", contentSecurityPolicy);
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "SAMEORIGIN");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -535,18 +554,47 @@ function cleanRoom(value) {
   return String(value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40);
 }
 
+// Rate limits survive Socket.IO reconnects and are shared by all tabs for
+// the same signed-in account. Guests are grouped by their trusted peer address.
+const socketRateBuckets = new Map();
+const SOCKET_RATE_BUCKET_CAP = 25000;
+function socketRateActor(socket) {
+  const accountId = socket.data.account?.id;
+  if (accountId) return "account:" + accountId;
+  let address = "";
+  try {
+    const proxyaddr = require("proxy-addr");
+    address = proxyaddr(socket.request, app.get("trust proxy fn")) || "";
+  } catch (_) {}
+  if (!address) address = String(socket.handshake.address || "unknown");
+  return "ip:" + address;
+}
 function isRateLimited(socket, key, limit, windowMs) {
   const now = Date.now();
-  const limits = socket.data.rateLimits || (socket.data.rateLimits = {});
-  const recent = (limits[key] || []).filter(timestamp => now - timestamp < windowMs);
+  const bucketKey = socketRateActor(socket) + ":" + key;
+  const recent = (socketRateBuckets.get(bucketKey) || []).filter(timestamp => now - timestamp < windowMs);
   if (recent.length >= limit) {
-    limits[key] = recent;
+    socketRateBuckets.set(bucketKey, recent);
     return true;
   }
+  if (!socketRateBuckets.has(bucketKey) && socketRateBuckets.size >= SOCKET_RATE_BUCKET_CAP) {
+    for (const [storedKey, timestamps] of socketRateBuckets) {
+      if (!timestamps.length || now - timestamps[timestamps.length - 1] > 15 * 60 * 1000) socketRateBuckets.delete(storedKey);
+    }
+    if (socketRateBuckets.size >= SOCKET_RATE_BUCKET_CAP) return true;
+  }
   recent.push(now);
-  limits[key] = recent;
+  socketRateBuckets.set(bucketKey, recent);
   return false;
 }
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, timestamps] of socketRateBuckets) {
+    const live = timestamps.filter(timestamp => now - timestamp < 15 * 60 * 1000);
+    if (live.length) socketRateBuckets.set(key, live);
+    else socketRateBuckets.delete(key);
+  }
+}, 60 * 1000).unref();
 
 app.get("/api/lyrics", async (req, res) => {
   const track = String(req.query.track || "").trim().slice(0, 180);
