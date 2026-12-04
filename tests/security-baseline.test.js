@@ -31,3 +31,23 @@ test("HTTP APIs and OAuth routes have per-IP throttling and bounded Socket.IO pa
   assert.match(server, /maxHttpBufferSize:\s*300000/);
   assert.match(server, /if \(password\.length > 100\)[\s\S]*?socket\.emit\("join-error"/);
 });
+
+
+test("Socket.IO rate limits are keyed by stable account or peer identity, not socket ID", () => {
+  assert.match(server, /const socketRateBuckets = new Map\(\)/);
+  assert.match(server, /function socketRateActor\(socket\)/);
+  assert.match(server, /socket\.data\.account\?\.id/);
+  assert.match(server, /proxyaddr\(socket\.request, app\.get\("trust proxy fn"\)\)/);
+  assert.match(server, /const bucketKey = socketRateActor\(socket\) \+ ":" \+ key/);
+  assert.doesNotMatch(server, /socket\.data\.rateLimits/);
+});
+
+test("Content Security Policy pins current inline scripts and denies arbitrary script sources", () => {
+  assert.match(server, /Content-Security-Policy", contentSecurityPolicy/);
+  assert.match(server, /script-src 'self' https:\/\/esm\.sh/);
+  assert.match(server, /'unsafe-hashes'/);
+  assert.equal((server.match(/'sha256-[A-Za-z0-9+/]+=*'/g) || []).length, 5);
+  assert.doesNotMatch(server, /script-src[^\n]*unsafe-inline/);
+  assert.match(server, /object-src 'none'/);
+  assert.match(server, /frame-ancestors 'self'/);
+});
