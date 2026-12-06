@@ -469,3 +469,13 @@ html[data-jf-theme="classic"] .jf-home-minimal .jf-home-minimal-links a:hover,ht
 html[data-jf-theme="classic"] .jf-home-minimal #jfEntryAccount{margin-top:14px!important;padding-top:12px!important;border-top:1px solid #b6b4a5!important}
 html[data-jf-theme="classic"] .jf-home-minimal #jfEntryAccountHint,html[data-jf-theme="classic"] .jf-home-minimal #jfEntryAccountLoggedIn{color:#4f6350!important;font:11px Tahoma,Verdana,sans-serif!important}
 @media(max-width:700px){html[data-jf-theme="classic"] body:not(.jf-in-room) main{padding:10px 14px 26px!important}html[data-jf-theme="classic"] body:not(.jf-in-room) #jfHomeCommunity.jf-home-minimal{padding:20px 16px!important}html[data-jf-theme="classic"] .jf-home-minimal .jf-home-minimal-head{padding:13px 8px!important}}
+
+
+/* Evita cortar o título do menu em janelas estreitas ou com escala ampliada. */
+.jf-site-menu-panel .jf-menu-group-title{
+  display:block;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.4;
+}

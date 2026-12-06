@@ -32,3 +32,30 @@ test("obsolete Android zoom no-op is not shipped", () => {
   assert.doesNotMatch(index, /jf-android-scale|zoom:\s*1\s*;/);
   assert.match(index, /home-entry\.js\?v=account-modal-a11y-2/);
 });
+
+
+test("public room directory loads before the account-only gate", () => {
+  const roomsPage = fs.readFileSync(path.join(root, "public/quartos.js"), "utf8");
+  const roomsHtml = fs.readFileSync(path.join(root, "public/quartos.html"), "utf8");
+  const boot = roomsPage.slice(roomsPage.lastIndexOf("run(async()=>{"));
+  assert.ok(boot.indexOf("await loadPublicRooms();") >= 0);
+  assert.ok(boot.indexOf("await loadPublicRooms();") < boot.indexOf("fetch('/api/account/status'"));
+  assert.match(roomsPage, /signal:controller\.signal/);
+  assert.match(roomsPage, /grid\.setAttribute\('aria-busy','false'\)/);
+  assert.match(roomsPage, /location\.assign\('\/\?feed=login'\)/);
+  assert.match(roomsHtml, /aria-busy="true"/);
+  assert.match(roomsHtml, /quartos\.js\?v=public-community-rooms-aero-2/);
+});
+
+test("menu section titles wrap instead of being clipped", () => {
+  const menuCss = fs.readFileSync(path.join(root, "public/home-entry.css"), "utf8");
+  assert.match(menuCss, /\.jf-site-menu-panel \.jf-menu-group-title\{[\s\S]*?white-space:normal/);
+  assert.match(menuCss, /overflow-wrap:anywhere/);
+});
+
+test("account modal opens automatically only for explicit authentication return states", () => {
+  assert.match(homeEntry, /const needsLogin = returnParams\.get\("feed"\) === "login"/);
+  assert.match(homeEntry, /const accountDenied = returnParams\.get\("account"\) === "denied"/);
+  assert.match(homeEntry, /if \(needsLogin \|\| accountDenied\) \{[\s\S]*?openAccount\("login"\)/);
+  assert.match(homeEntry, /backdrop\.hidden = true/);
+});

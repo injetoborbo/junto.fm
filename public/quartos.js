@@ -8,7 +8,7 @@ returnToRoom?.addEventListener('click',event=>{
  if(destination){location.assign(destination);return;}
  if(history.length>1)history.back();else location.assign('/');
 });
-let data,current,own=false,editing=false,draft,selected=null,people=[],bubbles=new Map(),zoom=1,hover=null,saving=false;
+let data,current,own=false,editing=false,draft,selected=null,people=[],bubbles=new Map(),zoom=1,hover=null,saving=false,loggedIn=false;
 const socket=io('/quartos',{autoConnect:false});
 const status=text=>$('status').textContent=text;
 function showLoginGate(message='Entre na sua conta do Junto.fm para acessar os quartos.'){ $('lobby').hidden=true;$('room').hidden=true;$('authGate').hidden=false;$('publicDirectory').hidden=false;status(message); }
@@ -16,7 +16,67 @@ async function api(url,method='GET',body){const r=await fetch(url,{method,creden
 function run(fn){return async(...args)=>{try{await fn(...args);}catch(e){status(e.message);}};}
 function button(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=run(fn);return b;}
 function card(name,subtitle,action){const el=document.createElement('div');el.className='invite-card';const text=document.createElement('div');text.textContent=name;const small=document.createElement('small');small.textContent=subtitle;text.append(small);el.append(text,action);return el;}
-async function loadPublicRooms(){const grid=$('publicRoomGrid');try{const response=await fetch('/api/quartos/public',{credentials:'same-origin',cache:'no-store'});const payload=await response.json();if(!response.ok)throw Error(payload.error||'Falha ao carregar.');const rooms=payload.rooms||[];$('publicRoomCount').textContent=rooms.length+' '+(rooms.length===1?'quarto':'quartos');grid.replaceChildren();if(!rooms.length){const empty=document.createElement('p');empty.className='directory-empty';empty.textContent='Ainda não tem quarto público por aqui. Seja o primeiro a abrir as portas!';grid.append(empty);return;}for(const room of rooms){const tile=document.createElement('article');tile.className='public-room-card';tile.dataset.theme=room.public_theme||'cozy';const icon=document.createElement('span');icon.className='public-room-icon';icon.textContent=({cozy:'☕',music:'♫',anime:'✦',gaming:'🎮',chill:'☁',retro:'✧'})[room.public_theme]||'✦';const content=document.createElement('div');content.className='public-room-copy';const title=document.createElement('h3');title.textContent=room.name;const category=document.createElement('span');category.className='public-room-theme';category.textContent=({cozy:'Cantinho aconchegante',music:'Estúdio musical',anime:'Anime & cultura pop',gaming:'Games',chill:'Chill / estudos',retro:'Retrô'})[room.public_theme]||'Quarto temático';const owner=document.createElement('small');owner.textContent='por '+(room.owner_name||'alguém da galera');const desc=document.createElement('p');desc.textContent=room.public_description||'Um quarto aberto para receber visitas.';const visit=button('Entrar no quarto ↗',()=>enter(room.owner_id));visit.className='public-room-visit';content.append(title,category,owner,desc,visit);tile.append(icon,content);grid.append(tile);}}catch(e){grid.replaceChildren();const error=document.createElement('p');error.className='directory-empty';error.textContent='Não deu para carregar os quartos agora. Tente atualizar.';grid.append(error);$('publicRoomCount').textContent='';}}
+async function loadPublicRooms(){
+ const grid=$('publicRoomGrid');
+ if(!grid)return;
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),20000);
+ grid.setAttribute('aria-busy','true');
+ try{
+  const response=await fetch('/api/quartos/public',{credentials:'same-origin',cache:'no-store',signal:controller.signal});
+  const payload=await response.json();
+  if(!response.ok)throw Error(payload.error||'Falha ao carregar.');
+  const rooms=Array.isArray(payload.rooms)?payload.rooms:[];
+  $('publicRoomCount').textContent=rooms.length+' '+(rooms.length===1?'quarto':'quartos');
+  grid.replaceChildren();
+  if(!rooms.length){
+   const empty=document.createElement('p');
+   empty.className='directory-empty';
+   empty.textContent='Ainda não tem quarto público por aqui. Seja o primeiro a abrir as portas!';
+   grid.append(empty);
+   return;
+  }
+  for(const room of rooms){
+   const tile=document.createElement('article');
+   tile.className='public-room-card';
+   tile.dataset.theme=room.public_theme||'cozy';
+   const icon=document.createElement('span');
+   icon.className='public-room-icon';
+   icon.textContent=({cozy:'☕',music:'♫',anime:'✦',gaming:'🎮',chill:'☁',retro:'✧'})[room.public_theme]||'✦';
+   const content=document.createElement('div');
+   content.className='public-room-copy';
+   const title=document.createElement('h3');
+   title.textContent=room.name;
+   const category=document.createElement('span');
+   category.className='public-room-theme';
+   category.textContent=({cozy:'Cantinho aconchegante',music:'Estúdio musical',anime:'Anime & cultura pop',gaming:'Games',chill:'Chill / estudos',retro:'Retrô'})[room.public_theme]||'Quarto temático';
+   const owner=document.createElement('small');
+   owner.textContent='por '+(room.owner_name||'alguém da galera');
+   const desc=document.createElement('p');
+   desc.textContent=room.public_description||'Um quarto aberto para receber visitas.';
+   const visit=button(loggedIn?'Entrar no quarto ↗':'Entrar para visitar ↗',()=>{
+    if(!loggedIn){location.assign('/?feed=login');return;}
+    return enter(room.owner_id);
+   });
+   visit.className='public-room-visit';
+   content.append(title,category,owner,desc,visit);
+   tile.append(icon,content);
+   grid.append(tile);
+  }
+ }catch(e){
+  grid.replaceChildren();
+  const error=document.createElement('p');
+  error.className='directory-empty';
+  error.textContent=e.name==='AbortError'
+   ?'A busca demorou mais que o esperado. Tente atualizar os quartos.'
+   :'Não deu para carregar os quartos agora. Tente atualizar.';
+  grid.append(error);
+  $('publicRoomCount').textContent='Indisponível';
+ }finally{
+  clearTimeout(timeout);
+  grid.setAttribute('aria-busy','false');
+ }
+}
 async function load(){await loadPublicRooms();data=await api('/api/quartos');$('invitations').replaceChildren();for(const i of data.invites)$('invitations').append(card(i.name,'de '+i.owner_name,button('Entrar',()=>enter(i.owner_id))));if(!data.invites.length)$('invitations').textContent='Ainda sem convites. Peça a um amigo para te convidar!';$('create').textContent=data.own?'Entrar no meu quarto →':'Criar meu quarto →';$('publicationPanel').hidden=!data.own;if(data.own){$('publishPublic').checked=!!data.own.is_public;$('publicTheme').value=data.own.public_theme||'cozy';$('publicDescription').value=data.own.public_description||'';$('publishStatus').textContent=data.own.is_public?'Seu quarto está no catálogo.':'Seu quarto está privado.';}status('');}
 function emit(event,payload){return new Promise((resolve,reject)=>socket.timeout(10000).emit(event,payload,(e,r)=>e?reject(Error('Conexão interrompida. Tente novamente.')):r?.error?reject(Error(r.error)):resolve(r)));}
 async function enter(id){if(!socket.connected){socket.connect();await new Promise((resolve,reject)=>{const timer=setTimeout(()=>done(Error('Não foi possível conectar.')),10000);function done(e){clearTimeout(timer);socket.off('connect',ok);socket.off('connect_error',bad);e?reject(e):resolve();}const ok=()=>done(),bad=e=>done(e);socket.once('connect',ok);socket.once('connect_error',bad);});}
@@ -263,5 +323,21 @@ window.addEventListener('jf-quartos-3d-ready',()=>{
  if(seatDevkitEnabled){window.JFQuartos3D?.setSeatCalibrations?.(seatCalibrationValues);paintSeatCalibration();}
 });
 $('zoomIn').onclick=()=>{zoom=Math.min(1.6,zoom+.15);draw();};$('zoomOut').onclick=()=>{zoom=Math.max(.65,zoom-.15);draw();};new ResizeObserver(draw).observe(canvas.parentElement);window.addEventListener('jf-quartos-3d-ready',draw);
-run(async()=>{const response=await fetch('/api/account/status',{credentials:'same-origin',cache:'no-store'});const auth=await response.json();if(!response.ok||!auth.loggedIn){showLoginGate('É necessário entrar em uma conta do Junto.fm para acessar os quartos.');return;} $('authGate').hidden=true;setupSeatDevkit();await load();const params=new URLSearchParams(location.search),id=params.get('room');if(id)await enter(id);else if(params.get('action')==='create'){history.replaceState(null,'','/quartos');$('create').click();}})();
+run(async()=>{
+ await loadPublicRooms();
+ const response=await fetch('/api/account/status',{credentials:'same-origin',cache:'no-store'});
+ const auth=await response.json();
+ if(!response.ok||!auth.loggedIn){
+  loggedIn=false;
+  showLoginGate('É necessário entrar em uma conta do Junto.fm para acessar os quartos.');
+  return;
+ }
+ loggedIn=true;
+ $('authGate').hidden=true;
+ setupSeatDevkit();
+ await load();
+ const params=new URLSearchParams(location.search),id=params.get('room');
+ if(id)await enter(id);
+ else if(params.get('action')==='create'){history.replaceState(null,'','/quartos');$('create').click();}
+})();
 })();
