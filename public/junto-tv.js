@@ -944,18 +944,35 @@
   async function publishStream(stream,mode){
     if(!isAdmin()){stream.getTracks().forEach(t=>t.stop());return;}
     if(mode==="local"){
-      // Já limpamos a sessão anterior antes de selecionar o arquivo.
-      // Não fechar o AudioContext/URL do NOVO arquivo aqui.
+      // O ADM já está reproduzindo o arquivo original. Exibir esse mesmo
+      // elemento evita decodificar uma segunda cópia do vídeo capturado.
+      // A faixa capturada continua sendo publicada normalmente no LiveKit.
       releasePeers();
-    }else stopLocal();
+      stage.pause();
+      stage.srcObject=null;
+      stage.hidden=true;
+      if(localVideo){
+        const screen=stage.parentElement;
+        if(screen&&localVideo.parentElement!==screen)screen.appendChild(localVideo);
+        Object.assign(localVideo.style,{
+          position:"absolute",inset:"0",left:"0",top:"0",width:"100%",height:"100%",
+          opacity:"1",pointerEvents:"none",zIndex:"1",objectFit:"contain"
+        });
+        localVideo.removeAttribute("aria-hidden");
+        localVideo.hidden=false;
+      }
+    }else{
+      stopLocal();
+      stage.hidden=false;
+      stage.muted=true;
+      stage.srcObject=stream;
+      stage.play().catch(()=>{});
+    }
     sourceStream=stream;
     for(const track of stream.getVideoTracks()){
       track.contentHint=mode==="screen"?"detail":"motion";
       track.onended=()=>{if(sourceStream===stream){stopBroadcast();status("Compartilhamento encerrado.");}};
     }
-    stage.hidden=false;
-    stage.muted=true;stage.srcObject=stream;
-    stage.play().catch(()=>{});
     socket.emit("tv:start-stream",{mode});
     try{
       const connected=await connectLivekit(true,stream);
@@ -1057,7 +1074,7 @@
     // em navegadores que suspendem mídias de elementos completamente destacados.
     Object.assign(video.style,{
       position:"fixed",left:"-10000px",top:"0",width:"1px",height:"1px",
-      opacity:"0",pointerEvents:"none"
+      opacity:"0",pointerEvents:"none",objectFit:"contain"
     });
     overlay.appendChild(video);
     video.onended=()=>{if(localVideo===video)localState();};
@@ -1165,7 +1182,8 @@
     renderYoutubeQueue();
     ytWrapper.hidden=!showYoutube;
     updateYoutubePauseShield();
-    stage.hidden=!isStream||!opened;
+    const showLocalHost=admin&&state?.mode==="local"&&opened&&!!localVideo;
+    stage.hidden=!isStream||!opened||showLocalHost;
     $("jfTvStreamControls").hidden=!isStream||!opened;
     $("jfTvStreamAudio").hidden=admin&&!localMonitor;
     $("jfTvStreamFullscreen").hidden=!overlay.querySelector(".jf-tv-window").requestFullscreen;
@@ -1177,7 +1195,9 @@
     else if(state.mode==="youtube"){status("YouTube sincronizado. Apenas o ADM controla o vídeo; tráfego do vídeo fora da Metered.ca.");}
     else status(admin?"Vídeo LiveKit. Fechar a janela encerra a captura.":viewerRequested?"Aguardando conexão LiveKit...":"Clique em Assistir para receber a transmissão.");
     if(admin)showTab(currentTab);
-    if(isAdmin()&&sourceStream&&isStream&&state.hostId===socket.id && stage.srcObject!==sourceStream)stage.srcObject=sourceStream;
+    // O host local já mostra o elemento-fonte; só a captura de tela precisa
+    // ser ligada ao preview separado (evita decodificação duplicada no ADM).
+    if(admin&&sourceStream&&isStream&&state.hostId===socket.id&&state.mode==="screen"&&stage.srcObject!==sourceStream)stage.srcObject=sourceStream;
     if(showYoutube)void ensureYoutube();
   }
   function receiveTvState(incoming,immediate=false){
