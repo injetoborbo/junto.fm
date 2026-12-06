@@ -163,7 +163,13 @@ function buildFurnitureObject(item,payload,source,ghost=false){
  const targetWidth=Math.max(.28,w*.92),targetDepth=Math.max(.28,h*.92),targetHeight=spec.height;
  const fit=Math.min(targetWidth/Math.max(size.x,.01),targetDepth/Math.max(size.z,.01),targetHeight/Math.max(size.y,.01));
  model.scale.setScalar(fit);
- if(ghost)model.traverse(obj=>{if(!obj.isMesh||!obj.material)return;obj.material=obj.material.clone();obj.material.transparent=true;obj.material.opacity=.48;obj.material.depthWrite=false;});
+ if(ghost)model.traverse(obj=>{
+  if(!obj.isMesh||!obj.material)return;
+  obj.material=obj.material.clone();
+  obj.material.userData={...obj.material.userData,jfDisposeOnFurnitureClear:true};
+  obj.userData={...obj.userData,jfDisposeMaterial:true};
+  obj.material.transparent=true;obj.material.opacity=.48;obj.material.depthWrite=false;
+});
  root.add(model);
  const ground=furnitureGround(item,payload);
  const support=item.parentId?(payload.furniture||[]).find(entry=>entry.id===item.parentId):null;
@@ -171,11 +177,26 @@ function buildFurnitureObject(item,payload,source,ghost=false){
  root.position.set(ground.x,supportHeight,ground.z);
  root.rotation.y=window.RoomRules.rotationRadians(item.rotation);
  const shadow=new THREE.Mesh(new THREE.CircleGeometry(Math.max(.25,Math.max(w,h)*.38),12),new THREE.MeshBasicMaterial({color:0x09091d,transparent:true,opacity:ghost?.08:.17,depthWrite:false}));
+ shadow.userData={jfDisposeGeometry:true,jfDisposeMaterial:true};
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.004;root.add(shadow);
  root.traverse(obj=>{if(obj.isMesh){obj.frustumCulled=true;obj.castShadow=false;obj.receiveShadow=false;}});
  return root;
 }
-function clearFurnitureRecord(record){if(record?.object)scene.remove(record.object);}
+function clearFurnitureRecord(record){
+  const object=record?.object;
+  if(!object)return;
+  scene.remove(object);
+  // Geometry/materials from the shared model cache must stay alive. Only
+  // resources explicitly cloned/created for this furniture instance belong
+  // to this record and can be disposed when the object is replaced/removed.
+  object.traverse(node=>{
+    if(node.userData?.jfDisposeGeometry)node.geometry?.dispose?.();
+    if(node.userData?.jfDisposeMaterial){
+      const materials=Array.isArray(node.material)?node.material:[node.material];
+      for(const material of materials)material?.dispose?.();
+    }
+  });
+}
 function syncFurniture(items,payload){
  latestPayload=payload;
  const visible=new Set((items||[]).filter(i=>i.type!=="rug").map(i=>i.id));

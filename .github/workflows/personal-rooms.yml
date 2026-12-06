@@ -23,6 +23,7 @@ jobs:
           node --check tests/security-baseline.test.js
           node --check personal-rooms.js
           node --check public/quartos.js
+          node --check public/home-entry.js
           node --check public/room-rules.js
           node --check tests/personal-rooms.test.js
           node --check public/chat-resize.js
@@ -57,3 +58,5 @@ jobs:
         run: npm run test:community
       - name: Run first-time avatar setup tests
         run: node --test tests/avatar-setup.test.js
+      - name: Run UI lifecycle regression tests
+        run: node --test tests/ui-lifecycle.test.js
