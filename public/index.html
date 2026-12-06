@@ -5,10 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://esm.sh" crossorigin>
 <link rel="dns-prefetch" href="//esm.sh">
-<script>
-// Aplica escala visual de 75% somente em navegadores Android.
-if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('jf-android-scale');
-</script>
 <script src="/theme-bridge.js?v=3"></script>
 <title>Junto.fm — ouvir junto</title>
 <style>
@@ -815,7 +811,6 @@ body.jf-in-room .jf-player-panel button.btn.secondary{background:var(--jf-ui-sur
 body.jf-in-room #jfEntryMural,body.jf-in-room #jfHomeSocial,body.jf-in-room #jfHomeMural{display:none!important}
 /* Ajustes exclusivos para telas estreitas, preservando a versão desktop. */
 @media(max-width:760px){
-  html.jf-android-scale body{zoom:1;width:100%}
   body{overflow-x:hidden}
   main{width:100%;max-width:100%;padding:14px 12px 96px}
   .jf-topbar{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:9px;padding:0!important;margin:0 auto 12px;max-width:100%}
@@ -1076,7 +1071,7 @@ body:not(.jf-in-room) main>h1{margin:24px 0 8px;font-size:clamp(30px,5.8vw,46px)
 body:not(.jf-in-room) main>.jf-hero-description{margin:0 auto 17px;max-width:560px;font-size:13px;line-height:1.55;color:var(--jf-ui-muted,var(--muted,#bbb))}
 </style>
 <link rel="stylesheet" href="/home-entry.css?v=windows-home-3">
-<script defer src="/home-entry.js?v=oauth-return-flow-1"></script>
+<script defer src="/home-entry.js?v=account-modal-a11y-2"></script>
 <style id="jf-home-clean-design">
 /* Junto hall: one welcoming action, not a dashboard of cards. */
 body:not(.jf-in-room) main{min-height:calc(100vh - 76px)!important;max-width:1180px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;padding:12px 22px 36px!important}
