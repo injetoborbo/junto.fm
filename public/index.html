@@ -728,6 +728,25 @@ html[data-jf-theme="classic"] .track-times{
   font-variant-numeric:tabular-nums;
 }
 
+
+.jf-settings-backdrop{z-index:13050!important;padding:20px!important;background:rgba(8,12,24,.76)!important;backdrop-filter:blur(8px)}
+.jf-settings-window{width:min(680px,calc(100vw - 32px))!important;max-height:min(760px,calc(100dvh - 40px))!important;overflow:auto!important;padding:0!important;border:1px solid var(--jf-ui-border,var(--jf-secondary))!important;border-radius:12px!important;background:var(--jf-ui-panel,var(--panel))!important;box-shadow:0 24px 80px #0008,inset 0 1px #ffffff30!important;color:var(--jf-ui-text,var(--ink))!important}
+.jf-settings-header{display:flex;align-items:center;gap:14px;padding:22px 24px;border-bottom:1px solid var(--jf-ui-border,var(--line));background:linear-gradient(120deg,color-mix(in srgb,var(--jf-primary) 15%,transparent),transparent 72%)}
+.jf-settings-mark{display:grid;place-items:center;flex:0 0 46px;height:46px;border:1px solid var(--jf-ui-border,var(--line));border-radius:10px;background:var(--jf-ui-surface,var(--panel));font-size:22px}
+.jf-settings-eyebrow{font:700 9px/1.4 var(--jf-font-family,Tahoma),Tahoma,sans-serif;letter-spacing:.16em;color:var(--jf-ui-muted,var(--muted))}
+.jf-settings-header h2{margin:3px 0;font-size:23px}.jf-settings-header p,.jf-settings-section-title p{margin:0;color:var(--jf-ui-muted,var(--muted));font-size:12px}
+.jf-settings-header .jf-modal-close{margin-left:auto;align-self:flex-start}
+.jf-settings-content{display:grid;gap:14px;padding:18px 24px}
+.jf-settings-section{padding:17px;border:1px solid var(--jf-ui-border,var(--line));border-radius:9px;background:var(--jf-ui-surface,var(--panel))}
+.jf-settings-section-title{display:flex;align-items:center;gap:11px;margin-bottom:16px}.jf-settings-section-title>span{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:color-mix(in srgb,var(--jf-primary) 13%,transparent);font-size:18px;color:var(--jf-primary)}
+.jf-settings-section-title h3{margin:0 0 3px;font-size:15px}
+.jf-settings-control{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,45%);align-items:center;gap:18px}
+.jf-settings-control-copy label{font-weight:700}.jf-settings-control-copy p{margin:4px 0 0;color:var(--jf-ui-muted,var(--muted));font-size:11px;line-height:1.45}
+.jf-settings-control-input{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px}.jf-settings-control-input output{min-width:42px;font:700 12px/1 var(--jf-font-family,Tahoma),sans-serif;font-variant-numeric:tabular-nums}
+.jf-settings-control input[type=range]{width:100%;accent-color:var(--jf-primary)}.jf-settings-control select{width:100%;min-width:0}
+.jf-settings-hint{margin:13px 0 0;padding:10px 12px;border-left:3px solid var(--jf-primary);background:color-mix(in srgb,var(--jf-primary) 7%,transparent);color:var(--jf-ui-muted,var(--muted));font-size:11px;line-height:1.5}
+.jf-settings-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;border-top:1px solid var(--jf-ui-border,var(--line));color:var(--jf-ui-muted,var(--muted));font-size:10px}
+@media(max-width:560px){.jf-settings-backdrop{padding:8px!important}.jf-settings-window{width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important}.jf-settings-header,.jf-settings-content{padding:15px}.jf-settings-control{grid-template-columns:1fr;gap:10px}.jf-settings-control-input{grid-template-columns:44px 1fr}.jf-settings-footer{padding:12px 15px;align-items:flex-start;flex-direction:column}.jf-settings-footer button{width:100%}}
 </style>
 <style>
 #jfAdminPanel{margin:22px 0;padding:16px;border:1px solid #8b85d0;border-radius:15px;background:#181738;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -1155,7 +1174,7 @@ html[data-jf-theme="aero"] body:not(.jf-in-room) .jf-topbar .brand{filter:drop-s
   <div class="jf-topbar"><div class="brand"><div class="logo">♫</div> Junto.fm <span class="tag">✦ Y2K RADIO · BETA</span></div><div class="jf-top-actions"><button class="btn secondary jf-site-menu-toggle" id="jfSiteMenuButton" type="button" aria-expanded="false" aria-controls="jfSiteMenuPanel" aria-haspopup="true">☰ Menu</button>
   <nav class="jf-site-menu-panel" id="jfSiteMenuPanel" aria-label="Menu principal" hidden>
     <span class="jf-menu-group-title">Minha conta e visual</span>
-    <a class="btn secondary" href="/quartos">⌂ Quartos</a><a class="btn secondary" id="jfHomeMural" href="/mural">✎ Mural</a><a class="btn secondary" href="/comunidades">✦ Comunidades</a><button class="btn secondary" id="jfHomeSocial" type="button" aria-label="Abrir Social">♧ Social</button><button class="btn secondary" id="jfOpenFriends" type="button">♧ Amigos</button><button class="btn secondary" id="jfGoogleLogout" type="button" hidden>Sair da conta</button><button class="btn secondary" id="jfOpenTheme" type="button">✧ Tema</button><button class="btn secondary" id="jfOpenWardrobe" type="button">🐒 Trajes</button><button class="btn secondary jf-profile-trigger" id="jfOpenProfile" type="button"><img id="jfTopAvatar" alt="" hidden><span id="jfTopAvatarPlaceholder" aria-hidden="true">☺</span><span>Perfil</span></button><button class="btn secondary" id="jfOpenOptions" type="button">⚙ Opções</button>
+    <a class="btn secondary" href="/quartos">⌂ Quartos</a><a class="btn secondary" id="jfHomeMural" href="/mural">✎ Mural</a><a class="btn secondary" href="/comunidades">✦ Comunidades</a><button class="btn secondary" id="jfHomeSocial" type="button" aria-label="Abrir Social">♧ Social</button><button class="btn secondary" id="jfOpenFriends" type="button">♧ Amigos</button><button class="btn secondary" id="jfGoogleLogout" type="button" hidden>Sair da conta</button><button class="btn secondary" id="jfOpenTheme" type="button">✧ Tema</button><button class="btn secondary" id="jfOpenWardrobe" type="button">🐒 Trajes</button><button class="btn secondary jf-profile-trigger" id="jfOpenProfile" type="button"><img id="jfTopAvatar" alt="" hidden><span id="jfTopAvatarPlaceholder" aria-hidden="true">☺</span><span>Perfil</span></button><button class="btn secondary" id="jfOpenSettings" type="button">⚙ Opções</button>
     <span class="jf-menu-group-title">Minigames</span>
     <button class="btn secondary" type="button" id="jfOpenArena">🥊 Arena dos Macacos</button><button class="btn secondary" type="button" id="jfOpenRank">🏆 Ranking de horas</button>
   </nav></div></div>
@@ -1577,13 +1596,31 @@ html[data-jf-theme="aero"] body:not(.jf-in-room) .jf-topbar .brand{filter:drop-s
   </section>
 </div>
 
-<div class="jf-modal-backdrop" id="jfOptionsModal" hidden>
-  <section class="panel jf-modal" role="dialog" aria-modal="true" aria-labelledby="jfOptionsHeading">
-    <div class="jf-modal-head"><h2 id="jfOptionsHeading">Opções</h2><button class="btn secondary jf-modal-close" type="button" data-close-modal="jfOptionsModal" aria-label="Fechar janela">✕</button></div>
-    <div class="jf-grid">
-      <div><label for="jfVolume">Volume do áudio recebido <span id="jfVolumeValue">100%</span></label><input id="jfVolume" type="range" min="0" max="100" step="1" value="100" aria-describedby="jfVolumeHelp"><p class="small" id="jfVolumeHelp">Controla o volume do áudio que você escuta neste aparelho.</p></div>
-      <div><label for="jfFont">Fonte da página</label><select id="jfFont"><option value="Trebuchet MS">Trebuchet MS (padrão)</option><option value="Arial">Arial</option><option value="Verdana">Verdana</option><option value="Georgia">Georgia</option><option value="Courier New">Courier New</option><option value="Tahoma">Tahoma</option><option value="system-ui">Sistema</option></select><p class="small">A fonte escolhida fica salva neste navegador.</p></div>
+<div class="jf-modal-backdrop jf-settings-backdrop" id="jfSettingsModal" hidden>
+  <section class="panel jf-modal jf-settings-window" role="dialog" aria-modal="true" aria-labelledby="jfSettingsHeading">
+    <header class="jf-settings-header">
+      <div class="jf-settings-mark" aria-hidden="true">⚙</div>
+      <div><span class="jf-settings-eyebrow">JUNTO.FM · CENTRAL DE CONTROLE</span><h2 id="jfSettingsHeading">Configurações</h2><p>Seu espaço, seu jeito de ouvir.</p></div>
+      <button class="btn secondary jf-modal-close" type="button" data-close-modal="jfSettingsModal" aria-label="Fechar configurações">✕</button>
+    </header>
+    <div class="jf-settings-content">
+      <section class="jf-settings-section" aria-labelledby="jfSettingsAudioTitle">
+        <div class="jf-settings-section-title"><span aria-hidden="true">♫</span><div><h3 id="jfSettingsAudioTitle">Áudio</h3><p>Ajuste o som que chega até você</p></div></div>
+        <div class="jf-settings-control">
+          <div class="jf-settings-control-copy"><label for="jfVolume">Volume recebido</label><p id="jfVolumeHelp">Controla o volume do áudio transmitido nesta sala.</p></div>
+          <div class="jf-settings-control-input"><output id="jfVolumeValue" for="jfVolume">100%</output><input id="jfVolume" type="range" min="0" max="100" step="1" value="100" aria-describedby="jfVolumeHelp"></div>
+        </div>
+      </section>
+      <section class="jf-settings-section" aria-labelledby="jfSettingsAppearanceTitle">
+        <div class="jf-settings-section-title"><span aria-hidden="true">✧</span><div><h3 id="jfSettingsAppearanceTitle">Aparência e leitura</h3><p>Personalize a experiência da página</p></div></div>
+        <div class="jf-settings-control">
+          <div class="jf-settings-control-copy"><label for="jfFont">Fonte da interface</label><p>A preferência fica salva neste navegador.</p></div>
+          <select id="jfFont"><option value="Trebuchet MS">Trebuchet MS (padrão)</option><option value="Arial">Arial</option><option value="Verdana">Verdana</option><option value="Georgia">Georgia</option><option value="Courier New">Courier New</option><option value="Tahoma">Tahoma</option><option value="system-ui">Sistema</option></select>
+        </div>
+        <p class="jf-settings-hint">Para trocar cores e temas, use <strong>Menu → Tema</strong>. Suas escolhas visuais continuam preservadas.</p>
+      </section>
     </div>
+    <footer class="jf-settings-footer"><span>✦ Preferências salvas automaticamente neste aparelho</span><button class="btn secondary" type="button" data-close-modal="jfSettingsModal">Concluir</button></footer>
   </section>
 </div>
 
@@ -3160,7 +3197,7 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
     $("jfManageFriends").addEventListener("click",()=>{ $("jfFriendsDrawer").hidden=true; $("jfFriendsLauncher").setAttribute("aria-expanded","false");jfRenderFriends();openModal("jfFriendsModal");});
 
     $("jfOpenProfile").addEventListener("click",()=>openModal("jfProfileModal"));
-    $("jfOpenOptions").addEventListener("click",()=>openModal("jfOptionsModal"));
+    $("jfOpenSettings").addEventListener("click",()=>openModal("jfSettingsModal"));
     document.querySelectorAll("[data-close-modal]").forEach(button=>button.addEventListener("click",()=>closeModal(button.dataset.closeModal)));
     document.querySelectorAll(".jf-modal-backdrop").forEach(modal=>modal.addEventListener("click",event=>{if(event.target===modal)closeModal(modal.id);}));
     document.addEventListener("keydown",event=>{if(event.key==="Escape"){document.querySelectorAll(".jf-modal-backdrop:not([hidden])").forEach(modal=>closeModal(modal.id));}});
