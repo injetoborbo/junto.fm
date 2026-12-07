@@ -57,3 +57,32 @@ test("Social feed follows selected theme instead of forcing a green palette",()=
   assert.match(feedHtml,/feed\.css\?v=4/);
   assert.doesNotMatch(feedCss,/#b6d987|#4b9c3c|#e4eee0|#f8fbf4/i,"Old hard-coded green surfaces must not return");
 });
+
+
+test("Junto.TV exposes Arena and keeps Settings/Arena overlays above the TV",()=>{
+  assert.match(tv,/data-jf-tv-action="arena"/);
+  assert.match(tv,/arena:"jfOpenArena"/);
+  assert.match(tv,/targetId==="jfOpenOptions"\|\|targetId==="jfOpenArena"/);
+  assert.match(tv,/body\.jf-tv-open #jfOptionsModal\{z-index:13050!important\}/);
+  assert.match(tv,/body\.jf-tv-open #jfArenaModal\{z-index:13050!important\}/);
+});
+
+test("Windows XP TV shell is restricted to the Classic theme",()=>{
+  const shell=fs.readFileSync(path.join(__dirname,"../public/windows-xp-shell.css"),"utf8");
+  assert.match(shell,/html\[data-jf-theme="classic"\] #jfTvOverlay\{/);
+  assert.doesNotMatch(shell,/^#jfTvOverlay\{/m);
+});
+
+test("Mural and Quartos cover the full page with the active theme tokens",()=>{
+  const muralCss=fs.readFileSync(path.join(__dirname,"../public/mural.css"),"utf8");
+  const muralHtml=fs.readFileSync(path.join(__dirname,"../public/mural.html"),"utf8");
+  const roomCss=fs.readFileSync(path.join(__dirname,"../public/quartos.css"),"utf8");
+  const roomHtml=fs.readFileSync(path.join(__dirname,"../public/quartos.html"),"utf8");
+  for(const token of ["--jf-ui-page","--jf-ui-panel","--jf-ui-button","--jf-ui-button-text","--jf-ui-border"]){
+    assert.ok(muralCss.includes(token),`Mural missing ${token}`);
+    assert.ok(roomCss.includes(token),`Quartos missing ${token}`);
+  }
+  assert.match(muralHtml,/mural\.css\?v=theme-2/);
+  assert.match(roomHtml,/quartos\.css\?v=room-theme-cleanup-3/);
+  assert.match(muralCss,/html\[data-jf-theme\] body\{[\s\S]*?background:var\(--jf-ui-page\)!important/);
+});

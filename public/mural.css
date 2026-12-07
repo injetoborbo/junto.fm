@@ -640,3 +640,22 @@ h1{color:var(--jf-primary);-webkit-text-stroke-color:var(--jf-ui-border);text-sh
 .notice,details{color:var(--jf-ui-text);background:var(--jf-ui-panel);border-color:var(--jf-ui-border);box-shadow:4px 5px 0 #0005}.notice:before{background:var(--jf-ui-button);border-color:var(--jf-ui-border);color:var(--jf-ui-button-text)}.notice small,details ul li small{color:var(--jf-ui-muted)}.notice a,summary{color:var(--jf-secondary)}
 li{background:var(--jf-ui-surface);color:var(--jf-ui-text);border-color:var(--jf-ui-border);box-shadow:3px 3px 0 #0005}li button{background:var(--jf-ui-button);color:var(--jf-ui-button-text)}footer{color:var(--jf-ui-muted);text-shadow:0 1px 3px #000}
 input[type=range]{accent-color:var(--jf-primary)}input[type=color]{border-color:var(--jf-ui-border)}
+
+
+/* The mural's Y2K layout stays; only its palette follows the selected Junto.fm theme. */
+html[data-jf-theme] body{color:var(--jf-ui-text)!important;background:var(--jf-ui-page)!important;font-family:var(--jf-font-family,Trebuchet MS),"Trebuchet MS",Arial,sans-serif!important}
+html[data-jf-theme] body::before{opacity:.14!important;background-image:linear-gradient(45deg,transparent 48%,color-mix(in srgb,var(--jf-ui-border) 35%,transparent) 49%,color-mix(in srgb,var(--jf-ui-border) 35%,transparent) 51%,transparent 52%)!important}
+html[data-jf-theme] header{background:var(--jf-ui-button)!important;border-color:var(--jf-ui-button-border)!important;color:var(--jf-ui-button-text)!important;text-shadow:none!important;box-shadow:inset 0 1px #ffffff55,0 4px 0 color-mix(in srgb,var(--jf-ui-page) 65%,#000)!important}
+html[data-jf-theme] header a{background:var(--jf-ui-surface)!important;color:var(--jf-ui-text)!important;border-color:var(--jf-ui-border)!important;box-shadow:inset 0 1px #ffffff55,0 2px 0 #0003!important;transform:none!important}
+html[data-jf-theme] header>span{background:var(--jf-ui-panel)!important;color:var(--jf-ui-text)!important;border-color:var(--jf-ui-border)!important;box-shadow:none!important}
+html[data-jf-theme] .heading,html[data-jf-theme] .studio,html[data-jf-theme] .notice,html[data-jf-theme] details{background:var(--jf-ui-panel)!important;color:var(--jf-ui-text)!important;border-color:var(--jf-ui-border)!important;box-shadow:inset 0 1px color-mix(in srgb,var(--jf-ui-text) 12%,transparent),0 4px 0 color-mix(in srgb,var(--jf-ui-page) 70%,#000)!important}
+html[data-jf-theme] .heading::before,html[data-jf-theme] .eyebrow,html[data-jf-theme] .studio-label,html[data-jf-theme] .bottom{background:var(--jf-ui-button)!important;color:var(--jf-ui-button-text)!important;border-color:var(--jf-ui-button-border)!important;text-shadow:none!important}
+html[data-jf-theme] h1,html[data-jf-theme] h1 em{color:var(--jf-ui-text)!important;-webkit-text-stroke:0!important;text-shadow:0 2px 0 color-mix(in srgb,var(--jf-ui-page) 55%,#000)!important}
+html[data-jf-theme] .heading p:not(.eyebrow),html[data-jf-theme] .toolbar,html[data-jf-theme] .viewport{background:var(--jf-ui-soft)!important;color:var(--jf-ui-text)!important;border-color:var(--jf-ui-border)!important}
+html[data-jf-theme] .toolbar label,html[data-jf-theme] #count,html[data-jf-theme] .notice small,html[data-jf-theme] summary,html[data-jf-theme] footer{color:var(--jf-ui-muted)!important}
+html[data-jf-theme] .tools button,html[data-jf-theme] .actions button,html[data-jf-theme] .bottom button,html[data-jf-theme] .publish{background:var(--jf-ui-button)!important;color:var(--jf-ui-button-text)!important;border-color:var(--jf-ui-button-border)!important;box-shadow:inset 0 1px #ffffff55,0 2px 0 #0004!important;transform:none!important}
+html[data-jf-theme] .tools button[aria-pressed=true]{background:var(--jf-primary)!important;color:var(--jf-ui-button-text)!important;border-color:var(--jf-secondary)!important}
+html[data-jf-theme] .notice a,html[data-jf-theme] summary{color:var(--jf-secondary)!important}
+html[data-jf-theme] .wall{outline-color:color-mix(in srgb,var(--jf-ui-border) 60%,transparent)!important}
+html[data-jf-theme] input[type=color],html[data-jf-theme] input[type=range]{accent-color:var(--jf-primary)!important}
+html[data-jf-theme] #status,html[data-jf-theme] #count{color:var(--jf-ui-muted)!important}

@@ -212,3 +212,25 @@ html[data-jf-theme] footer{color:var(--jf-ui-muted)!important;border-color:var(-
 html[data-jf-theme="aero"] .public-directory{background:linear-gradient(140deg,#eaffffb8,#bcefff85 52%,#ffffff75)!important;border:1px solid #ffffffd9!important;box-shadow:inset 0 2px #ffffff,0 18px 48px #005a8b3b!important;backdrop-filter:blur(20px) saturate(1.5)!important;-webkit-backdrop-filter:blur(20px) saturate(1.5)!important;color:#073c60!important}
 html[data-jf-theme="aero"] .public-room-card{background:linear-gradient(145deg,#ffffffb8,#d6f6ff99 55%,#a8eaff75)!important;border-color:#ffffffd9!important;color:#073c60!important;box-shadow:inset 0 1px #fff,0 5px 12px #00679a1d!important}
 html[data-jf-theme="aero"] .public-room-theme{background:linear-gradient(#ffffffb8,#b9efff9c);border-color:#ffffff;color:#07517c}
+
+
+/* Complete the theme bridge for the lobby, editor, chat and overlays. */
+html[data-jf-theme] body::before{opacity:.16!important;background-image:linear-gradient(color-mix(in srgb,var(--jf-ui-border) 24%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--jf-ui-border) 24%,transparent) 1px,transparent 1px)!important;background-size:28px 28px!important}
+html[data-jf-theme] .brand,html[data-jf-theme] .intro h1,html[data-jf-theme] .room-heading h1,html[data-jf-theme] .directory-heading h2,html[data-jf-theme] .invitation h2,html[data-jf-theme] #editor h2,html[data-jf-theme] #guests h2{color:var(--jf-ui-text)!important;text-shadow:none!important}
+html[data-jf-theme] .nav-sticker,html[data-jf-theme] .intro-foot,html[data-jf-theme] .invite-card small,html[data-jf-theme] .scene-tip,html[data-jf-theme] .hint,html[data-jf-theme] label,html[data-jf-theme] #status,html[data-jf-theme] .publish-status,html[data-jf-theme] .catalog-help,html[data-jf-theme] footer{color:var(--jf-ui-muted)!important}
+html[data-jf-theme] .intro,html[data-jf-theme] .lobby-side,html[data-jf-theme] .directory-heading{color:var(--jf-ui-text)!important}
+html[data-jf-theme] .lobby-side::before{background:var(--jf-ui-soft)!important;border-color:var(--jf-ui-border)!important;box-shadow:5px 5px 0 color-mix(in srgb,var(--jf-ui-page) 65%,#000)!important}
+html[data-jf-theme] .window-bar,html[data-jf-theme] .studio-label{background:var(--jf-ui-button)!important;color:var(--jf-ui-button-text)!important;border-color:var(--jf-ui-button-border)!important;text-shadow:none!important}
+html[data-jf-theme] .invite-card,html[data-jf-theme] #chatForm,html[data-jf-theme] #chatLog{border-color:var(--jf-ui-border)!important}
+html[data-jf-theme] .invite-card,html[data-jf-theme] #chatLog,html[data-jf-theme] .seat-devkit,html[data-jf-theme] .object-controls{background:var(--jf-ui-surface)!important;color:var(--jf-ui-text)!important;border-color:var(--jf-ui-border)!important}
+html[data-jf-theme] .invite-card small,html[data-jf-theme] .publication-panel p,html[data-jf-theme] .publish-status{color:var(--jf-ui-muted)!important}
+html[data-jf-theme] .catalog-section,html[data-jf-theme] .catalog-card,html[data-jf-theme] .catalog-grid button,html[data-jf-theme] .seat-devkit-heading{border-color:var(--jf-ui-border)!important}
+html[data-jf-theme] #chatLog b,html[data-jf-theme] .catalog-section h3{color:var(--jf-secondary)!important}
+html[data-jf-theme] .public-room-theme{background:var(--jf-ui-soft)!important;color:var(--jf-ui-text)!important;border-color:var(--jf-ui-border)!important}
+html[data-jf-theme] .directory-refresh{background:var(--jf-ui-button)!important;color:var(--jf-ui-button-text)!important;border-color:var(--jf-ui-button-border)!important}
+html[data-jf-theme] .scene{background:var(--jf-ui-scene)!important}
+html[data-jf-theme] .scene-column,html[data-jf-theme] #editor,html[data-jf-theme] #guests{background:var(--jf-ui-panel)!important;color:var(--jf-ui-text)!important;border-color:var(--jf-ui-border)!important}
+html[data-jf-theme] input,html[data-jf-theme] select,html[data-jf-theme] textarea{background:var(--jf-ui-surface)!important;color:var(--jf-ui-text)!important;border-color:var(--jf-ui-border)!important}
+html[data-jf-theme] #chatForm button,html[data-jf-theme] #editor button.primary,html[data-jf-theme] #guests button,html[data-jf-theme] #publicationForm button{background:var(--jf-ui-button)!important;color:var(--jf-ui-button-text)!important;border-color:var(--jf-ui-button-border)!important}
+html[data-jf-theme] .workspace,html[data-jf-theme] .room-heading{color:var(--jf-ui-text)!important}
+html[data-jf-theme] footer{border-color:var(--jf-ui-border)!important}

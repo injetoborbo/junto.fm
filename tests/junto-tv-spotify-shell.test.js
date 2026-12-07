@@ -52,11 +52,19 @@ test("Connecting Spotify from Junto.TV reopens the TV after OAuth returns to the
 });
 
 test("Windows XP Junto.TV shell uses blue-neutral surfaces instead of its old olive palette",()=>{
-  const start=shell.indexOf("#jfTvOverlay .jf-tv-workspace{");
-  const end=shell.indexOf("#jfTvOverlay.jf-tv-windowed{",start);
+  const start=shell.indexOf('html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-workspace{');
+  const end=shell.indexOf('html[data-jf-theme="classic"] #jfTvOverlay.jf-tv-windowed{',start);
   assert.ok(start>=0&&end>start,"Junto.TV shell style section must exist");
   const styles=shell.slice(start,end);
   assert.doesNotMatch(styles,/#d7e0d9|#e8edda|#dce4d2|#e8ecd9|#f8fbf4|#e0eadb|#52644e|#465c37|#334b36|#354b3a|#64725e|#f7f6ed|#dfe4d6|#526650|#64736e|#556b57/i);
   assert.match(styles,/grid-template-rows:auto auto minmax\(180px,1fr\) auto auto auto/);
   assert.match(theme,/page = "#d5e5f5"; panel = "#ece9d8"; surface = "#ffffff"; soft = "#e2edf8"/);
+});
+
+ 
+test("TV music dock keeps skip voting beside the progress bar without clipping the footer",()=>{
+  assert.match(tv,/\.jf-kodoku-skip-bar\{grid-column:2;grid-row:1\/3/);
+  assert.match(tv,/min-height:88px!important;max-height:96px!important/);
+  assert.match(tv,/var\(--jf-ui-panel,var\(--jf-ui-page\)\)!important/);
+  assert.match(tv,/var\(--jf-ui-button-text\)!important/);
 });
