@@ -39,8 +39,8 @@ test("Junto.TV places Spotify, track name and the 3D DJ in the bottom player",()
   assert.match(index,/♫ Conectar Spotify/);
   assert.match(index,/Desconectar Spotify/);
   assert.match(index,/theme-bridge\.js\?v=3/);
-  assert.match(index,/windows-xp-shell\.css\?v=windows-xp-shell-6/);
-  assert.match(index,/junto-tv\.js\?v=windows-tv-spotify-shell-3/);
+  assert.match(index,/windows-xp-shell\.css\?v=windows-xp-shell-7/);
+  assert.match(index,/junto-tv\.js\?v=windows-tv-spotify-shell-4/);
   assert.match(index,/Sem música no momento/);
   assert.match(index,/Conecte o Spotify para mostrar a faixa atual/);
 });
