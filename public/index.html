@@ -1645,7 +1645,7 @@ html[data-jf-theme="aero"] body:not(.jf-in-room) .jf-topbar .brand{filter:drop-s
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
-<script type="module" src="/wardrobe.js?v=avatar-lab-refresh-20261125-1"></script>
+<script type="module" src="/wardrobe.js?v=avatar-material-color-1"></script>
 <script type="module" src="/avatar-setup.js?v=avatar-lab-refresh-20261125-1"></script>
 <script type="module" src="/dance-floor.js?v=dramatic-finish-2"></script>
 <script defer src="/site-menu.js?v=1"></script>
@@ -3447,6 +3447,20 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
       return new GLTFLoader().loadAsync("/macaco.glb");
     });
     const model=gltf.scene;
+    // O GLB do DJ veio com metalness=1 em toda a textura de cor.
+    // Sem environment map, isso deixa pele e roupa cinzentas; reduzir o metalness
+    // apenas nos materiais texturizados preserva a textura e recupera as cores.
+    const tuneDjMaterials=object=>object.traverse(part=>{
+      if(!part.isMesh)return;
+      const materials=Array.isArray(part.material)?part.material:[part.material];
+      for(const material of materials){
+        if(!material?.map)continue;
+        if(Number.isFinite(material.metalness))material.metalness=Math.min(material.metalness,.12);
+        if(Number.isFinite(material.roughness))material.roughness=Math.max(material.roughness,.68);
+        material.needsUpdate=true;
+      }
+    });
+    tuneDjMaterials(model);
     root.add(model);
     // O GLB novo não tem rig: exibir a pose que já veio modelada,
     // sem reaplicar o FBX antigo de sentado.
@@ -3475,6 +3489,7 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
     });
     patriot=patriotGltf?.scene||null;
     if(patriot){
+      tuneDjMaterials(patriot);
       patriotRoot.add(patriot);
       const pb=new THREE.Box3().setFromObject(patriot);
       const pc=pb.getCenter(new THREE.Vector3());
