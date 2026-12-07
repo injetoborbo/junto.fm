@@ -280,7 +280,12 @@ if(socket&&modal&&viewport){
       tick();
     }catch(error){
       console.error("Arena 3D:",error);
-      setStatus("Falha ao abrir a arena 3D: "+(error?.message||"erro desconhecido"));
+      // A falha pode acontecer depois de scene/renderer serem criados
+      // (por exemplo, ao carregar a plateia ou um avatar). Não deixar uma
+      // cena parcial presa: o próximo clique precisa poder tentar novamente.
+      const message="Falha ao abrir a arena 3D: "+(error?.message||"erro desconhecido");
+      clearScene();
+      setStatus(message);
     }finally{loading=false;}
   }
   function tick(){
