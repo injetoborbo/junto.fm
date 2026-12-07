@@ -5,7 +5,7 @@
 import {playDramaticFinish,stopDramaticFinish,finishDevAllowed} from "./dramatic-finish.js?v=2";
 import {createArenaAudience} from "./arena-audience.mjs?v=2";
 import * as THREE from "https://esm.sh/three@0.170.0";
-import {createWardrobeFittedAvatar} from "./wardrobe.js?v=arena-fit-12";
+import {createWardrobeFittedAvatar} from "./wardrobe.js?v=avatar-material-color-1";
 import {loadOutcomeAnimation,bindOutcomeAnimation} from "./simios-outcome-animation.js?v=7";
 import {bindCombatRig} from "./simios-fight-pose.mjs";
 
@@ -280,7 +280,12 @@ if(socket&&modal&&viewport){
       tick();
     }catch(error){
       console.error("Arena 3D:",error);
-      setStatus("Falha ao abrir a arena 3D: "+(error?.message||"erro desconhecido"));
+      // A falha pode acontecer depois de scene/renderer serem criados
+      // (por exemplo, ao carregar a plateia ou um avatar). Não deixar uma
+      // cena parcial presa: o próximo clique precisa poder tentar novamente.
+      const message="Falha ao abrir a arena 3D: "+(error?.message||"erro desconhecido");
+      clearScene();
+      setStatus(message);
     }finally{loading=false;}
   }
   function tick(){

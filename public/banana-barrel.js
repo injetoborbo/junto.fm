@@ -13,7 +13,8 @@ style.textContent=`
 .jf-banana-barrel{width:96px;height:120px;position:relative;pointer-events:none;transform:translateY(9px)}
 .jf-banana-barrel canvas{width:100%;height:100%;display:block}
 .jf-banana-count{font:700 11px system-ui,sans-serif;color:var(--jf-secondary,#e7c778);white-space:nowrap}
-.jf-banana-button[hidden]{display:none!important}\n.jf-banana-button{position:fixed;left:10px;bottom:86px;z-index:10021;width:76px;height:76px;border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center;filter:drop-shadow(0 3px 5px #0009);transition:transform .14s ease,filter .14s ease}
+.jf-banana-button[hidden]{display:none!important}
+.jf-banana-button{position:fixed;left:10px;bottom:86px;z-index:10021;width:76px;height:76px;border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center;filter:drop-shadow(0 3px 5px #0009);transition:transform .14s ease,filter .14s ease}
 .jf-banana-button canvas{width:100%;height:100%;display:block;pointer-events:none}
 .jf-banana-button:hover{transform:scale(1.12) rotate(-8deg)}
 .jf-banana-button:active{transform:scale(.92)}
