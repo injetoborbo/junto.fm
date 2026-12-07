@@ -194,8 +194,7 @@
     "#jfTvOverlay .jf-tv-main-window{min-height:0!important;overflow:auto!important}",
     "#jfTvOverlay .jf-tv-screen{flex:0 0 auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:16/9!important}",
     "#jfTvOverlay .jf-tv-chat-side{min-height:0!important;max-height:calc(100dvh - 235px)!important}",
-    "#jfTvOverlay .jf-tv-bottom-player{flex:0 0 auto!important;max-height:92px!important;min-height:79px!important;overflow:visible!important}",
-    "@media(max-height:760px) and (min-width:901px){#jfTvOverlay .jf-tv-screen{max-height:calc(100dvh - 410px)!important;aspect-ratio:16/9!important}#jfTvOverlay .jf-tv-window{max-height:calc(100dvh - 12px)!important}#jfTvOverlay .jf-tv-bottom-player{min-height:66px!important;max-height:66px!important}}",
+    "@media(max-height:760px) and (min-width:901px){#jfTvOverlay .jf-tv-screen{max-height:calc(100dvh - 410px)!important;aspect-ratio:16/9!important}#jfTvOverlay .jf-tv-window{max-height:calc(100dvh - 12px)!important}}",
     "@media(max-width:900px){#jfTvOverlay .jf-tv-window{overflow:auto!important}#jfTvOverlay .jf-tv-screen{max-height:none!important;aspect-ratio:16/9!important}#jfTvOverlay .jf-tv-chat-side{max-height:none!important}}"
   ].join("\n");
   document.head.appendChild(style);
