@@ -1174,7 +1174,7 @@ html[data-jf-theme="aero"] body:not(.jf-in-room) .jf-topbar .brand{filter:drop-s
   <div class="jf-topbar"><div class="brand"><div class="logo">♫</div> Junto.fm <span class="tag">✦ Y2K RADIO · BETA</span></div><div class="jf-top-actions"><button class="btn secondary jf-site-menu-toggle" id="jfSiteMenuButton" type="button" aria-expanded="false" aria-controls="jfSiteMenuPanel" aria-haspopup="true">☰ Menu</button>
   <nav class="jf-site-menu-panel" id="jfSiteMenuPanel" aria-label="Menu principal" hidden>
     <span class="jf-menu-group-title">Minha conta e visual</span>
-    <a class="btn secondary" href="/quartos">⌂ Quartos</a><a class="btn secondary" id="jfHomeMural" href="/mural">✎ Mural</a><a class="btn secondary" href="/comunidades">✦ Comunidades</a><button class="btn secondary" id="jfHomeSocial" type="button" aria-label="Abrir Social">♧ Social</button><button class="btn secondary" id="jfOpenFriends" type="button">♧ Amigos</button><button class="btn secondary" id="jfGoogleLogout" type="button" hidden>Sair da conta</button><button class="btn secondary" id="jfOpenTheme" type="button">✧ Tema</button><button class="btn secondary" id="jfOpenWardrobe" type="button">🐒 Trajes</button><button class="btn secondary jf-profile-trigger" id="jfOpenProfile" type="button"><img id="jfTopAvatar" alt="" hidden><span id="jfTopAvatarPlaceholder" aria-hidden="true">☺</span><span>Perfil</span></button><button class="btn secondary" id="jfOpenSettings" type="button">⚙ Opções</button>
+    <a class="btn secondary" href="/quartos">⌂ Quartos</a><a class="btn secondary" id="jfHomeMural" href="/mural">✎ Mural</a><a class="btn secondary" href="/comunidades">✦ Comunidades</a><button class="btn secondary" id="jfHomeSocial" type="button" aria-label="Abrir Social">♧ Social</button><button class="btn secondary" id="jfOpenFriends" type="button">♧ Amigos</button><button class="btn secondary" id="jfGoogleLogout" type="button" hidden>Sair da conta</button><button class="btn secondary" id="jfOpenTheme" type="button">✧ Tema</button><button class="btn secondary" id="jfOpenWardrobe" type="button">🐒 Trajes</button><button class="btn secondary jf-profile-trigger" id="jfOpenProfile" type="button"><img id="jfTopAvatar" alt="" hidden><span id="jfTopAvatarPlaceholder" aria-hidden="true">☺</span><span>Perfil</span></button><button class="btn secondary" id="jfOpenOptions" type="button">⚙ Opções</button>
     <span class="jf-menu-group-title">Minigames</span>
     <button class="btn secondary" type="button" id="jfOpenArena">🥊 Arena dos Macacos</button><button class="btn secondary" type="button" id="jfOpenRank">🏆 Ranking de horas</button>
   </nav></div></div>
@@ -1596,12 +1596,12 @@ html[data-jf-theme="aero"] body:not(.jf-in-room) .jf-topbar .brand{filter:drop-s
   </section>
 </div>
 
-<div class="jf-modal-backdrop jf-settings-backdrop" id="jfSettingsModal" hidden>
-  <section class="panel jf-modal jf-settings-window" role="dialog" aria-modal="true" aria-labelledby="jfSettingsHeading">
+<div class="jf-modal-backdrop jf-settings-backdrop" id="jfOptionsModal" hidden>
+  <section class="panel jf-modal jf-settings-window" role="dialog" aria-modal="true" aria-labelledby="jfOptionsHeading">
     <header class="jf-settings-header">
       <div class="jf-settings-mark" aria-hidden="true">⚙</div>
-      <div><span class="jf-settings-eyebrow">JUNTO.FM · CENTRAL DE CONTROLE</span><h2 id="jfSettingsHeading">Configurações</h2><p>Seu espaço, seu jeito de ouvir.</p></div>
-      <button class="btn secondary jf-modal-close" type="button" data-close-modal="jfSettingsModal" aria-label="Fechar configurações">✕</button>
+      <div><span class="jf-settings-eyebrow">JUNTO.FM · CENTRAL DE CONTROLE</span><h2 id="jfOptionsHeading">Configurações</h2><p>Seu espaço, seu jeito de ouvir.</p></div>
+      <button class="btn secondary jf-modal-close" type="button" data-close-modal="jfOptionsModal" aria-label="Fechar configurações">✕</button>
     </header>
     <div class="jf-settings-content">
       <section class="jf-settings-section" aria-labelledby="jfSettingsAudioTitle">
@@ -1620,7 +1620,7 @@ html[data-jf-theme="aero"] body:not(.jf-in-room) .jf-topbar .brand{filter:drop-s
         <p class="jf-settings-hint">Para trocar cores e temas, use <strong>Menu → Tema</strong>. Suas escolhas visuais continuam preservadas.</p>
       </section>
     </div>
-    <footer class="jf-settings-footer"><span>✦ Preferências salvas automaticamente neste aparelho</span><button class="btn secondary" type="button" data-close-modal="jfSettingsModal">Concluir</button></footer>
+    <footer class="jf-settings-footer"><span>✦ Preferências salvas automaticamente neste aparelho</span><button class="btn secondary" type="button" data-close-modal="jfOptionsModal">Concluir</button></footer>
   </section>
 </div>
 
@@ -3197,7 +3197,7 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
     $("jfManageFriends").addEventListener("click",()=>{ $("jfFriendsDrawer").hidden=true; $("jfFriendsLauncher").setAttribute("aria-expanded","false");jfRenderFriends();openModal("jfFriendsModal");});
 
     $("jfOpenProfile").addEventListener("click",()=>openModal("jfProfileModal"));
-    $("jfOpenSettings").addEventListener("click",()=>openModal("jfSettingsModal"));
+    $("jfOpenOptions").addEventListener("click",()=>openModal("jfOptionsModal"));
     document.querySelectorAll("[data-close-modal]").forEach(button=>button.addEventListener("click",()=>closeModal(button.dataset.closeModal)));
     document.querySelectorAll(".jf-modal-backdrop").forEach(modal=>modal.addEventListener("click",event=>{if(event.target===modal)closeModal(modal.id);}));
     document.addEventListener("keydown",event=>{if(event.key==="Escape"){document.querySelectorAll(".jf-modal-backdrop:not([hidden])").forEach(modal=>closeModal(modal.id));}});
