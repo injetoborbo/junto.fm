@@ -15,17 +15,20 @@ const OPTIONS={
 const defaults=()=>({hat:"nenhum",glasses:"nenhum",headphones:"nenhum",outfit:"padrao"});
 const sanitize=x=>Object.fromEntries(Object.entries(OPTIONS).map(([key,list])=>[key,list.includes(x?.[key])?x[key]:defaults()[key]]));
 const $=id=>document.getElementById(id);
-// GLBs de personagens exportados por alguns geradores chegam com metalness=1
-// mesmo em pele/roupa texturizada. Sem environment map, isso mata a cor difusa.
-// Corrigir apenas materiais com mapa de cor; texturas, rig e geometria permanecem intactos.
+// GLBs externos podem trazer materiais PBR com metalness=1 e roughness muito baixa.
+// Em cenas sem environment map isso deixa pele, tecido e acessórios escuros/cinzentos.
+// Normalizamos PBR sem trocar texturas, cores-base, geometria, skinning ou animações.
 function tuneCharacterMaterials(root){
   root?.traverse?.(node=>{
     if(!node.isMesh)return;
     const materials=Array.isArray(node.material)?node.material:[node.material];
     for(const material of materials){
-      if(!material?.map)continue;
-      if(Number.isFinite(material.metalness))material.metalness=Math.min(material.metalness,.12);
-      if(Number.isFinite(material.roughness))material.roughness=Math.max(material.roughness,.68);
+      if(!material)return;
+      if(material.map)material.map.colorSpace=THREE.SRGBColorSpace;
+      if(material.emissiveMap)material.emissiveMap.colorSpace=THREE.SRGBColorSpace;
+      if(Number.isFinite(material.metalness))material.metalness=Math.min(material.metalness,.08);
+      if(Number.isFinite(material.roughness))material.roughness=Math.max(material.roughness,.62);
+      if(Number.isFinite(material.envMapIntensity))material.envMapIntensity=Math.min(material.envMapIntensity,.5);
       material.needsUpdate=true;
     }
   });
