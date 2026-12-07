@@ -163,7 +163,7 @@
     "#jfTvOverlay .jf-tv-user-data small i{background:#8eb5dc!important;border-color:#608cb8!important;box-shadow:0 0 4px #8eb5dc!important}",
     "@media(max-width:850px){#jfTvOverlay .jf-tv-bottom-player{grid-template-columns:minmax(0,1fr) minmax(190px,42%)!important;grid-template-rows:1fr 9px!important;gap:3px 8px!important;padding:4px 7px!important}#jfTvOverlay .jf-tv-bottom-player .jf-tv-player-ident{grid-column:1;grid-row:1;grid-template-columns:38px minmax(0,1fr) 45px!important;gap:6px!important}#jfTvOverlay .jf-tv-equalizer{width:36px!important;height:38px!important;flex-basis:36px!important}#jfTvOverlay .jf-tv-dj-dock,#jfTvOverlay #jfTvDjDock #jfMiniDj:not([hidden]){width:44px!important;height:44px!important;min-width:44px!important}#jfTvOverlay #jfTvDjDock .jf-dj-stage{width:42px!important;height:42px!important;min-height:42px!important;flex-basis:42px!important}#jfTvOverlay .jf-tv-music-dock{grid-column:1;grid-row:2;max-height:9px!important}#jfTvOverlay .jf-tv-music-dock .track-times{display:none!important}#jfTvOverlay .jf-tv-spotify-dock{grid-column:2;grid-row:1/3;max-width:none!important}#jfTvOverlay .jf-tv-spotify-dock #jfDjSpotifyOptions .small{font-size:8px!important}}",
     "@media(max-width:620px){#jfTvOverlay .jf-tv-bottom-player{grid-template-columns:minmax(0,1fr) minmax(150px,42%)!important;grid-template-rows:1fr 8px!important;padding:3px 5px!important;gap:2px 5px!important}#jfTvOverlay .jf-tv-player-meta>strong{font-size:10px!important}#jfTvOverlay #jfTvNowPlaying #trackTitle{font-size:10px!important}#jfTvOverlay #jfTvNowArtist #trackArtist{font-size:8px!important}#jfTvOverlay .jf-tv-spotify-dock #jfDjSpotifyOptions{gap:3px!important}#jfTvOverlay .jf-tv-spotify-dock #jfDjSpotifyOptions .btn{min-height:24px!important;padding:3px 5px!important;font-size:8px!important}}",
-    "body.jf-tv-open #jfSettingsModal{z-index:13050!important}",
+    "body.jf-tv-open #jfOptionsModal{z-index:13050!important}",
     "body.jf-tv-open #jfArenaModal{z-index:13050!important}",
     "#jfTvOverlay .jf-tv-bottom-player{grid-template-columns:minmax(205px,250px) minmax(0,1fr) minmax(210px,285px)!important;grid-template-rows:1fr!important;gap:10px!important;align-items:center!important;min-height:88px!important;max-height:96px!important;overflow:visible!important;padding:7px 12px!important;background:var(--jf-ui-panel,var(--jf-ui-page))!important;border-top:2px solid var(--jf-ui-border,var(--jf-secondary))!important;color:var(--jf-ui-text,var(--ink))!important;box-shadow:inset 0 2px color-mix(in srgb,var(--jf-ui-text) 10%,transparent)!important}",
     "#jfTvOverlay .jf-tv-player-ident{display:grid!important;grid-template-columns:42px minmax(0,1fr) 58px!important;align-items:center!important;gap:8px!important;min-width:0!important}",
@@ -410,7 +410,7 @@
     // Settings and Arena are modal overlays. Keep Junto.TV mounted underneath
     // them so closing either one returns to the same room instead of exposing
     // the legacy page behind the TV.
-    if(targetId==="jfOpenSettings"||targetId==="jfOpenArena"){target.click();return;}
+    if(targetId==="jfOpenOptions"||targetId==="jfOpenArena"){target.click();return;}
     mobileLayout?.close();restoreChatFromTv();restoreMusicFromTv();restoreAdvancedControls();overlay.hidden=true;opened=false;document.body.classList?.remove?.("jf-tv-open");
     target.click();
   }
@@ -610,7 +610,7 @@
   $("jfTvMaximize").onclick=toggleWindowSize;
   findTvControl("[data-jf-tv-maximize]")?.addEventListener("click",toggleWindowSize);
   overlay.querySelectorAll("[data-jf-tv-action]").forEach(button=>button.addEventListener("click",()=>{
-    const targets={friends:"jfFriendsLauncher",messages:"jfMessagesLauncher",achievements:"jfHomeAchievements",wardrobe:"jfOpenWardrobe",settings:"jfOpenSettings",arena:"jfOpenArena",music:"music"};
+    const targets={friends:"jfFriendsLauncher",messages:"jfMessagesLauncher",achievements:"jfHomeAchievements",wardrobe:"jfOpenWardrobe",settings:"jfOpenOptions",arena:"jfOpenArena",music:"music"};
     suspendTvForShortcut(targets[button.dataset.jfTvAction]);
   }));
   overlay.querySelectorAll("a[href]").forEach(anchor=>anchor.addEventListener("click",event=>{
