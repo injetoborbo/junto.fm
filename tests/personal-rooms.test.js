@@ -69,7 +69,7 @@ test('the seat devkit is available to logged-in room accounts and keeps local ca
  assert.match(html,/data-seat-calibration="offsetZ"/);
  assert.match(html,/data-seat-calibration="bodyTilt"/);
  assert.match(html,/data-seat-calibration="yawOffset"/);
- assert.match(editor,/setupSeatDevkit\\(\\);\\s*await load\\(\\)/,'the panel is initialized only after the account status gate succeeds');
+ assert.match(editor,/setupSeatDevkit\(\);\s*await load\(\)/,'the panel is initialized only after the account status gate succeeds');
  assert.match(editor,/localStorage\.setItem\(SEAT_CALIBRATION_STORAGE/);
  assert.match(editor,/seatCalibrationCopy/);
  assert.match(renderer,/window\.JFQuartos3D=\{update,getSeatCalibration,setSeatCalibrations,seatTypes:SEAT_TYPES\}/);
