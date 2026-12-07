@@ -15,11 +15,27 @@ const OPTIONS={
 const defaults=()=>({hat:"nenhum",glasses:"nenhum",headphones:"nenhum",outfit:"padrao"});
 const sanitize=x=>Object.fromEntries(Object.entries(OPTIONS).map(([key,list])=>[key,list.includes(x?.[key])?x[key]:defaults()[key]]));
 const $=id=>document.getElementById(id);
+// GLBs de personagens exportados por alguns geradores chegam com metalness=1
+// mesmo em pele/roupa texturizada. Sem environment map, isso mata a cor difusa.
+// Corrigir apenas materiais com mapa de cor; texturas, rig e geometria permanecem intactos.
+function tuneCharacterMaterials(root){
+  root?.traverse?.(node=>{
+    if(!node.isMesh)return;
+    const materials=Array.isArray(node.material)?node.material:[node.material];
+    for(const material of materials){
+      if(!material?.map)continue;
+      if(Number.isFinite(material.metalness))material.metalness=Math.min(material.metalness,.12);
+      if(Number.isFinite(material.roughness))material.roughness=Math.max(material.roughness,.68);
+      material.needsUpdate=true;
+    }
+  });
+}
 // O macaco-base (6,5 MiB) não é necessário na tela inicial.
 let base=null,baseLoadPromise=null;
 function ensureBaseModel(){
   if(baseLoadPromise)return baseLoadPromise;
   baseLoadPromise=new GLTFLoader().loadAsync("/macaco.glb").then(model=>{
+    tuneCharacterMaterials(model.scene);
     base=model;
     refreshPeople();
     const opened=document.getElementById("jfWardrobeModal");
@@ -38,6 +54,7 @@ let testDanceModel=null;
 export async function setDanceAvatarTestModel(url){
   if(!url){testDanceModel=null;return false;}
   const gltf=await new GLTFLoader().loadAsync(url);
+  tuneCharacterMaterials(gltf.scene);
   let skinned=0,bones=0;
   gltf.scene.traverse(node=>{if(node.isSkinnedMesh)skinned++;if(node.isBone)bones++;});
   if(!skinned||bones<15)throw new Error("Este GLB não possui rig/skinning completo.");
@@ -155,7 +172,10 @@ const assetCache=new Map(),loader=new GLTFLoader();
 function getAsset(name){
   if(!ASSETS[name])return Promise.resolve(null);
   if(!assetCache.has(name)){
-    assetCache.set(name,loader.loadAsync(ASSETS[name]).then(gltf=>gltf.scene).catch(error=>{
+    assetCache.set(name,loader.loadAsync(ASSETS[name]).then(gltf=>{
+      tuneCharacterMaterials(gltf.scene);
+      return gltf.scene;
+    }).catch(error=>{
       assetCache.delete(name);
       const notice=document.getElementById("jfWardrobeAssetStatus");
       if(notice&&!document.getElementById("jfWardrobeModal")?.hidden)
