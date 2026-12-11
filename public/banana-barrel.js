@@ -41,6 +41,7 @@ try{
  await import("/asset-cache.js");
  THREE=await import("https://esm.sh/three@0.170.0");
  const {GLTFLoader}=await import("https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js");
+ const {loadGLB}=await import("/glb-loader.js?v=direct-fetch-parse-20261211");
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.01,100);
  camera.position.set(2.2,2.0,3.8);camera.lookAt(0,.35,0);
  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});
@@ -49,7 +50,7 @@ try{
  const light=new THREE.DirectionalLight(0xffffff,2.5);light.position.set(-3,6,5);scene.add(light);
  const root=new THREE.Group();scene.add(root);
  const loader=new GLTFLoader();
- const gltf=await loader.loadAsync("/banana/barriovazil.glb");
+ const gltf=await loadGLB("/banana/barriovazil.glb",{loader});
  const model=gltf.scene;model.updateMatrixWorld(true);
  // Normalização: deixa o barril caber no widget independentemente das unidades exportadas.
  const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
@@ -69,7 +70,7 @@ try{
  resize();if("ResizeObserver" in window)new ResizeObserver(resize).observe(holder);else window.addEventListener("resize",resize);
  barrelReady=true;
  // A banana voa num canvas transparente cobrindo a tela só durante a animação.
- loader.loadAsync("/banana/bananalowpoly.glb").then(g=>{
+ loadGLB("/banana/bananalowpoly.glb",{loader}).then(g=>{
    flightModel=g.scene;
    const bb=new THREE.Box3().setFromObject(flightModel),sz=bb.getSize(new THREE.Vector3()),ct=bb.getCenter(new THREE.Vector3());
    const sc=1.05/Math.max(sz.x,sz.y,sz.z);flightModel.position.sub(ct).multiplyScalar(sc);flightModel.scale.setScalar(sc);
