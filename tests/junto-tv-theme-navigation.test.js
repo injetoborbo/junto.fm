@@ -45,7 +45,7 @@ test("Creating or joining a room keeps the classic room screen as the default",(
   assert.doesNotMatch(tv,/jfOpenTvAfterJoin|jfTvReturnToRoomScreen/);
   assert.doesNotMatch(tv,/body\.jf-tv-open \.jf-player-layout\{display:none!important\}/);
   assert.doesNotMatch(tv,/#jfTvOverlay \.jf-tv-chat-side,#jfTvOverlay \.jf-tv-bottom-player,#jfTvOverlay \.jf-tv-spotify-controls\{display:none!important\}/);
-  assert.match(tv,/function openTv\(\)[\s\S]*?placeAdvancedControls\\(\\);placeChatInTv\\(\\);syncTvProfile\\(\\)/);
+  assert.match(tv,/function openTv\(\)[\s\S]*?placeAdvancedControls\(\);placeChatInTv\(\);syncTvProfile\(\)/);
   assert.match(tv,/grid-template-columns:minmax\(165px,205px\) minmax\(0,1fr\) minmax\(260px,315px\)!important/);
 });
 
@@ -63,7 +63,7 @@ test("Mobile Junto.TV keeps the original chat/player nodes mounted and uses a re
   const mobile=fs.readFileSync(path.join(__dirname,"../public/junto-tv-mobile.js"),"utf8");
   assert.doesNotMatch(mobile,/jfChatWindow|jfChatLauncher|appendChild|insertBefore/);
   assert.match(mobile,/jf-tv-mobile/);
-  assert.match(tv,/placeChatInTv\(\);placeMusicInTv\(\);syncTvProfile\(\);mobileLayout\?\.open\(\)/);
+  assert.match(tv,/placeChatInTv\(\);syncTvProfile\(\);mobileLayout\?\.open\(\)/);
   assert.match(tv,/restoreChatFromTv\(\);restoreMusicFromTv\(\);restoreAdvancedControls\(\);overlay\.hidden=true/);
 });
 
