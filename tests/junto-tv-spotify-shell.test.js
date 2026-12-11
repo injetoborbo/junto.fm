@@ -70,13 +70,13 @@ test("Junto.TV settings are collapsed by default, themed, and no longer show the
   assert.match(tv,/tvAdvancedSummary\.textContent=expanded\?"Fechar configurações de vídeo":"Configurações de vídeo"/);
   assert.match(tv,/tvAdvancedBody\.hidden=true/);
   assert.match(tv,/tvAdvancedBody\.appendChild\(tvAdvancedHint\)/);
-  assert.match(tv,/tvAdvancedSummary\.addEventListener\("click",\(\)=>setTvAdvancedOpen\(tvAdvancedBody\.hidden\)\)/);
+  assert.match(tv,/tvAdvancedSummary\.addEventListener\("click",event=>\{event\?\.preventDefault\?\.\(\);event\?\.stopPropagation\?\.\(\);setTvAdvancedOpen\(tvAdvancedBody\.hidden\);\}\)/);
   assert.match(tv,/var\(--jf-ui-text,var\(--ink\)\)/);
   assert.match(tv,/var\(--jf-ui-muted,var\(--muted\)\)/);
   assert.match(tv,/\.jf-tv-tools\[hidden\],[\s\S]*?display:none!important/);
   assert.match(tv,/jf-tv-advanced-details-content\[hidden\]\{display:none!important\}/);
-  assert.match(index,/windows-xp-shell\.css\?v=windows-xp-shell-9/);
-  assert.match(index,/junto-tv\.js\?v=clean-video-controls-20261211-2/);
+  assert.match(index,/windows-xp-shell\.css\?v=windows-xp-shell-10/);
+  assert.match(index,/junto-tv\.js\?v=settings-popover-20261211-1/);
 });
 
 test("Junto.TV removes both redundant desktop menubars and collapses their grid tracks",()=>{
@@ -86,16 +86,16 @@ test("Junto.TV removes both redundant desktop menubars and collapses their grid 
   assert.match(tv,/grid-row:2;display:grid!important;grid-template-rows:auto minmax\(0,1fr\) auto/);
   assert.match(shell,/grid-template-rows:33px 0 57px minmax\(0,1fr\) 88px!important/);
   assert.match(shell,/grid-template-rows:29px minmax\(0,1fr\)/);
-  assert.match(index,/windows-xp-shell\.css\?v=windows-xp-shell-9/);
+  assert.match(index,/windows-xp-shell\.css\?v=windows-xp-shell-10/);
 });
 
 test("The same settings button opens and closes the panel with explicit hidden state",()=>{
   assert.match(tv,/const tvAdvancedSummary=document\.createElement\("button"\)/);
   assert.match(tv,/tvAdvancedSummary\.type="button"/);
   assert.match(tv,/tvAdvancedBody\.hidden=true/);
-  assert.match(tv,/tvAdvancedSummary\.addEventListener\("click",\(\)=>setTvAdvancedOpen\(tvAdvancedBody\.hidden\)\)/);
+  assert.match(tv,/tvAdvancedSummary\.addEventListener\("click",event=>\{event\?\.preventDefault\?\.\(\);event\?\.stopPropagation\?\.\(\);setTvAdvancedOpen\(tvAdvancedBody\.hidden\);\}\)/);
   assert.match(tv,/tvAdvancedBody\.hidden=!expanded/);
-  assert.match(tv,/tvAdvancedSummary\.textContent=expanded\?"Ocultar configurações de vídeo":"Configurações de vídeo"/);
+  assert.match(tv,/tvAdvancedSummary\.textContent=expanded\?"Fechar configurações de vídeo":"Configurações de vídeo"/);
   assert.match(tv,/jf-tv-advanced-details-content\[hidden\]\{display:none!important\}/);
 });
 
