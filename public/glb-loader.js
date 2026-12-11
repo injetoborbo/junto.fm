@@ -20,8 +20,12 @@ export async function loadGLB(url,{loader=new GLTFLoader(),signal}={}){
   if(declaredLength!==bytes.byteLength)throw new Error("GLB "+url+" truncado: cabeçalho declara "+declaredLength+" bytes, recebido "+bytes.byteLength+".");
   const basePath=new URL(".",response.url||new URL(url,location.href).href).href;
   const gltf=await loader.parseAsync(bytes,basePath);
-  // GLTFLoader usually assigns sRGB itself; enforce it for embedded color maps
-  // while preserving every authored material factor, roughness and metalness.
+  const isBaseMonkey=new URL(url,location.href).pathname==="/macaco.glb";
+  // macaco.glb is an organic, fully textured character, but its single PBR
+  // material was exported with metallic=0.40 and roughness=0.30. Those values
+  // make the fur/skin read as polished blue-silver under the site's lights.
+  // Keep its embedded color map untouched and use a matte skin response only
+  // for this one asset. All other GLBs retain their authored PBR materials.
   gltf.scene.traverse(node=>{
     if(!node.isMesh||!node.material)return;
     for(const material of (Array.isArray(node.material)?node.material:[node.material])){
@@ -33,6 +37,12 @@ export async function loadGLB(url,{loader=new GLTFLoader(),signal}={}){
           texture.needsUpdate=true;
           changed=true;
         }
+      }
+      if(isBaseMonkey&&material.map){
+        if(Number.isFinite(material.metalness))material.metalness=Math.min(material.metalness,.08);
+        if(Number.isFinite(material.roughness))material.roughness=Math.max(material.roughness,.62);
+        if(Number.isFinite(material.envMapIntensity))material.envMapIntensity=Math.min(material.envMapIntensity,.5);
+        changed=true;
       }
       if(changed)material.needsUpdate=true;
     }
