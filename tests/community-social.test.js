@@ -154,3 +154,14 @@ test("social socket events revalidate the account session after logout",()=>{
   assert.match(source,/const recipient=await currentSocialAccount\(peer\)/);
   assert.match(source,/const sender=await currentSocialAccount\(socket\)/);
 });
+
+
+test("private-message rate limits are shared by account across reconnects and tabs",()=>{
+  const source=read("direct-messages.js");
+  assert.match(source,/function allowed\(accountId\)/);
+  assert.match(source,/limits\.get\(accountId\)/);
+  assert.match(source,/allowed\(account\.id\)/);
+  assert.doesNotMatch(source,/limits\.get\(socket\.id\)/);
+  assert.match(source,/const cleanup=setInterval/);
+  assert.match(source,/limits\.size>25000/);
+});
