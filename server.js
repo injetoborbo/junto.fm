@@ -35,7 +35,7 @@ const contentSecurityPolicy = [
   "object-src 'none'",
   "frame-ancestors 'self'",
   "form-action 'self'",
-  "script-src 'self' https://esm.sh https://cdn.jsdelivr.net https://www.youtube.com 'unsafe-hashes' 'sha256-DeENkXiqLeZbkUsg1Z0Kf0SnqAfn5UM8gyJzXAfRprw=' 'sha256-x48XQgRnhcgEBobborVMVV6ZKEoLn+NNhy+HG/++m7c=' 'sha256-H1fT8xCoaZi8CWYK2mJEyX5TNwr+IL7I8KFt4fszgPk=' 'sha256-23UOrLrM8nPID6wHlY8QYrANb1+XUSvieT9tzpgWVAU='",
+  "script-src 'self' https://esm.sh https://cdn.jsdelivr.net https://www.youtube.com 'unsafe-hashes' 'sha256-DeENkXiqLeZbkUsg1Z0Kf0SnqAfn5UM8gyJzXAfRprw=' 'sha256-Vg0pe1JVeD4GviDbDnLljeEpwgyMU7eElCK28+Xkb4c=' 'sha256-H1fT8xCoaZi8CWYK2mJEyX5TNwr+IL7I8KFt4fszgPk=' 'sha256-23UOrLrM8nPID6wHlY8QYrANb1+XUSvieT9tzpgWVAU='",
   "style-src 'self' 'unsafe-inline' https:",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https:",
