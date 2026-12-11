@@ -191,7 +191,7 @@
   ].join("\n");
   style.textContent += `
 #jfTvOverlay .jf-tv-workspace{grid-template-columns:185px minmax(0,1fr)!important}
-#jfTvOverlay .jf-tv-chat-side,#jfTvOverlay .jf-tv-bottom-player{display:none!important}
+#jfTvOverlay .jf-tv-chat-side,#jfTvOverlay .jf-tv-bottom-player,#jfTvOverlay .jf-tv-spotify-controls{display:none!important}
 @media(max-width:900px){#jfTvOverlay .jf-tv-workspace{grid-template-columns:155px minmax(0,1fr)!important}}
 @media(max-width:540px){#jfTvOverlay .jf-tv-workspace{display:flex!important;flex-direction:column!important}}
 `;
