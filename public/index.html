@@ -2020,9 +2020,6 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
   $("spotifyConnect").addEventListener("click",event=>{
     event.preventDefault();
     const returnTo=location.pathname+location.search+location.hash;
-    if(joined&&document.body.classList.contains("jf-tv-open")){
-      try{sessionStorage.setItem("jfOpenTvAfterJoin","1");}catch(_){}
-    }
     location.assign("/spotify/login?returnTo="+encodeURIComponent(returnTo));
   });
   async function refreshSpotifyStatus() {
