@@ -563,6 +563,9 @@ html[data-jf-theme] #jfTvOverlay .jf-tv-tools{
   border:1px solid var(--jf-ui-border,var(--jf-secondary))!important;border-radius:4px!important;
   background:var(--jf-ui-soft,var(--jf-ui-panel))!important;color:var(--jf-ui-text,var(--ink))!important;
 }
+html[data-jf-theme] #jfTvOverlay .jf-tv-tools[hidden],
+html[data-jf-theme] #jfTvOverlay .jf-tv-actions[hidden],
+html[data-jf-theme] #jfTvOverlay .jf-tv-request-panel[hidden]{display:none!important}
 html[data-jf-theme] #jfTvOverlay .jf-tv-tools label,
 html[data-jf-theme] #jfTvOverlay .jf-tv-request-panel label{
   color:var(--jf-ui-text,var(--ink))!important;font:700 11px/1.4 var(--jf-font-family,Tahoma,Verdana,Arial,sans-serif)!important;
