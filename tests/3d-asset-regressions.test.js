@@ -7,10 +7,23 @@ const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 const wardrobe=read('public/wardrobe.js');
 const banana=read('public/banana-barrel.js');
 const html=read('public/index.html');
+const loader=read('public/glb-loader.js');
+const dance=read('public/dance-floor.js');
+const arena=read('public/simios-arena.js');
+const rooms=read('public/quartos-3d.js');
+const roomHtml=read('public/quartos.html');
 
 test('avatar GLB failures release the cached promise so a later room entry can retry',()=>{
  assert.match(wardrobe,/baseLoadPromise=null;\s*console\.warn\("Guarda-roupa: macaco\.glb não foi encontrado; uma nova tentativa será permitida\."/);
  assert.doesNotMatch(wardrobe,/function tuneCharacterMaterials\(/);
+});
+
+test('the organic base monkey receives only a scoped PBR correction',()=>{
+ assert.match(loader,/const isBaseMonkey=new URL\(url,location\.href\)\.pathname==="\/macaco\.glb"/);
+ assert.match(loader,/if\(isBaseMonkey&&material\.map\)/);
+ assert.match(loader,/material\.metalness=Math\.min\(material\.metalness,\.08\)/);
+ assert.match(loader,/material\.roughness=Math\.max\(material\.roughness,\.62\)/);
+ assert.doesNotMatch(html,/tuneDjMaterials/);
 });
 
 test('miniplayer preserves the original GLB material values and does not clamp PBR channels',()=>{
@@ -25,9 +38,16 @@ test('banana barrel initialization can retry after a transient GLB or WebGL fail
  assert.match(banana,/holder\.replaceChildren\(\);\s*try\{/);
 });
 
-test('3D modules use fresh cache-busting versions after material and retry fixes',()=>{
- assert.match(html,/wardrobe\.js\?v=restore-original-3d-materials-20261211/);
- assert.match(html,/banana-barrel\.js\?v=retry-glb-load-20261211/);
+test('all 3D avatar entry points use the same fresh wardrobe module URL',()=>{
+ const v='macaco-material-tune-20261211';
+ assert.ok(html.includes('/wardrobe.js?v='+v));
+ assert.ok(html.includes('/dance-floor.js?v='+v));
+ assert.ok(html.includes('/simios-arena.js?v='+v));
+ assert.ok(html.includes('/banana-barrel.js?v='+v));
+ assert.ok(dance.includes('./wardrobe.js?v='+v));
+ assert.ok(arena.includes('./wardrobe.js?v='+v));
+ assert.ok(rooms.includes('/wardrobe.js?v='+v));
+ assert.ok(roomHtml.includes('/quartos-3d.js?v='+v));
 });
 
 test('production character and banana GLB assets remain present and non-empty',()=>{
