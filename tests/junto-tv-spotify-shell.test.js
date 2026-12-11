@@ -20,7 +20,7 @@ test("Junto.TV shows the retro session bar while the room music player stays sep
   assert.doesNotMatch(openTv,/placeMusicInTv\(\)|jfTvDjDock/);
   assert.match(openTv,/placeAdvancedControls\(\);placeChatInTv\(\);syncTvProfile\(\)/);
   assert.match(tv,/jf-tv-session-bar/);
-  assert.match(tv,/grid-template-rows:34px 26px 40px minmax\(0,1fr\) 0px!important/);
+  assert.match(tv,/grid-template-rows:34px 0 40px minmax\(0,1fr\) 0px!important/);
   assert.match(tv,/\.jf-tv-screen\{\s*order:1!important/);
   assert.match(tv,/\.jf-tv-people\{\s*order:2!important/);
   assert.match(tv,/\.jf-tv-tabs\{order:3!important/);
@@ -47,7 +47,7 @@ test("Windows XP Junto.TV shell uses blue-neutral surfaces instead of its old ol
   assert.ok(start>=0&&end>start,"Junto.TV shell style section must exist");
   const styles=shell.slice(start,end);
   assert.doesNotMatch(styles,/#d7e0d9|#e8edda|#dce4d2|#e8ecd9|#f8fbf4|#e0eadb|#52644e|#465c37|#334b36|#354b3a|#64725e|#f7f6ed|#dfe4d6|#526650|#64736e|#556b57/i);
-  assert.match(styles,/grid-template-rows:auto auto minmax\(180px,1fr\) auto auto auto/);
+  assert.match(styles,/grid-template-rows:auto minmax\(180px,1fr\) auto auto auto/);
   assert.match(theme,/page = "#d5e5f5"; panel = "#ece9d8"; surface = "#ffffff"; soft = "#e2edf8"/);
 });
 
@@ -67,14 +67,34 @@ test("Junto.TV session actions and status bar use theme tokens without duplicati
 
 test("Junto.TV settings are collapsed by default, themed, and no longer show the search placeholder",()=>{
   assert.doesNotMatch(tv,/jf-tv-toolbar-search|Buscar no Junto\.fm/);
-  assert.match(tv,/tvAdvancedSummary\.textContent="⚙ Configurações de vídeo"/);
-  assert.match(tv,/tvAdvancedDetails\.open=false/);
+  assert.match(tv,/tvAdvancedSummary\.textContent=expanded\?"Ocultar configurações de vídeo":"Configurações de vídeo"/);
+  assert.match(tv,/tvAdvancedBody\.hidden=true/);
   assert.match(tv,/tvAdvancedBody\.appendChild\(tvAdvancedHint\)/);
-  assert.match(tv,/tvAdvancedDetails\.addEventListener\("toggle",syncTvAdvancedSummary\)/);
+  assert.match(tv,/tvAdvancedSummary\.addEventListener\("click",\(\)=>setTvAdvancedOpen\(tvAdvancedBody\.hidden\)\)/);
   assert.match(tv,/var\(--jf-ui-text,var\(--ink\)\)/);
   assert.match(tv,/var\(--jf-ui-muted,var\(--muted\)\)/);
   assert.match(tv,/\.jf-tv-tools\[hidden\],[\s\S]*?display:none!important/);
-  assert.match(tv,/jf-tv-advanced-details\[open\] \.jf-tv-advanced-details-content\{display:grid!important\}/);
-  assert.match(index,/windows-xp-shell\.css\?v=windows-xp-shell-8/);
-  assert.match(index,/junto-tv\.js\?v=clean-video-controls-20261211-1/);
+  assert.match(tv,/jf-tv-advanced-details-content\[hidden\]\{display:none!important\}/);
+  assert.match(index,/windows-xp-shell\.css\?v=windows-xp-shell-9/);
+  assert.match(index,/junto-tv\.js\?v=clean-video-controls-20261211-2/);
+});
+
+test("Junto.TV removes both redundant desktop menubars and collapses their grid tracks",()=>{
+  const markup=tv.slice(tv.indexOf("overlay.innerHTML=["),tv.indexOf("].join(",tv.indexOf("overlay.innerHTML=["))); 
+  assert.doesNotMatch(markup,/jf-app-menubar|jf-tv-menu|Arquivo|Reprodução|Exibir|Favoritos|Ajuda/);
+  assert.match(tv,/grid-template-rows:30px minmax\(0,1fr\)/);
+  assert.match(tv,/grid-row:2;display:grid!important;grid-template-rows:auto minmax\(0,1fr\) auto/);
+  assert.match(shell,/grid-template-rows:33px 0 57px minmax\(0,1fr\) 88px!important/);
+  assert.match(shell,/grid-template-rows:29px minmax\(0,1fr\)/);
+  assert.match(index,/windows-xp-shell\.css\?v=windows-xp-shell-9/);
+});
+
+test("The same settings button opens and closes the panel with explicit hidden state",()=>{
+  assert.match(tv,/const tvAdvancedSummary=document\.createElement\("button"\)/);
+  assert.match(tv,/tvAdvancedSummary\.type="button"/);
+  assert.match(tv,/tvAdvancedBody\.hidden=true/);
+  assert.match(tv,/tvAdvancedSummary\.addEventListener\("click",\(\)=>setTvAdvancedOpen\(tvAdvancedBody\.hidden\)\)/);
+  assert.match(tv,/tvAdvancedBody\.hidden=!expanded/);
+  assert.match(tv,/tvAdvancedSummary\.textContent=expanded\?"Ocultar configurações de vídeo":"Configurações de vídeo"/);
+  assert.match(tv,/jf-tv-advanced-details-content\[hidden\]\{display:none!important\}/);
 });
