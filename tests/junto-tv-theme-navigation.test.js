@@ -49,12 +49,10 @@ test("Creating or joining a room keeps the classic room screen as the default",(
   assert.doesNotMatch(tv,/function openTv\(\)[\s\S]*?placeChatInTv\(\)|function openTv\(\)[\s\S]*?placeMusicInTv\(\)/);
 });
 
-test("3D character material correction is scoped to macaco.glb and preserves its color texture",()=>{
+test("3D models use the native GLTFLoader pipeline without global material overrides",()=>{
   assert.doesNotMatch(wardrobe,/function tuneCharacterMaterials\(root\)/);
-  assert.match(glbLoader,/const isBaseMonkey=new URL\(url,location\.href\)\.pathname==="\/macaco\.glb"/);
-  assert.match(glbLoader,/if\(isBaseMonkey&&material\.map\)/);
-  assert.match(glbLoader,/texture\.colorSpace=THREE\.SRGBColorSpace/);
-  assert.doesNotMatch(glbLoader,/material\.map\s*=\s*null|material\.color\.set/);
+  assert.match(glbLoader,/loader\.loadAsync\(url\)/);
+  assert.doesNotMatch(glbLoader,/fetch\(|parseAsync\(|SRGBColorSpace|material\.map\s*=\s*null|material\.color\.set/);
   assert.doesNotMatch(index,/const tuneDjMaterials=object=>object\.traverse/);
   assert.doesNotMatch(index,/tuneDjMaterials\(model\)/);
   assert.match(wardrobe,/loadGLB\("\/macaco\.glb"\)/);
