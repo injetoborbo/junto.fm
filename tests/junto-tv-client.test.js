@@ -15,12 +15,13 @@ function setup() {
   const parent={insertBefore(node){node.parentNode=this;},appendChild(node){node.parentNode=this;}};
   const dialog={appendChild(node){node.parentNode=this;}};
   const tvChatSide={appendChild(node){node.parentNode=this;}};
+  const tvMainWindow={appendChild(node){node.parentNode=this;}};
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
       parentNode:parent,closest(){return dialog;},
       id, hidden:false, disabled:false, value:"", style:{}, title:"", listeners:{}, attributes:{},
       classList:{values:new Map(),toggle(k,v){this.values.set(k,v);}},querySelectorAll(){return [];},addEventListener(name,fn){this.listeners[name]=fn;},
-      appendChild(){},replaceChildren(){},setAttribute(name,value){this.attributes[name]=value;},getAttribute(name){return this.attributes[name];},focus(){},querySelector(){return {};},
+      appendChild(node){node.parentNode=this;},replaceChildren(){},setAttribute(name,value){this.attributes[name]=value;},getAttribute(name){return this.attributes[name];},focus(){},querySelector(){return {};},
       set innerHTML(s){this.html=s;},
       set textContent(s){this.text=s;},
       get textContent(){return this.text;}
@@ -35,7 +36,7 @@ function setup() {
   const document = {
     getElementById:element,
     createComment:()=>({parentNode:parent}),
-    createElement:()=>{const node=element("node"+elements.size);node.querySelector=(selector)=>selector===".jf-tv-chat-side"?tvChatSide:{};return node;},
+    createElement:()=>{const node=element("node"+elements.size);node.querySelector=(selector)=>selector===".jf-tv-chat-side"?tvChatSide:selector===".jf-tv-main-window"?tvMainWindow:{};return node;},
     head:{appendChild(){}},body:{appendChild(){}}
   };
   function FakePlayer(_node,opts) {
@@ -67,7 +68,7 @@ function setup() {
     setInterval:timer,setTimeout:timer,URL
   },{filename:"public/junto-tv.js"});
   return {
-    elements,events,pending,transmissions,tvChatSide,
+    elements,events,pending,transmissions,tvChatSide,tvMainWindow,
     get youtube(){return youtube;},
     room(){events.get("joined-room")({room:"teste",ownerId:"owner"});},
     async openYoutube() {
@@ -193,11 +194,13 @@ test("Configurações de vídeo abrem e fecham pelo mesmo botão",()=>{
  assert.ok(toggle,"Botão de configurações precisa existir");
  assert.ok(panel,"Painel de configurações precisa existir");
  assert.equal(toggle.type,"button");
+ const section=[...app.elements.values()].find(node=>node.className==="jf-tv-advanced-details");
+ assert.equal(section.parentNode,app.tvMainWindow,"Popover deve ficar fora do scroller de vídeo");
  assert.equal(panel.hidden,true,"Painel começa fechado");
  assert.equal(toggle.getAttribute("aria-expanded"),"false");
  toggle.listeners.click();
  assert.equal(panel.hidden,false,"Primeiro clique abre o painel");
- assert.equal(toggle.textContent,"Ocultar configurações de vídeo");
+ assert.equal(toggle.textContent,"Fechar configurações de vídeo");
  assert.equal(toggle.getAttribute("aria-expanded"),"true");
  toggle.listeners.click();
  assert.equal(panel.hidden,true,"Segundo clique fecha o painel");
