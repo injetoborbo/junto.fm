@@ -57,7 +57,7 @@ jobs:
       - name: Run community and direct-message regression tests
         run: npm run test:community
       - name: Run avatar and UI lifecycle tests
-        run: node --test tests/avatar-setup.test.js tests/ui-lifecycle.test.js tests/3d-asset-regressions.test.js
+        run: node --test tests/avatar-setup.test.js tests/ui-lifecycle.test.js tests/3d-asset-regressions.test.js tests/glb-loader.test.js
       - name: Audit dependency tree
         id: audit
         shell: bash

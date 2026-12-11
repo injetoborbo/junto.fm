@@ -54,7 +54,7 @@ test("3D character models preserve authored materials and source GLBs",()=>{
   assert.doesNotMatch(wardrobe,/material\.roughness=Math\.max\(material\.roughness,\.62\)/);
   assert.doesNotMatch(index,/const tuneDjMaterials=object=>object\.traverse/);
   assert.doesNotMatch(index,/tuneDjMaterials\(model\)/);
-  assert.match(wardrobe,/new GLTFLoader\(\)\.loadAsync\("\/macaco\.glb"\)/);
+  assert.match(wardrobe,/loadGLB\("\/macaco\.glb"\)/);
   assert.match(index,/meshypint-player\.glb/);
 });
 

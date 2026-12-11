@@ -3395,6 +3395,7 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
   }
   try{
     await import("/asset-cache.js");
+    const {loadGLB}=await import("/glb-loader.js?v=direct-fetch-parse-20261211");
     const THREE = await import("https://esm.sh/three@0.170.0");
     const { GLTFLoader } = await import("https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js");
     const scene=new THREE.Scene();
@@ -3417,29 +3418,11 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
     // continuam usando /macaco.glb. Fallback apenas enquanto o novo GLB não foi copiado.
     const djModelPath="/meshypint-player.glb";
     async function loadDjModel(loader){
-      // O manifesto identifica o arquivo deste deploy, inclusive em branches de teste.
-      const versionedUrl=new URL(THREE.DefaultLoadingManager.resolveURL(djModelPath),location.href);
-      if(versionedUrl.searchParams.get("assetv")==="7bfc3163d31fb47588d2"){
-        const mirror="https://raw.githubusercontent.com/injetoborbo/junto.fm/48725ec0ffd6f3c7024c7b5ced065157ac1fd624/public/meshypint-player.glb";
-        try{
-          const response=await fetch(mirror,{
-            cache:"force-cache",
-            credentials:"omit",
-            integrity:"sha256-e/wxY9MftHWI0kNxKlnBx+KE7zPCTARiDcj27tQL+ps=",
-            signal:AbortSignal.timeout(30000)
-          });
-          if(!response.ok)throw new Error("HTTP "+response.status);
-          // O GLB inclui as texturas e não depende de arquivos externos.
-          return await loader.parseAsync(await response.arrayBuffer(),"");
-        }catch(error){
-          console.warn("Miniplayer: usando cópia local do modelo do DJ.",error);
-        }
-      }
-      return loader.loadAsync(djModelPath);
+      return loadGLB(djModelPath,{loader});
     }
     const gltf=await loadDjModel(new GLTFLoader()).catch(async error=>{
-      console.warn("Miniplayer: modelo novo não encontrado. Copie public/meshypint-player.glb.",error);
-      return new GLTFLoader().loadAsync("/macaco.glb");
+      console.warn("Miniplayer: falha no GLB do mascote; tentando o macaco original.",error);
+      return loadGLB("/macaco.glb");
     });
     const model=gltf.scene;
     root.add(model);
@@ -3464,7 +3447,7 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
       if(patriotLoadPromise)return patriotLoadPromise;
       patriotLoadPromise=(async()=>{
     // Skin completa gerada no Meshy: substitui a armadura geométrica antiga.
-    const patriotGltf=await new GLTFLoader().loadAsync("/patrianocape_pose_heroica_final.glb").catch(error=>{
+    const patriotGltf=await loadGLB("/patrianocape_pose_heroica_final.glb").catch(error=>{
       console.warn("Skin Capitão Pátria indisponível; mantendo macaco padrão.",error);
       return null;
     });
@@ -3486,7 +3469,7 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
       const capeAsset="/Meshy_AI_Crimson_Champion_Cape_1018025832_texture.glb";
       let capeMount=null;
       try{
-        const capeGltf=await new GLTFLoader().loadAsync(capeAsset);
+        const capeGltf=await loadGLB(capeAsset);
         const cape=capeGltf.scene;
         const capeBox=new THREE.Box3().setFromObject(cape);
         const capeSize=capeBox.getSize(new THREE.Vector3());
