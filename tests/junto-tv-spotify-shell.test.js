@@ -9,41 +9,30 @@ const shell=fs.readFileSync(path.join(__dirname,"../public/windows-xp-shell.css"
 const theme=fs.readFileSync(path.join(__dirname,"../public/theme-bridge.js"),"utf8");
 const index=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
 
-test("Junto.TV is video-only and leaves music, Spotify and the 3D DJ in the classic room",()=>{
+test("Junto.TV shows the retro session bar while the room music player stays separate",()=>{
   assert.equal((tv.match(/id="jfTvSpotifyControls"/g)||[]).length,1);
-  assert.match(tv,/#jfTvOverlay \.jf-tv-chat-side,#jfTvOverlay \.jf-tv-bottom-player,#jfTvOverlay \.jf-tv-spotify-controls\{display:none!important\}/);
-  assert.match(tv,/#jfTvOverlay \.jf-tv-spotify-controls\{display:none!important\}/);
-  assert.match(index,/<div class="jf-player-layout">/);
-  assert.match(index,/id="jfMiniDj"/);
+  assert.match(tv,/id="jfTvSessionDescription"/);
+  assert.match(tv,/id="jfTvPlaylist"/);
+  assert.match(tv,/id="jfTvShare"/);
+  assert.match(tv,/id="jfTvFullscreen"/);
   const openTv=tv.slice(tv.indexOf("function openTv()"),tv.indexOf("launch.onclick=openTv"));
-  assert.doesNotMatch(openTv,/placeChatInTv\(\)|placeMusicInTv\(\)|jfTvDjDock/);
+  assert.match(openTv,/placeChatInTv\(\)/);
+  assert.doesNotMatch(openTv,/placeMusicInTv\(\)|jfTvDjDock/);
+  assert.match(openTv,/placeAdvancedControls\(\);placeChatInTv\(\);syncTvProfile\(\)/);
+  assert.match(tv,/jf-tv-session-bar/);
+  assert.match(tv,/grid-template-rows:34px 26px 40px minmax\(0,1fr\) 0px!important/);
+  assert.match(tv,/\.jf-tv-screen\{\s*order:1!important/);
+  assert.match(tv,/\.jf-tv-people\{\s*order:2!important/);
+  assert.match(tv,/\.jf-tv-tabs\{order:3!important/);
+  assert.match(tv,/\.jf-tv-bottom-player\{display:none!important;height:0!important/);
+  assert.match(shell,/\.jf-tv-inner/);
   assert.match(tv,/restoreAudioToolsFromDetails\(\)/);
   assert.match(tv,/className="jf-tv-advanced-details"/);
   assert.match(tv,/placeAdvancedControls\(\)/);
   assert.match(tv,/restoreAdvancedControls\(\)/);
   assert.match(tv,/jfTvAdminTools","jfTvViewerTools","jfTvRequests","jfTvStatus/);
-  assert.match(shell,/grid-template-rows:33px 28px 57px minmax\(0,1fr\) 88px/);
-  assert.match(shell,/\.jf-tv-inner\{\s*display:flex!important;flex-direction:column!important/);
-  assert.match(shell,/\.jf-tv-people\{\s*display:flex!important;flex:0 0 auto!important/);
-  assert.match(shell,/\.jf-tv-advanced-details/);
-  assert.match(shell,/jf-tv-window>\.jf-tv-bottom-player/);
-  assert.match(tv,/#jfTvOverlay #jfTvDjDock #jfMiniDj:not\(\[hidden\]\)/);
-  assert.match(tv,/jf-tv-audio-details-content/);
-  assert.match(tv,/tvSpotifyAnchor\.parentNode\.insertBefore\(tvSpotifyNode,tvSpotifyAnchor\)/);
-  assert.match(tv,/#jfTvOverlay #jfDjSpotifyOptions\[hidden\]\{display:none!important\}/);
-  assert.match(tv,/:has\(#jfDjSpotifyOptions\[hidden\]\)\{display:none!important\}/);
-  assert.match(tv,/jfTvSpotifyDock/);
-  assert.doesNotMatch(tv,/class="jf-tv-bottom-status"/);
-  assert.match(tv,/jfTvNowPlaying/);
-  assert.match(tv,/\$\("jfTvDjDock"\)\.appendChild\(tvMiniDj\)/);
-  assert.equal((index.match(/id="jfDjSpotifyOptions"/g)||[]).length,1);
-  assert.match(index,/♫ Conectar Spotify/);
-  assert.match(index,/Desconectar Spotify/);
-  assert.match(index,/theme-bridge\.js\?v=3/);
-  assert.match(index,/windows-xp-shell\.css\?v=windows-xp-shell-7/);
-  assert.match(index,/junto-tv\.js\?v=tv-video-only-classic-room-20261211/);
-  assert.match(index,/Sem música no momento/);
-  assert.match(index,/Conecte o Spotify para mostrar a faixa atual/);
+  assert.match(index,/<div class="jf-player-layout">/);
+  assert.match(index,/id="jfMiniDj"/);
 });
 
 test("Connecting Spotify returns to the classic room without reopening Junto.TV",()=>{
@@ -63,9 +52,15 @@ test("Windows XP Junto.TV shell uses blue-neutral surfaces instead of its old ol
 });
 
  
-test("TV music dock keeps skip voting beside the progress bar without clipping the footer",()=>{
-  assert.match(tv,/\.jf-kodoku-skip-bar\{grid-column:2;grid-row:1\/3/);
-  assert.match(tv,/min-height:88px!important;max-height:96px!important/);
-  assert.match(tv,/var\(--jf-ui-panel,var\(--jf-ui-page\)\)!important/);
-  assert.match(tv,/var\(--jf-ui-button-text\)!important/);
+test("Junto.TV session actions and status bar use theme tokens without duplicating room music controls",()=>{
+  assert.match(tv,/class="jf-tv-people jf-tv-session-bar"/);
+  assert.match(tv,/\.jf-tv-session-actions button[\s\S]*?var\(--jf-ui-button,var\(--jf-primary\)\)/);
+  assert.match(tv,/id="jfTvSessionDescription"/);
+  assert.match(tv,/id="jfTvPeopleCount"/);
+  assert.match(tv,/id="jfTvPlaylist"/);
+  assert.match(tv,/id="jfTvShare"/);
+  assert.match(tv,/id="jfTvFullscreen"/);
+  const openTv=tv.slice(tv.indexOf("function openTv()"),tv.indexOf("launch.onclick=openTv"));
+  assert.doesNotMatch(openTv,/placeMusicInTv\(\)/);
+  assert.match(tv,/restoreMusicFromTv\(\)/);
 });

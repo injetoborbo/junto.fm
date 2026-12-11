@@ -44,9 +44,9 @@ test("Creating or joining a room keeps the classic room screen as the default",(
   assert.doesNotMatch(index,/jfOpenTvAfterJoin/);
   assert.doesNotMatch(tv,/jfOpenTvAfterJoin|jfTvReturnToRoomScreen/);
   assert.doesNotMatch(tv,/body\.jf-tv-open \.jf-player-layout\{display:none!important\}/);
-  assert.match(tv,/#jfTvOverlay \.jf-tv-chat-side,#jfTvOverlay \.jf-tv-bottom-player,#jfTvOverlay \.jf-tv-spotify-controls\{display:none!important\}/);
-  assert.match(tv,/function openTv\(\)[\s\S]*?placeAdvancedControls\(\);syncTvProfile\(\);mobileLayout\?\.open\(\)/);
-  assert.doesNotMatch(tv,/function openTv\(\)[\s\S]*?placeChatInTv\(\)|function openTv\(\)[\s\S]*?placeMusicInTv\(\)/);
+  assert.doesNotMatch(tv,/#jfTvOverlay \.jf-tv-chat-side,#jfTvOverlay \.jf-tv-bottom-player,#jfTvOverlay \.jf-tv-spotify-controls\{display:none!important\}/);
+  assert.match(tv,/function openTv\(\)[\s\S]*?placeAdvancedControls\(\);placeChatInTv\(\);syncTvProfile\(\)/);
+  assert.match(tv,/grid-template-columns:minmax\(165px,205px\) minmax\(0,1fr\) minmax\(260px,315px\)!important/);
 });
 
 test("3D models use the native GLTFLoader pipeline without global material overrides",()=>{
@@ -59,9 +59,12 @@ test("3D models use the native GLTFLoader pipeline without global material overr
   assert.match(index,/meshypint-player\.glb/);
 });
 
-test("Mobile Junto.TV layout does not expose or move the room chat",()=>{
+test("Mobile Junto.TV keeps the original chat/player nodes mounted and uses a responsive shell class",()=>{
   const mobile=fs.readFileSync(path.join(__dirname,"../public/junto-tv-mobile.js"),"utf8");
-  assert.doesNotMatch(mobile,/jfChatWindow|jfChatLauncher/);
+  assert.doesNotMatch(mobile,/jfChatWindow|jfChatLauncher|appendChild|insertBefore/);
+  assert.match(mobile,/jf-tv-mobile/);
+  assert.match(tv,/placeChatInTv\(\);syncTvProfile\(\);mobileLayout\?\.open\(\)/);
+  assert.match(tv,/restoreChatFromTv/);
 });
 
 test("Quartos return action exits the embedded page to the active room view",()=>{
