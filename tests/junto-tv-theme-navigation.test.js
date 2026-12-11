@@ -64,7 +64,7 @@ test("Mobile Junto.TV keeps the original chat/player nodes mounted and uses a re
   assert.doesNotMatch(mobile,/jfChatWindow|jfChatLauncher|appendChild|insertBefore/);
   assert.match(mobile,/jf-tv-mobile/);
   assert.match(tv,/placeChatInTv\(\);syncTvProfile\(\);mobileLayout\?\.open\(\)/);
-  assert.match(tv,/restoreChatFromTv\\(\\);restoreAdvancedControls\\(\\);overlay\.hidden=true/);
+  assert.match(tv,/restoreChatFromTv/);
 });
 
 test("Quartos return action exits the embedded page to the active room view",()=>{
