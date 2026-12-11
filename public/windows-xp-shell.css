@@ -163,7 +163,6 @@ html[data-jf-theme="classic"] #jfTvOverlay .jf-app-window-controls #jfTvClose{
   border-color:#f9d0cb;color:#fff;background:linear-gradient(#ef938b,#d64c43 52%,#ae251f);
   box-shadow:inset 1px 1px #ffc7c0,inset -1px -1px #861b17
 }
-html[data-jf-theme="classic"] #jfTvOverlay .jf-app-menubar{display:none!important}
 html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-toolbar{
   grid-row:3;display:flex;align-items:center;gap:4px;min-width:0;overflow-x:auto;overflow-y:hidden;
   padding:5px 9px;border-bottom:1px solid #8ea2b0;
