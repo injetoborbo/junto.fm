@@ -36,6 +36,7 @@ let barrelLoadStarted=false;
 async function initializeBarrel3D(){
  if(barrelLoadStarted)return;
  barrelLoadStarted=true;
+ holder.replaceChildren();
 try{
  await import("/asset-cache.js");
  THREE=await import("https://esm.sh/three@0.170.0");
@@ -98,7 +99,7 @@ try{
   renderer.render(scene,camera);if(iconRenderer&&iconModel&&!button.hidden){iconModel.rotation.y+=dt*.7;iconModel.rotation.z=-.25;iconRenderer.render(iconScene,iconCamera);}
  }
  render();
-}catch(err){console.warn("Barril 3D aguardando GLB:",err);holder.textContent="🛢️";}
+}catch(err){barrelLoadStarted=false;console.warn("Barril 3D aguardando GLB; uma nova tentativa será permitida:",err);holder.textContent="🛢️";}
 }
 function fly(){
  if(!barrelReady||!flightModel||!THREE)return;

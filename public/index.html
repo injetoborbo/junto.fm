@@ -1645,7 +1645,7 @@ html[data-jf-theme="aero"] body:not(.jf-in-room) .jf-topbar .brand{filter:drop-s
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
-<script type="module" src="/wardrobe.js?v=classic-room-material-fix-20261211"></script>
+<script type="module" src="/wardrobe.js?v=restore-original-3d-materials-20261211"></script>
 <script type="module" src="/avatar-setup.js?v=avatar-lab-refresh-20261125-1"></script>
 <script type="module" src="/dance-floor.js?v=dramatic-finish-2"></script>
 <script defer src="/site-menu.js?v=1"></script>
@@ -3442,21 +3442,6 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
       return new GLTFLoader().loadAsync("/macaco.glb");
     });
     const model=gltf.scene;
-    // Normalize imported character PBR materials without replacing GLB textures or geometry.
-    const tuneDjMaterials=object=>object.traverse(part=>{
-      if(!part.isMesh)return;
-      const materials=Array.isArray(part.material)?part.material:[part.material];
-      for(const material of materials){
-        if(!material)continue;
-        if(material.map)material.map.colorSpace=THREE.SRGBColorSpace;
-        if(material.emissiveMap)material.emissiveMap.colorSpace=THREE.SRGBColorSpace;
-        if(Number.isFinite(material.metalness))material.metalness=Math.min(material.metalness,.08);
-        if(Number.isFinite(material.roughness))material.roughness=Math.max(material.roughness,.62);
-        if(Number.isFinite(material.envMapIntensity))material.envMapIntensity=Math.min(material.envMapIntensity,.5);
-        material.needsUpdate=true;
-      }
-    });
-    tuneDjMaterials(model);
     root.add(model);
     // O GLB novo não tem rig: exibir a pose que já veio modelada,
     // sem reaplicar o FBX antigo de sentado.
@@ -3672,7 +3657,7 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
 })();
 </script>
 <script defer src="/kodoku.js?v=normal-o-1"></script>
-<script type="module" src="/banana-barrel.js"></script>
+<script type="module" src="/banana-barrel.js?v=retry-glb-load-20261211"></script>
 <script defer src="/social-account-ui.js"></script>
 <script defer src="/official-election-results.js"></script>
 <script defer src="/kodoku-skip.js"></script>
