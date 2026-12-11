@@ -185,3 +185,22 @@ test("Legendas recebem tentativa de desligamento no ready e na mudança de módu
  assert.equal(app.youtube.calls[before][0],"option");
 });
 
+
+test("Configurações de vídeo abrem e fecham pelo mesmo botão",()=>{
+ const app=setup();app.room();app.elements.get("jfTvLaunch").onclick();
+ const toggle=[...app.elements.values()].find(node=>node.className==="jf-tv-advanced-toggle");
+ const panel=[...app.elements.values()].find(node=>node.className==="jf-tv-advanced-details-content");
+ assert.ok(toggle,"Botão de configurações precisa existir");
+ assert.ok(panel,"Painel de configurações precisa existir");
+ assert.equal(toggle.type,"button");
+ assert.equal(panel.hidden,true,"Painel começa fechado");
+ assert.equal(toggle.getAttribute("aria-expanded"),"false");
+ toggle.listeners.click();
+ assert.equal(panel.hidden,false,"Primeiro clique abre o painel");
+ assert.equal(toggle.textContent,"Ocultar configurações de vídeo");
+ assert.equal(toggle.getAttribute("aria-expanded"),"true");
+ toggle.listeners.click();
+ assert.equal(panel.hidden,true,"Segundo clique fecha o painel");
+ assert.equal(toggle.textContent,"Configurações de vídeo");
+ assert.equal(toggle.getAttribute("aria-expanded"),"false");
+});
