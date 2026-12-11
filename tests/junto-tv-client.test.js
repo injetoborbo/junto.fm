@@ -14,6 +14,7 @@ function setup() {
   let youtube = null;
   const parent={insertBefore(node){node.parentNode=this;},appendChild(node){node.parentNode=this;}};
   const dialog={appendChild(node){node.parentNode=this;}};
+  const tvChatSide={appendChild(node){node.parentNode=this;}};
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
       parentNode:parent,closest(){return dialog;},
@@ -34,7 +35,7 @@ function setup() {
   const document = {
     getElementById:element,
     createComment:()=>({parentNode:parent}),
-    createElement:()=>element("node"+elements.size),
+    createElement:()=>{const node=element("node"+elements.size);node.querySelector=(selector)=>selector===".jf-tv-chat-side"?tvChatSide:{};return node;},
     head:{appendChild(){}},body:{appendChild(){}}
   };
   function FakePlayer(_node,opts) {
@@ -66,7 +67,7 @@ function setup() {
     setInterval:timer,setTimeout:timer,URL
   },{filename:"public/junto-tv.js"});
   return {
-    elements,events,pending,transmissions,
+    elements,events,pending,transmissions,tvChatSide,
     get youtube(){return youtube;},
     room(){events.get("joined-room")({room:"teste",ownerId:"owner"});},
     async openYoutube() {
@@ -162,11 +163,11 @@ test("Se navegador bloquear autoplay, exibir botão de som sem perder sincroniza
 });
 
 
-test("Abrir e fechar Junto.TV preserva o chat na tela clássica da sala",()=>{
+test("Abrir Junto.TV posiciona o mesmo chat na lateral e o restaura ao fechar",()=>{
  const app=setup();app.room();
  const chat=app.elements.get("jfChatWindow"), original=chat.parentNode;
  app.elements.get("jfTvLaunch").onclick();
- assert.equal(chat.parentNode,original);
+ assert.equal(chat.parentNode,app.tvChatSide);
  app.elements.get("jfTvClose").onclick();assert.equal(chat.parentNode,original);
 });
 test("Selo e launcher acompanham YouTube pausado, play e fim",async()=>{
