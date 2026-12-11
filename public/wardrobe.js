@@ -3,6 +3,7 @@ import {skinWardrobeShirt} from "./skin-wardrobe-shirt.mjs?v=2";
 /* Guarda-roupa 3D público. Cada participante possui seu próprio macaco. */
 import * as THREE from "https://esm.sh/three@0.170.0";
 import {GLTFLoader} from "https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js";
+import {loadGLB} from "./glb-loader.js?v=direct-fetch-parse-20261211";
 import {FBXLoader} from "https://esm.sh/three@0.170.0/examples/jsm/loaders/FBXLoader.js";
 import {clone as cloneSkeleton} from "https://esm.sh/three@0.170.0/examples/jsm/utils/SkeletonUtils.js";
 
@@ -19,7 +20,7 @@ const $=id=>document.getElementById(id);
 let base=null,baseLoadPromise=null;
 function ensureBaseModel(){
   if(baseLoadPromise)return baseLoadPromise;
-  baseLoadPromise=new GLTFLoader().loadAsync("/macaco.glb").then(model=>{
+  baseLoadPromise=loadGLB("/macaco.glb").then(model=>{
     base=model;
     refreshPeople();
     const opened=document.getElementById("jfWardrobeModal");
@@ -38,7 +39,7 @@ function ensureBaseModel(){
 let testDanceModel=null;
 export async function setDanceAvatarTestModel(url){
   if(!url){testDanceModel=null;return false;}
-  const gltf=await new GLTFLoader().loadAsync(url);
+  const gltf=await loadGLB(url);
   let skinned=0,bones=0;
   gltf.scene.traverse(node=>{if(node.isSkinnedMesh)skinned++;if(node.isBone)bones++;});
   if(!skinned||bones<15)throw new Error("Este GLB não possui rig/skinning completo.");
@@ -156,7 +157,7 @@ const assetCache=new Map(),loader=new GLTFLoader();
 function getAsset(name){
   if(!ASSETS[name])return Promise.resolve(null);
   if(!assetCache.has(name)){
-    assetCache.set(name,loader.loadAsync(ASSETS[name]).then(gltf=>{
+    assetCache.set(name,loadGLB(ASSETS[name],{loader}).then(gltf=>{
       return gltf.scene;
     }).catch(error=>{
       assetCache.delete(name);
