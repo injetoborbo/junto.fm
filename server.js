@@ -39,7 +39,7 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline' https:",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https:",
-  "connect-src 'self' https: wss:",
+  "connect-src 'self' blob: https: wss:",
   "media-src 'self' data: blob: https:",
   "frame-src https:",
   "worker-src 'self' blob:"
@@ -263,6 +263,12 @@ app.get("/",async(req,res,next)=>{
     }
   }catch(_){}
   return next();
+});
+// Compatibilidade com navegadores que solicitam /favicon.ico automaticamente.
+app.get("/favicon.ico", (_req, res) => {
+  res.type("image/svg+xml");
+  res.set("Cache-Control", "public, max-age=86400");
+  return res.sendFile(path.join(__dirname, "public", "favicon.svg"));
 });
 require("./static-bandwidth")(app, path.join(__dirname, "public"));
 app.get("/health", (_req, res) => res.json({ ok: true }));
