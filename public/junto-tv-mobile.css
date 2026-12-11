@@ -10,7 +10,7 @@ html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-window{
 }
 html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-app-menubar{display:none!important}
 html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-toolbar{
-  grid-row:2!important;display:flex!important;align-items:center;gap:3px;min-width:0;min-height:38px;
+  grid-row:3!important;display:flex!important;align-items:center;gap:3px;min-width:0;min-height:38px;
   padding:3px 5px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;
 }
 html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-toolbar a,
