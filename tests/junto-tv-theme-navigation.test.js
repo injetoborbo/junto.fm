@@ -48,14 +48,14 @@ test("Creating or joining a room keeps the classic room screen as the default",(
   assert.doesNotMatch(tv,/function openTv\(\)[\s\S]*?placeChatInTv\(\)|function openTv\(\)[\s\S]*?placeMusicInTv\(\)/);
 });
 
-test("3D character materials are normalized without replacing source GLBs",()=>{
-  assert.match(wardrobe,/function tuneCharacterMaterials\(root\)/);
-  assert.match(wardrobe,/material\.map\.colorSpace=THREE\.SRGBColorSpace/);
-  assert.match(wardrobe,/material\.emissiveMap\.colorSpace=THREE\.SRGBColorSpace/);
-  assert.match(wardrobe,/material\.metalness=Math\.min\(material\.metalness,\.08\)/);
-  assert.match(wardrobe,/material\.roughness=Math\.max\(material\.roughness,\.62\)/);
-  assert.match(index,/const tuneDjMaterials=object=>object\.traverse/);
-  assert.match(index,/tuneDjMaterials\(model\)/);
+test("3D character models preserve authored materials and source GLBs",()=>{
+  assert.doesNotMatch(wardrobe,/function tuneCharacterMaterials\(root\)/);
+  assert.doesNotMatch(wardrobe,/material\.metalness=Math\.min\(material\.metalness,\.08\)/);
+  assert.doesNotMatch(wardrobe,/material\.roughness=Math\.max\(material\.roughness,\.62\)/);
+  assert.doesNotMatch(index,/const tuneDjMaterials=object=>object\.traverse/);
+  assert.doesNotMatch(index,/tuneDjMaterials\(model\)/);
+  assert.match(wardrobe,/new GLTFLoader\(\)\.loadAsync\("\/macaco\.glb"\)/);
+  assert.match(index,/meshypint-player\.glb/);
 });
 
 test("Mobile Junto.TV layout does not expose or move the room chat",()=>{
