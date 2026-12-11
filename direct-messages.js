@@ -23,12 +23,30 @@ module.exports=function setupDirectMessages(io,accounts){
     return true;
   }).catch(error=>{console.error("Mensagens privadas:",error.message);return false;});
 
+  // O limite pertence à conta, não ao socket: reconectar ou abrir outra aba
+  // não pode zerar a cota de envio. A limpeza periódica evita crescimento infinito.
   const limits=new Map();
-  function allowed(socket){
-    const now=Date.now(),old=(limits.get(socket.id)||[]).filter(t=>now-t<10000);
-    if(old.length>=8){limits.set(socket.id,old);return false;}
-    old.push(now);limits.set(socket.id,old);return true;
+  const MESSAGE_WINDOW_MS=10000;
+  const MESSAGE_WINDOW_MAX=8;
+  function allowed(accountId){
+    if(!UUID.test(String(accountId||"")))return false;
+    const now=Date.now(),old=(limits.get(accountId)||[]).filter(t=>now-t<MESSAGE_WINDOW_MS);
+    if(old.length>=MESSAGE_WINDOW_MAX){limits.set(accountId,old);return false;}
+    old.push(now);
+    limits.delete(accountId);
+    limits.set(accountId,old);
+    if(limits.size>25000)limits.delete(limits.keys().next().value);
+    return true;
   }
+  const cleanup=setInterval(()=>{
+    const now=Date.now();
+    for(const [accountId,times] of limits){
+      const recent=times.filter(t=>now-t<MESSAGE_WINDOW_MS);
+      if(recent.length)limits.set(accountId,recent);
+      else limits.delete(accountId);
+    }
+  },MESSAGE_WINDOW_MS);
+  cleanup.unref();
   async function currentAccount(socket){
     try{
       const account=await accounts.accountFromRequest(socket.request);
@@ -107,7 +125,7 @@ module.exports=function setupDirectMessages(io,accounts){
       const account=await currentAccount(socket);
       if(!account)return socket.emit("dm-error",{message:"Entre na sua conta para enviar mensagens."});
       if(!await ready)return socket.emit("dm-error",{message:"Mensagens privadas indisponíveis no momento."});
-      if(!allowed(socket))return socket.emit("dm-error",{message:"Você está enviando mensagens rápido demais. Aguarde um instante."});
+      if(!allowed(account.id))return socket.emit("dm-error",{message:"Você está enviando mensagens rápido demais. Aguarde um instante."});
       const peerId=String(payload?.accountId||"");
       const body=typeof payload?.text==="string"?payload.text.trim():"";
       if(!body||body.length>2000)return socket.emit("dm-error",{message:"A mensagem precisa ter entre 1 e 2.000 caracteres."});
@@ -129,7 +147,6 @@ module.exports=function setupDirectMessages(io,accounts){
         await emitConversations(socket,account);
       }catch(error){console.error("DM send:",error.message);socket.emit("dm-error",{message:"Não foi possível enviar. Tente novamente."});}
     });
-    socket.on("disconnect",()=>limits.delete(socket.id));
   });
-  return {ready};
+  return {ready,close:()=>clearInterval(cleanup)};
 };

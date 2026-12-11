@@ -13,7 +13,7 @@ test("direct messages are persistent and restricted to authenticated friends",()
   assert.match(source,/areFriends\(account\.id,peerId\)/);
   assert.match(source,/Vocês precisam ser amigos para conversar/);
   assert.match(source,/body\.length>2000/);
-  assert.match(source,/old\.length>=8/);
+  assert.match(source,/old\.length>=MESSAGE_WINDOW_MAX/);
   assert.match(source,/UPDATE junto_dm_messages SET read_at=NOW\(\)/);
   assert.match(source,/LIMIT 80/);
   assert.match(source,/LIMIT 150/);
@@ -153,4 +153,15 @@ test("social socket events revalidate the account session after logout",()=>{
   assert.match(source,/const account=await currentSocialAccount\(socket\),id=account\?\.id/);
   assert.match(source,/const recipient=await currentSocialAccount\(peer\)/);
   assert.match(source,/const sender=await currentSocialAccount\(socket\)/);
+});
+
+
+test("private-message rate limits are shared by account across reconnects and tabs",()=>{
+  const source=read("direct-messages.js");
+  assert.match(source,/function allowed\(accountId\)/);
+  assert.match(source,/limits\.get\(accountId\)/);
+  assert.match(source,/allowed\(account\.id\)/);
+  assert.doesNotMatch(source,/limits\.get\(socket\.id\)/);
+  assert.match(source,/const cleanup=setInterval/);
+  assert.match(source,/limits\.size>25000/);
 });
