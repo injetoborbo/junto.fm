@@ -729,7 +729,7 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
     // them so closing either one returns to the same room instead of exposing
     // the legacy page behind the TV.
     if(targetId==="jfOpenOptions"||targetId==="jfOpenArena"){target.click();return;}
-    mobileLayout?.close();restoreChatFromTv();restoreMusicFromTv();restoreAdvancedControls();overlay.hidden=true;opened=false;document.body.classList?.remove?.("jf-tv-open");
+    mobileLayout?.close();restoreChatFromTv();restoreAdvancedControls();overlay.hidden=true;opened=false;document.body.classList?.remove?.("jf-tv-open");
     target.click();
   }
   const stage=$("jfTvStreamVideo"), frame=$("jfTvYoutubeFrame"), ytWrapper=$("jfTvYoutubeWrapper"), pauseShield=$("jfTvYoutubeShield");
@@ -912,7 +912,7 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
     mobileLayout?.close();
     ++captureRequest;
     if(state?.mode==="link")linkPlayer?.close();
-    restoreChatFromTv();restoreMusicFromTv();restoreAdvancedControls();overlay.hidden=true;opened=false;document.body.classList?.remove?.("jf-tv-open");
+    restoreChatFromTv();restoreAdvancedControls();overlay.hidden=true;opened=false;document.body.classList?.remove?.("jf-tv-open");
     if(isAdmin()&&(sourceStream||localVideo)) stopBroadcast(); // encerra também arquivo ainda carregando
     if(!isAdmin() && viewerRequested){socket.emit("tv:unwatch");viewerRequested=false;releasePeers();}
     if(playerReady && state?.mode==="youtube")try{player.pauseVideo()}catch(_){}
@@ -1643,7 +1643,7 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
   socket.on("room-owner-update",data=>{ownerId=data?.ownerId||null;renderTvPeople();updateUi();});
   function reset(){
     mobileLayout?.close();
-    restoreChatFromTv();restoreMusicFromTv();restoreAdvancedControls();document.body.classList?.remove?.("jf-tv-open");
+    restoreChatFromTv();restoreAdvancedControls();document.body.classList?.remove?.("jf-tv-open");
     linkPlayer?.destroySource();
     joined=false;room="";ownerId=null;state=null;viewerRequested=false;renderTvPeople();
     viewerAudioEnabled=true;viewerAudioBlocked=false;
