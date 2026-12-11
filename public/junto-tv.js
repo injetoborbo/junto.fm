@@ -91,7 +91,7 @@
     "@media(max-width:540px){#jfTvOverlay{padding:5px}#jfTvOverlay .jf-tv-window{max-height:97dvh;border-radius:9px}#jfTvOverlay .jf-tv-inner{padding:9px;gap:8px}#jfTvOverlay .jf-tv-tabs button{min-width:70px;font-size:11px;padding:8px 4px}#jfTvOverlay .jf-tv-screen{min-height:165px}.jf-tv-dock #jfOpenDance,.jf-tv-dock #jfTvLaunch{font-size:11px}}",
     "#jfTvOverlay .jf-tv-window{position:relative!important;background:linear-gradient(155deg,var(--jf-ui-panel,#201d4b),var(--jf-ui-page,#101020))!important;border-color:var(--jf-ui-border,var(--jf-secondary))!important;color:var(--jf-ui-text,var(--ink,#f6f8ff))!important}",
     "#jfTvOverlay .jf-tv-head,#jfTvOverlay .jf-app-titlebar{background:var(--jf-ui-button,var(--jf-primary))!important;border-color:var(--jf-ui-button-border,var(--jf-ui-border))!important;color:var(--jf-ui-button-text,#fff)!important}",
-    "#jfTvOverlay .jf-tv-toolbar,#jfTvOverlay .jf-tv-menu,#jfTvOverlay .jf-app-menubar,#jfTvOverlay .jf-tv-left{background:var(--jf-ui-panel,var(--jf-ui-page))!important;border-color:var(--jf-ui-border,var(--jf-secondary))!important;color:var(--jf-ui-text,var(--ink))!important}",
+    "#jfTvOverlay .jf-tv-toolbar,#jfTvOverlay .jf-tv-left{background:var(--jf-ui-panel,var(--jf-ui-page))!important;border-color:var(--jf-ui-border,var(--jf-secondary))!important;color:var(--jf-ui-text,var(--ink))!important}",
     "#jfTvOverlay .jf-tv-toolbar a,#jfTvOverlay .jf-tv-toolbar button,#jfTvOverlay .jf-tv-side-nav a,#jfTvOverlay .jf-tv-side-nav button{background:var(--jf-ui-surface,var(--jf-ui-panel))!important;border-color:var(--jf-ui-border,var(--jf-secondary))!important;color:var(--jf-ui-text,var(--ink))!important}",
     "#jfTvOverlay .jf-tv-toolbar a:hover,#jfTvOverlay .jf-tv-toolbar button:hover,#jfTvOverlay .jf-tv-side-nav a:hover,#jfTvOverlay .jf-tv-side-nav button:hover{background:var(--jf-ui-soft,var(--jf-ui-panel))!important;filter:brightness(1.08)}",
     "#jfTvOverlay .jf-tv-side-nav .is-active,#jfTvOverlay .jf-tv-toolbar .jf-tv-toolbar-current{background:var(--jf-ui-button,var(--jf-primary))!important;color:var(--jf-ui-button-text,#fff)!important;border-color:var(--jf-ui-button-border,var(--jf-ui-border))!important}",
@@ -464,7 +464,7 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-subpage[h
 html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf-tv-subpage-open .jf-tv-toolbar,
 html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf-tv-subpage-open .jf-tv-workspace,
 html[data-jf-theme] #jfTvOverlay .jf-tv-window{
-  grid-template-rows:34px 26px 40px minmax(0,1fr) 0px!important;
+  grid-template-rows:34px 0 40px minmax(0,1fr) 0px!important;
 }
 html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window>.jf-tv-bottom-player,html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-window>.jf-tv-bottom-player{display:none!important;height:0!important;min-height:0!important;max-height:0!important}
 html[data-jf-theme] #jfTvOverlay .jf-tv-inner{
