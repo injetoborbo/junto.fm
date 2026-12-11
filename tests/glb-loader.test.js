@@ -25,7 +25,7 @@ test("wardrobe base monkey and clothing GLBs use the shared native GLTFLoader wr
 });
 
 test("all avatar surfaces import the same cache-busted wardrobe module",()=>{
-  const v="native-gltf-restore-20261211";
+  const v="macaco-material-tune-20261211";
   assert.ok(player.includes('/wardrobe.js?v='+v));
   assert.ok(player.includes('/dance-floor.js?v='+v));
   assert.ok(player.includes('/simios-arena.js?v='+v));
@@ -33,7 +33,7 @@ test("all avatar surfaces import the same cache-busted wardrobe module",()=>{
   assert.ok(arena.includes('./wardrobe.js?v='+v));
   assert.ok(rooms.includes('/wardrobe.js?v='+v));
   assert.ok(roomsHtml.includes('/quartos-3d.js?v='+v));
-  assert.ok(wardrobe.includes('glb-loader.js?v='+v));
+  assert.ok(wardrobe.includes('glb-loader.js?v=native-gltf-restore-20261211'));
 });
 
 test("mini-player and banana models use the shared native GLTFLoader wrapper and preserve their authored materials",()=>{
