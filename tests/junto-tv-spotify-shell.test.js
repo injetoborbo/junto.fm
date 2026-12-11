@@ -52,9 +52,15 @@ test("Windows XP Junto.TV shell uses blue-neutral surfaces instead of its old ol
 });
 
  
-test("TV music dock keeps skip voting beside the progress bar without clipping the footer",()=>{
-  assert.match(tv,/\.jf-kodoku-skip-bar\{grid-column:2;grid-row:1\/3/);
-  assert.match(tv,/min-height:88px!important;max-height:96px!important/);
-  assert.match(tv,/var\(--jf-ui-panel,var\(--jf-ui-page\)\)!important/);
-  assert.match(tv,/var\(--jf-ui-button-text\)!important/);
+test("Junto.TV session actions and status bar use theme tokens without duplicating room music controls",()=>{
+  assert.match(tv,/\.jf-tv-session-bar/);
+  assert.match(tv,/\.jf-tv-session-actions button[\s\S]*?var\(--jf-ui-button,var\(--jf-primary\)\)/);
+  assert.match(tv,/id="jfTvSessionDescription"/);
+  assert.match(tv,/id="jfTvPeopleCount"/);
+  assert.match(tv,/id="jfTvPlaylist"/);
+  assert.match(tv,/id="jfTvShare"/);
+  assert.match(tv,/id="jfTvFullscreen"/);
+  const openTv=tv.slice(tv.indexOf("function openTv()"),tv.indexOf("launch.onclick=openTv"));
+  assert.doesNotMatch(openTv,/placeMusicInTv\(\)/);
+  assert.match(tv,/restoreMusicFromTv\(\)/);
 });
