@@ -1,6 +1,6 @@
 import * as THREE from "https://esm.sh/three@0.170.0";
 import {GLTFLoader} from "https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js";
-import {createWardrobeFittedAvatar} from "/wardrobe.js";
+import {createWardrobeFittedAvatar} from "/wardrobe.js?v=macaco-material-tune-20261211";
 
 const canvas=document.getElementById("quarto3d");
 if(!canvas)throw new Error("Camada 3D dos quartos não encontrada.");
