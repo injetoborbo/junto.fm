@@ -11,7 +11,7 @@ const index=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
 
 test("Junto.TV is video-only and leaves music, Spotify and the 3D DJ in the classic room",()=>{
   assert.equal((tv.match(/id="jfTvSpotifyControls"/g)||[]).length,1);
-  assert.match(tv,/#jfTvOverlay \.jf-tv-chat-side,#jfTvOverlay \.jf-tv-bottom-player\{display:none!important\}/);
+  assert.match(tv,/#jfTvOverlay \.jf-tv-chat-side,#jfTvOverlay \.jf-tv-bottom-player,#jfTvOverlay \.jf-tv-spotify-controls\{display:none!important\}/);
   assert.match(tv,/#jfTvOverlay \.jf-tv-spotify-controls\{display:none!important\}/);
   assert.match(index,/<div class="jf-player-layout">/);
   assert.match(index,/id="jfMiniDj"/);
