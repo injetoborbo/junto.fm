@@ -47,6 +47,8 @@ jobs:
         run: npm install --no-save --package-lock=false --ignore-scripts @electric-sql/pglite socket.io-client
       - name: Build compressed public assets
         run: npm run build
+      - name: Print inline script CSP hashes
+        run: node scripts/print-inline-csp-hashes.js
       - name: Run room and security regression tests
         run: npm run test:rooms
         env:
