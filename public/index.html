@@ -1645,7 +1645,7 @@ html[data-jf-theme="aero"] body:not(.jf-in-room) .jf-topbar .brand{filter:drop-s
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
-<script type="module" src="/wardrobe.js?v=avatar-lab-refresh-20261125-1"></script>
+<script type="module" src="/wardrobe.js?v=classic-room-material-fix-20261211"></script>
 <script type="module" src="/avatar-setup.js?v=avatar-lab-refresh-20261125-1"></script>
 <script type="module" src="/dance-floor.js?v=dramatic-finish-2"></script>
 <script defer src="/site-menu.js?v=1"></script>
@@ -2020,9 +2020,6 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
   $("spotifyConnect").addEventListener("click",event=>{
     event.preventDefault();
     const returnTo=location.pathname+location.search+location.hash;
-    if(joined&&document.body.classList.contains("jf-tv-open")){
-      try{sessionStorage.setItem("jfOpenTvAfterJoin","1");}catch(_){}
-    }
     location.assign("/spotify/login?returnTo="+encodeURIComponent(returnTo));
   });
   async function refreshSpotifyStatus() {
@@ -2378,8 +2375,6 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
   socket.on("room-created", ({room: createdRoom}) => {
     $("jfConfirmCreateRoom").disabled = false;
     closeCreateRoomModal();
-    // Open the retro room experience immediately after the newly created room joins.
-    try { sessionStorage.setItem("jfOpenTvAfterJoin", "1"); } catch (_) {}
     joinRoom(createdRoom, pendingCreatePassword);
     pendingCreatePassword = "";
   });
@@ -3447,6 +3442,21 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
       return new GLTFLoader().loadAsync("/macaco.glb");
     });
     const model=gltf.scene;
+    // Normalize imported character PBR materials without replacing GLB textures or geometry.
+    const tuneDjMaterials=object=>object.traverse(part=>{
+      if(!part.isMesh)return;
+      const materials=Array.isArray(part.material)?part.material:[part.material];
+      for(const material of materials){
+        if(!material)continue;
+        if(material.map)material.map.colorSpace=THREE.SRGBColorSpace;
+        if(material.emissiveMap)material.emissiveMap.colorSpace=THREE.SRGBColorSpace;
+        if(Number.isFinite(material.metalness))material.metalness=Math.min(material.metalness,.08);
+        if(Number.isFinite(material.roughness))material.roughness=Math.max(material.roughness,.62);
+        if(Number.isFinite(material.envMapIntensity))material.envMapIntensity=Math.min(material.envMapIntensity,.5);
+        material.needsUpdate=true;
+      }
+    });
+    tuneDjMaterials(model);
     root.add(model);
     // O GLB novo não tem rig: exibir a pose que já veio modelada,
     // sem reaplicar o FBX antigo de sentado.
@@ -3671,8 +3681,8 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
 <link rel="stylesheet" href="/junto-tv-link.css?v=1">
 <script defer src="/junto-tv-link.js?v=windows-tv-player-5"></script>
 <link rel="stylesheet" href="/junto-tv-mobile.css?v=1">
-<script defer src="/junto-tv-mobile.js?v=1"></script>
-<script defer src="/junto-tv.js?v=windows-tv-spotify-shell-4"></script>
+<script defer src="/junto-tv-mobile.js?v=video-only-mobile-20261211"></script>
+<script defer src="/junto-tv.js?v=tv-video-only-classic-room-20261211"></script>
 <script defer src="/chat-resize.js?v=y2k-resize-1"></script>
 <script defer src="/community-social.js?v=1"></script>
 <script defer src="/community-classics-profile.js?v=1"></script>

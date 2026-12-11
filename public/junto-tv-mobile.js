@@ -5,8 +5,7 @@
     const media=window.matchMedia("(max-width: 760px), (max-height: 520px) and (pointer: coarse)");
     const dialog=overlay.querySelector(".jf-tv-window"),inner=overlay.querySelector(".jf-tv-inner");
     const screen=overlay.querySelector(".jf-tv-screen");
-    const chat=document.getElementById("jfChatWindow"),launcher=document.getElementById("jfChatLauncher");
-    let active=false,mounted=false,anchors=[],options=null,wasHidden=true;
+    let active=false,mounted=false,anchors=[],options=null;
     function viewport(){
       if(!active||!mounted)return;
       const view=window.visualViewport;
@@ -24,17 +23,12 @@
         anchor.remove();
       }
       anchors=[];options.remove();options=null;
-      if(chat){chat.hidden=wasHidden;
-        launcher?.setAttribute("aria-expanded",String(!wasHidden));
-        launcher?.setAttribute("aria-label",wasHidden?"Abrir chat da sala":"Fechar chat da sala");
-        if(launcher)launcher.title=wasHidden?"Abrir chat da sala":"Fechar chat da sala";
-      }
       overlay.style.removeProperty("--jf-tv-visible-height");overlay.style.removeProperty("--jf-tv-visible-top");
     }
     function update(){
       if(!active||!media.matches){unmount();return;}
       if(!mounted){
-        mounted=true;wasHidden=chat?.hidden??true;
+        mounted=true;
         options=document.createElement("details");options.id="jfTvMobileOptions";
         const summary=document.createElement("summary");summary.textContent="Controles e fonte do vídeo";
         options.appendChild(summary);
@@ -48,18 +42,10 @@
           anchors.push([node,anchor]);controls.appendChild(node);
         }
         overlay.classList.add("jf-tv-mobile");
-        if(chat){
-          chat.hidden=false;launcher?.setAttribute("aria-expanded","true");
-          launcher?.setAttribute("aria-label","Fechar chat da sala");
-          if(launcher){launcher.title="Fechar chat da sala";launcher.classList.remove("has-unread");}
-          const log=document.getElementById("jfChatLog");if(log)log.scrollTop=log.scrollHeight;
-          // Showing messages must not focus the input or summon the keyboard.
-        }
       }
       viewport();
     }
     media.addEventListener("change",update);
-    chat?.addEventListener("focusin",()=>{if(mounted&&options)options.open=false;});
     window.visualViewport?.addEventListener("resize",viewport);
     window.visualViewport?.addEventListener("scroll",viewport);
     window.addEventListener("resize",viewport);

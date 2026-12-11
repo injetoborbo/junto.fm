@@ -47,7 +47,7 @@ test("Spotify login stores a validated return route and callback uses it on succ
   assert.match(server, /spotifyReturnLocation\(pending\.returnTo, "connected"\)/);
   assert.match(index, /const returnTo=location\.pathname\+location\.search\+location\.hash/);
   assert.match(index, /\/spotify\/login\?returnTo="\+encodeURIComponent\(returnTo\)/);
-  assert.match(index, /sessionStorage\.setItem\("jfOpenTvAfterJoin","1"\)/);
+  assert.doesNotMatch(index, /jfOpenTvAfterJoin/, "Spotify OAuth must return to the classic room without reopening Junto.TV");
   assert.match(index, /const hasRoomDeepLink=Boolean\(pendingDeepLink\)/);
   assert.match(index, /socket\.connected&&!hasRoomDeepLink/);
   assert.match(index, /if\(socket\.connected\)handleDeepLink\(\)/);

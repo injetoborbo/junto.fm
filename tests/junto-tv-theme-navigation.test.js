@@ -8,6 +8,7 @@ const tv=fs.readFileSync(path.join(__dirname,"../public/junto-tv.js"),"utf8");
 const rooms=fs.readFileSync(path.join(__dirname,"../public/quartos.js"),"utf8");
 const roomHtml=fs.readFileSync(path.join(__dirname,"../public/quartos.html"),"utf8");
 const index=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
+const wardrobe=fs.readFileSync(path.join(__dirname,"../public/wardrobe.js"),"utf8");
 const feedCss=fs.readFileSync(path.join(__dirname,"../public/feed.css"),"utf8");
 const feedHtml=fs.readFileSync(path.join(__dirname,"../public/feed.html"),"utf8");
 
@@ -36,10 +37,30 @@ test("TV navigation opens same-origin pages without creating a stuck browser-his
   assert.match(tv,/jfTvSubpageFrame/);
 });
 
-test("A room created or joined in the TV subpage is promoted to the top-level room app",()=>{
-  assert.match(index,/window\.parent!==window\).*?jf-tv-child-room-joined/s);
-  assert.match(index,/postMessage\(\{type:"jf-tv-child-room-joined",room:joinedRoom\}/);
-  assert.match(tv,/sessionStorage\.setItem\("jfOpenTvAfterJoin","1"\)/);
+test("Creating or joining a room keeps the classic room screen as the default",()=>{
+  assert.match(index,/<div class="jf-player-layout">/);
+  assert.match(index,/id="jfMiniDj"/);
+  assert.doesNotMatch(index,/jfOpenTvAfterJoin/);
+  assert.doesNotMatch(tv,/jfOpenTvAfterJoin|jfTvReturnToRoomScreen/);
+  assert.doesNotMatch(tv,/body\.jf-tv-open \.jf-player-layout\{display:none!important\}/);
+  assert.match(tv,/#jfTvOverlay \.jf-tv-chat-side,#jfTvOverlay \.jf-tv-bottom-player,#jfTvOverlay \.jf-tv-spotify-controls\{display:none!important\}/);
+  assert.match(tv,/function openTv\(\)[\s\S]*?placeAdvancedControls\(\);syncTvProfile\(\);mobileLayout\?\.open\(\)/);
+  assert.doesNotMatch(tv,/function openTv\(\)[\s\S]*?placeChatInTv\(\)|function openTv\(\)[\s\S]*?placeMusicInTv\(\)/);
+});
+
+test("3D character materials are normalized without replacing source GLBs",()=>{
+  assert.match(wardrobe,/function tuneCharacterMaterials\(root\)/);
+  assert.match(wardrobe,/material\.map\.colorSpace=THREE\.SRGBColorSpace/);
+  assert.match(wardrobe,/material\.emissiveMap\.colorSpace=THREE\.SRGBColorSpace/);
+  assert.match(wardrobe,/material\.metalness=Math\.min\(material\.metalness,\.08\)/);
+  assert.match(wardrobe,/material\.roughness=Math\.max\(material\.roughness,\.62\)/);
+  assert.match(index,/const tuneDjMaterials=object=>object\.traverse/);
+  assert.match(index,/tuneDjMaterials\(model\)/);
+});
+
+test("Mobile Junto.TV layout does not expose or move the room chat",()=>{
+  const mobile=fs.readFileSync(path.join(__dirname,"../public/junto-tv-mobile.js"),"utf8");
+  assert.doesNotMatch(mobile,/jfChatWindow|jfChatLauncher/);
 });
 
 test("Quartos return action exits the embedded page to the active room view",()=>{
