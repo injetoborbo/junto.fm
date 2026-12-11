@@ -190,6 +190,12 @@
     "@media(max-width:1000px){#jfTvOverlay .jf-tv-bottom-player{grid-template-columns:minmax(145px,220px) minmax(0,1fr) minmax(160px,220px)!important;gap:7px!important;padding:6px 8px!important}#jfTvOverlay .jf-tv-music-dock .jf-kodoku-skip-bar{gap:5px!important}#jfTvOverlay .jf-tv-music-dock .jf-kodoku-skip-bar .small{font-size:9px!important}}",
     "@media(max-width:700px){#jfTvOverlay .jf-tv-bottom-player{grid-template-columns:minmax(0,1fr) minmax(125px,42%)!important;grid-template-rows:1fr!important;gap:6px!important;min-height:76px!important;max-height:84px!important;padding:5px!important}#jfTvOverlay .jf-tv-player-ident{grid-column:1;grid-row:1;grid-template-columns:34px minmax(0,1fr) 42px!important;gap:5px!important}#jfTvOverlay .jf-tv-equalizer{width:32px!important;height:38px!important;flex-basis:32px!important}#jfTvOverlay .jf-tv-dj-dock,#jfTvOverlay #jfTvDjDock #jfMiniDj:not([hidden]){width:42px!important;height:42px!important;min-width:42px!important}#jfTvOverlay #jfTvDjDock .jf-dj-stage{width:40px!important;height:40px!important;min-height:40px!important;flex-basis:40px!important}#jfTvOverlay .jf-tv-music-dock{grid-column:2;grid-row:1;max-height:70px!important}#jfTvOverlay .jf-tv-music-dock .track-times{display:none!important}#jfTvOverlay .jf-tv-music-dock .jf-kodoku-skip-bar{grid-column:1/3;grid-row:2;justify-content:flex-start!important}#jfTvOverlay .jf-tv-spotify-dock{display:none!important}}"
   ].join("\n");
+  style.textContent += `
+#jfTvOverlay .jf-tv-workspace{grid-template-columns:185px minmax(0,1fr)!important}
+#jfTvOverlay .jf-tv-chat-side,#jfTvOverlay .jf-tv-bottom-player{display:none!important}
+@media(max-width:900px){#jfTvOverlay .jf-tv-workspace{grid-template-columns:155px minmax(0,1fr)!important}}
+@media(max-width:540px){#jfTvOverlay .jf-tv-workspace{display:flex!important;flex-direction:column!important}}
+`;
   document.head.appendChild(style);
 
   // Botão estático ao lado do tomate, banana 3D e disco no dock do player.
@@ -282,8 +288,7 @@
     if(event.data.type==="jf-tv-child-room-joined"){
       const nextRoom=String(event.data.room||"");
       if(!/^[a-zA-Z0-9_-]{1,40}$/.test(nextRoom))return;
-      // A room joined from the embedded page belongs in the top-level app, not in a nested TV iframe.
-      try{sessionStorage.setItem("jfOpenTvAfterJoin","1");}catch(_){}
+      // The destination room opens in the classic room screen; Junto.TV stays opt-in.
       closeTvSubpage({restoreHistory:false});
       location.replace("/"+encodeURIComponent(nextRoom));
     }
@@ -602,12 +607,11 @@
     if(["/","/quartos","/feed","/mural","/comunidades"].includes(url.pathname)){
       event.preventDefault();openTvSubpage(url,anchor.textContent.trim());return;
     }
-    try{sessionStorage.setItem("jfTvReturnToRoomScreen","1");}catch(_){}
   }));
   overlay.addEventListener("click",event=>{if(event.target===overlay)closeTv();});
   function openTv(){
     if(!joined)return;
-    opened=true;overlay.hidden=false;overlay.classList?.toggle?.("jf-tv-minimized",false);overlay.classList?.toggle?.("jf-tv-windowed",false);document.body.classList?.add?.("jf-tv-open");placeAdvancedControls();syncTvProfile();placeChatInTv();placeMusicInTv();mobileLayout?.open();renderTvPeople();updateUi();
+    opened=true;overlay.hidden=false;overlay.classList?.toggle?.("jf-tv-minimized",false);overlay.classList?.toggle?.("jf-tv-windowed",false);document.body.classList?.add?.("jf-tv-open");placeAdvancedControls();syncTvProfile();mobileLayout?.open();renderTvPeople();updateUi();
     socket.emit("tv:request-state");
     if(state?.mode==="youtube")void ensureYoutube();
     if(state?.mode==="link")linkPlayer?.apply(state);
@@ -1296,12 +1300,7 @@
     }
   });
   socket.on("tv:error",data=>{status(data?.message||"Falha na TV.");});
-  socket.on("joined-room",data=>{joined=true;room=data.room;ownerId=data.ownerId||null;state=null;viewerRequested=false;youtubeQueue=[];updateUi();
-    let reopen=false;try{reopen=sessionStorage.getItem("jfOpenTvAfterJoin")==="1"||sessionStorage.getItem("jfTvReturnToRoomScreen")==="1";sessionStorage.removeItem("jfOpenTvAfterJoin");sessionStorage.removeItem("jfTvReturnToRoomScreen");}catch(_){}
-    if(reopen)requestAnimationFrame(openTv);
-  });
-  // The room socket may join before this deferred script attaches its event listeners.
-  if(joined){let reopen=false;try{reopen=sessionStorage.getItem("jfOpenTvAfterJoin")==="1"||sessionStorage.getItem("jfTvReturnToRoomScreen")==="1";sessionStorage.removeItem("jfOpenTvAfterJoin");sessionStorage.removeItem("jfTvReturnToRoomScreen");}catch(_){}if(reopen)requestAnimationFrame(openTv);}
+  socket.on("joined-room",data=>{joined=true;room=data.room;ownerId=data.ownerId||null;state=null;viewerRequested=false;youtubeQueue=[];updateUi();});
   socket.on("peer-joined",renderTvPeople);
   socket.on("peer-left",renderTvPeople);
   socket.on("profile-update",renderTvPeople);
