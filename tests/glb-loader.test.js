@@ -13,32 +13,19 @@ const arena=read("public/simios-arena.js");
 const rooms=read("public/quartos-3d.js");
 const roomsHtml=read("public/quartos.html");
 
-test("shared GLB loader fetches same-origin binaries without stale cache and validates GLB headers",()=>{
-  assert.match(helper,/fetch\(url,\{method:"GET",credentials:"same-origin",cache:"no-cache"/);
-  assert.match(helper,/response\.ok/);
-  assert.match(helper,/0x46546c67/);
-  assert.match(helper,/declaredLength!==bytes\.byteLength/);
-  assert.match(helper,/loader\.parseAsync\(bytes,basePath\)/);
+test("shared GLB loader delegates to the native Three.js GLTFLoader pipeline",()=>{
+  assert.match(helper,/return loader\.loadAsync\(url\)/);
+  assert.doesNotMatch(helper,/fetch\(|parseAsync\(|DataView|SRGBColorSpace|metalness|roughness/);
 });
 
-test("base monkey gets a scoped matte PBR response while its embedded color map is preserved",()=>{
-  assert.match(helper,/const isBaseMonkey=new URL\(url,location\.href\)\.pathname==="\/macaco\.glb"/);
-  assert.match(helper,/if\(isBaseMonkey&&material\.map\)/);
-  assert.match(helper,/material\.metalness=Math\.min\(material\.metalness,\.08\)/);
-  assert.match(helper,/material\.roughness=Math\.max\(material\.roughness,\.62\)/);
-  assert.match(helper,/texture\.colorSpace=THREE\.SRGBColorSpace/);
-  assert.doesNotMatch(helper,/material\.map\s*=\s*null|material\.color\.set/);
-  assert.doesNotMatch(wardrobe,/function tuneCharacterMaterials\(/);
-});
-
-test("wardrobe base monkey and clothing GLBs use the shared direct-fetch parser",()=>{
+test("wardrobe base monkey and clothing GLBs use the shared native GLTFLoader wrapper",()=>{
   assert.match(wardrobe,/loadGLB\("\/macaco\.glb"\)/);
   assert.match(wardrobe,/loadGLB\(url\)/);
   assert.match(wardrobe,/loadGLB\(ASSETS\[name\],\{loader\}\)/);
 });
 
 test("all avatar surfaces import the same cache-busted wardrobe module",()=>{
-  const v="macaco-material-tune-20261211";
+  const v="native-gltf-restore-20261211";
   assert.ok(player.includes('/wardrobe.js?v='+v));
   assert.ok(player.includes('/dance-floor.js?v='+v));
   assert.ok(player.includes('/simios-arena.js?v='+v));
@@ -49,10 +36,10 @@ test("all avatar surfaces import the same cache-busted wardrobe module",()=>{
   assert.ok(wardrobe.includes('glb-loader.js?v='+v));
 });
 
-test("mini-player and banana models use the shared direct-fetch parser without changing their authored PBR values",()=>{
+test("mini-player and banana models use the shared native GLTFLoader wrapper and preserve their authored materials",()=>{
   assert.match(player,/loadGLB\(djModelPath,\{loader\}\)/);
   assert.match(player,/loadGLB\("\/macaco\.glb"\)/);
   assert.match(banana,/loadGLB\("\/banana\/barriovazil\.glb",\{loader\}\)/);
   assert.match(banana,/loadGLB\("\/banana\/bananalowpoly\.glb",\{loader\}\)/);
-  assert.match(banana,/glb-loader\.js\?v=macaco-material-tune-20261211/);
+  assert.match(banana,/glb-loader\.js\?v=native-gltf-restore-20261211/);
 });
