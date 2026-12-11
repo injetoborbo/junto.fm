@@ -3,7 +3,7 @@ import {skinWardrobeShirt} from "./skin-wardrobe-shirt.mjs?v=2";
 /* Guarda-roupa 3D público. Cada participante possui seu próprio macaco. */
 import * as THREE from "https://esm.sh/three@0.170.0";
 import {GLTFLoader} from "https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js";
-import {loadGLB} from "./glb-loader.js?v=macaco-material-tune-20261211";
+import {loadGLB} from "./glb-loader.js?v=native-gltf-restore-20261211";
 import {FBXLoader} from "https://esm.sh/three@0.170.0/examples/jsm/loaders/FBXLoader.js";
 import {clone as cloneSkeleton} from "https://esm.sh/three@0.170.0/examples/jsm/utils/SkeletonUtils.js";
 
