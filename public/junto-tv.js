@@ -604,7 +604,6 @@ html[data-jf-theme] #jfTvOverlay .jf-tv-request-panel>button{
   border:1px solid var(--jf-ui-button-border,var(--jf-ui-border))!important;
 }
 html[data-jf-theme] #jfTvOverlay .jf-tv-request-panel>button{font-weight:700!important}
-html[data-jf-theme] #jfTvOverlay .jf-tv-toolbar-search{display:none!important}
 @media(max-width:700px){
   html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-details-content{max-height:44dvh!important;padding:7px!important}
   html[data-jf-theme] #jfTvOverlay .jf-tv-tools{padding:7px!important}
