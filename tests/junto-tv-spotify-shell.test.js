@@ -9,13 +9,14 @@ const shell=fs.readFileSync(path.join(__dirname,"../public/windows-xp-shell.css"
 const theme=fs.readFileSync(path.join(__dirname,"../public/theme-bridge.js"),"utf8");
 const index=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
 
-test("Junto.TV places Spotify, track name and the 3D DJ in the bottom player",()=>{
+test("Junto.TV is video-only and leaves music, Spotify and the 3D DJ in the classic room",()=>{
   assert.equal((tv.match(/id="jfTvSpotifyControls"/g)||[]).length,1);
-  assert.match(tv,/const tvSpotifyNode=\$\("jfDjSpotifyOptions"\)/);
-  assert.match(tv,/spotifyDock\.appendChild\(tvSpotifyNode\)/);
-  assert.match(tv,/id="jfTvSpotifyDock"/);
-  assert.match(tv,/\$\("jfTvNowPlaying"\)\.appendChild\(tvTrackTitle\)/);
-  assert.match(tv,/jfTvDjDock.*jfMiniDj/s);
+  assert.match(tv,/#jfTvOverlay \.jf-tv-chat-side,#jfTvOverlay \.jf-tv-bottom-player\{display:none!important\}/);
+  assert.match(tv,/#jfTvOverlay \.jf-tv-spotify-controls\{display:none!important\}/);
+  assert.match(index,/<div class="jf-player-layout">/);
+  assert.match(index,/id="jfMiniDj"/);
+  const openTv=tv.slice(tv.indexOf("function openTv()"),tv.indexOf("launch.onclick=openTv"));
+  assert.doesNotMatch(openTv,/placeChatInTv\(\)|placeMusicInTv\(\)|jfTvDjDock/);
   assert.match(tv,/restoreAudioToolsFromDetails\(\)/);
   assert.match(tv,/className="jf-tv-advanced-details"/);
   assert.match(tv,/placeAdvancedControls\(\)/);
@@ -40,15 +41,15 @@ test("Junto.TV places Spotify, track name and the 3D DJ in the bottom player",()
   assert.match(index,/Desconectar Spotify/);
   assert.match(index,/theme-bridge\.js\?v=3/);
   assert.match(index,/windows-xp-shell\.css\?v=windows-xp-shell-7/);
-  assert.match(index,/junto-tv\.js\?v=windows-tv-spotify-shell-4/);
+  assert.match(index,/junto-tv\.js\?v=tv-video-only-classic-room-20261211/);
   assert.match(index,/Sem música no momento/);
   assert.match(index,/Conecte o Spotify para mostrar a faixa atual/);
 });
 
-test("Connecting Spotify from Junto.TV reopens the TV after OAuth returns to the room",()=>{
-  assert.match(index,/sessionStorage\.setItem\("jfOpenTvAfterJoin","1"\)/);
-  assert.match(tv,/sessionStorage\.getItem\("jfOpenTvAfterJoin"\)==="1"/);
-  assert.match(tv,/if\(reopen\)requestAnimationFrame\(openTv\)/);
+test("Connecting Spotify returns to the classic room without reopening Junto.TV",()=>{
+  assert.match(index,/\/spotify\/login\?returnTo="\+encodeURIComponent\(returnTo\)/);
+  assert.doesNotMatch(index,/jfOpenTvAfterJoin/);
+  assert.doesNotMatch(tv,/jfOpenTvAfterJoin|jfTvReturnToRoomScreen/);
 });
 
 test("Windows XP Junto.TV shell uses blue-neutral surfaces instead of its old olive palette",()=>{
