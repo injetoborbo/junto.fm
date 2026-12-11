@@ -43,7 +43,7 @@ test("Creating or joining a room keeps the classic room screen as the default",(
   assert.doesNotMatch(index,/jfOpenTvAfterJoin/);
   assert.doesNotMatch(tv,/jfOpenTvAfterJoin|jfTvReturnToRoomScreen/);
   assert.doesNotMatch(tv,/body\.jf-tv-open \.jf-player-layout\{display:none!important\}/);
-  assert.match(tv,/#jfTvOverlay \.jf-tv-chat-side,#jfTvOverlay \.jf-tv-bottom-player\{display:none!important\}/);
+  assert.match(tv,/#jfTvOverlay \.jf-tv-chat-side,#jfTvOverlay \.jf-tv-bottom-player,#jfTvOverlay \.jf-tv-spotify-controls\{display:none!important\}/);
   assert.match(tv,/function openTv\(\)[\s\S]*?placeAdvancedControls\(\);syncTvProfile\(\);mobileLayout\?\.open\(\)/);
   assert.doesNotMatch(tv,/function openTv\(\)[\s\S]*?placeChatInTv\(\)|function openTv\(\)[\s\S]*?placeMusicInTv\(\)/);
 });
