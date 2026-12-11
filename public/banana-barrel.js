@@ -41,7 +41,7 @@ try{
  await import("/asset-cache.js");
  THREE=await import("https://esm.sh/three@0.170.0");
  const {GLTFLoader}=await import("https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js");
- const {loadGLB}=await import("/glb-loader.js?v=macaco-material-tune-20261211");
+ const {loadGLB}=await import("/glb-loader.js?v=native-gltf-restore-20261211");
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.01,100);
  camera.position.set(2.2,2.0,3.8);camera.lookAt(0,.35,0);
  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});
