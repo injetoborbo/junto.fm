@@ -20,23 +20,23 @@ function setup(matches=true,hidden=true){
  vm.runInNewContext(source,{window,document});
  return{layout:window.JfTvMobile.create(overlay),overlay,dialog,inner,screen,chat,launcher,media,viewport,before,after,log};
 }
-test("Mobile separa vídeo/chat sem recriar os nós nem focar o campo",()=>{
- const a=setup();a.screen.playbackPosition=48;a.chat.draft='minha mensagem';
- a.layout.open();assert.equal(a.screen.parentNode,a.inner);assert.equal(a.chat.hidden,false);assert.equal(a.log.scrollTop,200);
+test("Mobile organiza apenas os controles de vídeo e preserva o chat da sala",()=>{
+ const a=setup();a.screen.playbackPosition=48;a.chat.draft='minha mensagem';const chatParent=a.chat.parentNode;
+ a.layout.open();assert.equal(a.screen.parentNode,a.inner);assert.equal(a.chat.hidden,true);assert.equal(a.chat.parentNode,chatParent);assert.equal(a.log.scrollTop,undefined);
  assert.equal(a.before.parentNode.parentNode.id,'jfTvMobileOptions');assert.equal(a.before.parentNode.parentNode.open,undefined);
- assert.equal(a.launcher.attrs['aria-expanded'],'true');assert.equal(a.screen.playbackPosition,48);assert.equal(a.chat.draft,'minha mensagem');
+ assert.equal(a.launcher.attrs['aria-expanded'],undefined);assert.equal(a.screen.playbackPosition,48);assert.equal(a.chat.draft,'minha mensagem');
 });
 test("Fechar/restaurar repetidamente preserva ordem, reprodução, rascunho e chat anterior",()=>{
  const a=setup();for(let i=0;i<3;i++){a.layout.open();a.layout.close();assert.deepEqual(a.inner.children,[a.before,a.screen,a.after]);assert.equal(a.inner.parentNode,a.dialog);assert.equal(a.chat.hidden,true);assert.equal(a.dialog.children.length,3);}
  const b=setup(true,false);b.layout.open();b.layout.close();assert.equal(b.chat.hidden,false);
 });
-test("Teclado reduz altura visível e focar o chat recolhe controles",()=>{
+test("Viewport móvel acompanha o teclado sem alterar o chat da sala",()=>{
  const a=setup();a.layout.open();const options=a.before.parentNode.parentNode;options.open=true;
- a.chat.events.focusin();assert.equal(options.open,false);
  a.viewport.height=380;a.viewport.offsetTop=25;a.viewport.events.resize();
+ assert.equal(options.open,true);
  assert.equal(a.overlay.props['--jf-tv-visible-height'],'380px');assert.equal(a.overlay.props['--jf-tv-visible-top'],'25px');
  a.viewport.scale=2;a.viewport.height=190;a.viewport.events.resize();assert.equal(a.overlay.props['--jf-tv-visible-height'],'380px');
- a.layout.close();assert.equal(a.overlay.props['--jf-tv-visible-height'],undefined);
+ a.layout.close();assert.equal(a.overlay.props['--jf-tv-visible-height'],undefined);assert.equal(a.chat.hidden,true);
 });
 test("Desktop não muda; rotação/troca de breakpoint monta e desmonta o painel",()=>{
  const a=setup(false);a.layout.open();assert.equal(a.screen.parentNode,a.inner);assert.equal(a.chat.hidden,true);
