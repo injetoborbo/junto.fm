@@ -50,7 +50,7 @@ test("Content Security Policy pins current inline scripts and denies arbitrary s
   assert.match(server, /https:\/\/cdn\.jsdelivr\.net/);
   assert.match(server, /https:\/\/www\.youtube\.com/);
   assert.match(server, /'unsafe-hashes'/);
-  assert.equal((server.match(/'sha256-[A-Za-z0-9+/]+=*'/g) || []).length, 5);
+  assert.equal((server.match(/'sha256-[A-Za-z0-9+/]+=*'/g) || []).length, 4);
   assert.doesNotMatch(server, /script-src[^\n]*unsafe-inline/);
   assert.match(server, /object-src 'none'/);
   assert.match(server, /frame-ancestors 'self'/);
