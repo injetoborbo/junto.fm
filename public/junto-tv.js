@@ -220,7 +220,6 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-inner-win
 }
 html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-app-window-controls .jf-tv-close,
 html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay #jfTvWindowClose{background:var(--jf-ui-button);color:var(--jf-ui-button-text)}
-html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-app-menubar{display:none!important}
 html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-toolbar{
   grid-row:3;display:flex!important;align-items:center;gap:4px;min-width:0;overflow-x:auto;overflow-y:hidden;
   padding:4px 6px;border-bottom:1px solid var(--jf-ui-border,var(--jf-secondary));
@@ -417,7 +416,6 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-subpage[h
     width:100vw!important;height:100dvh!important;max-height:100dvh!important;border:0!important;border-radius:0!important;
     grid-template-rows:32px 0 38px minmax(0,1fr) 82px!important;
   }
-  html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-app-menubar{display:none!important}
   html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-toolbar{grid-row:2;display:flex;min-height:38px;padding:3px 5px}
   html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-toolbar a,
   html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-toolbar button,
