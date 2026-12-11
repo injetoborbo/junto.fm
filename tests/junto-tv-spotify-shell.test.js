@@ -67,7 +67,7 @@ test("Junto.TV session actions and status bar use theme tokens without duplicati
 
 test("Junto.TV settings are collapsed by default, themed, and no longer show the search placeholder",()=>{
   assert.doesNotMatch(tv,/jf-tv-toolbar-search|Buscar no Junto\.fm/);
-  assert.match(tv,/tvAdvancedSummary\.textContent=expanded\?"Ocultar configurações de vídeo":"Configurações de vídeo"/);
+  assert.match(tv,/tvAdvancedSummary\.textContent=expanded\?"Fechar configurações de vídeo":"Configurações de vídeo"/);
   assert.match(tv,/tvAdvancedBody\.hidden=true/);
   assert.match(tv,/tvAdvancedBody\.appendChild\(tvAdvancedHint\)/);
   assert.match(tv,/tvAdvancedSummary\.addEventListener\("click",\(\)=>setTvAdvancedOpen\(tvAdvancedBody\.hidden\)\)/);
@@ -97,4 +97,13 @@ test("The same settings button opens and closes the panel with explicit hidden s
   assert.match(tv,/tvAdvancedBody\.hidden=!expanded/);
   assert.match(tv,/tvAdvancedSummary\.textContent=expanded\?"Ocultar configurações de vídeo":"Configurações de vídeo"/);
   assert.match(tv,/jf-tv-advanced-details-content\[hidden\]\{display:none!important\}/);
+});
+
+test("Settings popover is anchored outside the clipped video scroller",()=>{
+  assert.match(tv,/const tvAdvancedInner=overlay\.querySelector\("\.jf-tv-main-window"\)/);
+  assert.match(tv,/tvAdvancedInner\.appendChild\(tvAdvancedDetails\)/);
+  assert.match(tv,/event\?\.stopPropagation\?\.\(\)/);
+  assert.match(tv,/\.jf-tv-advanced-details-content:not\(\[hidden\]\)\{display:grid!important\}/);
+  assert.match(shell,/\.jf-tv-advanced-details-content:not\(\[hidden\]\)\{display:grid!important\}/);
+  assert.match(index,/junto-tv\.js\?v=settings-popover-20261211-1/);
 });
