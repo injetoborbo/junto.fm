@@ -43,6 +43,21 @@ jobs:
           git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
       - name: Install exact updated lockfile
         run: npm ci --ignore-scripts
+      - name: Install isolated integration-test dependencies
+        run: npm install --no-save --package-lock=false --ignore-scripts @electric-sql/pglite socket.io-client
+      - name: Build compressed public assets
+        run: npm run build
+      - name: Run room and security regression tests
+        run: npm run test:rooms
+        env:
+          PGLITE_TEST_MODULE: ${{ github.workspace }}/node_modules/@electric-sql/pglite
+          SOCKET_CLIENT_TEST_MODULE: ${{ github.workspace }}/node_modules/socket.io-client
+      - name: Run Junto.TV regression tests
+        run: npm run test:tv
+      - name: Run community and direct-message regression tests
+        run: npm run test:community
+      - name: Run avatar and UI lifecycle tests
+        run: node --test tests/avatar-setup.test.js tests/ui-lifecycle.test.js
       - name: Audit dependency tree
         id: audit
         shell: bash
