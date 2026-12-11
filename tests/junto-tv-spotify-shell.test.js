@@ -73,6 +73,7 @@ test("Junto.TV settings are collapsed by default, themed, and no longer show the
   assert.match(tv,/tvAdvancedDetails\.addEventListener\("toggle",syncTvAdvancedSummary\)/);
   assert.match(tv,/var\(--jf-ui-text,var\(--ink\)\)/);
   assert.match(tv,/var\(--jf-ui-muted,var\(--muted\)\)/);
+  assert.match(tv,/\.jf-tv-tools\[hidden\],[\s\S]*?display:none!important/);
   assert.match(tv,/jf-tv-advanced-details\[open\] \.jf-tv-advanced-details-content\{display:grid!important\}/);
   assert.match(index,/windows-xp-shell\.css\?v=windows-xp-shell-8/);
   assert.match(index,/junto-tv\.js\?v=clean-video-controls-20261211-1/);
