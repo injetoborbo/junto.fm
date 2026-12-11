@@ -162,12 +162,11 @@ test("Se navegador bloquear autoplay, exibir botão de som sem perder sincroniza
 });
 
 
-test("Chat permanece no diálogo ao abrir e volta ao pai original ao fechar",()=>{
+test("Abrir e fechar Junto.TV preserva o chat na tela clássica da sala",()=>{
  const app=setup();app.room();
  const chat=app.elements.get("jfChatWindow"), original=chat.parentNode;
  app.elements.get("jfTvLaunch").onclick();
- assert.notEqual(chat.parentNode,original);
- assert.equal(chat.parentNode,app.elements.get("jfTvTitle").closest());
+ assert.equal(chat.parentNode,original);
  app.elements.get("jfTvClose").onclick();assert.equal(chat.parentNode,original);
 });
 test("Selo e launcher acompanham YouTube pausado, play e fim",async()=>{
