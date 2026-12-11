@@ -479,7 +479,7 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
 html[data-jf-theme] #jfTvOverlay .jf-tv-window{
   grid-template-rows:34px 26px 40px minmax(0,1fr) 0px!important;
 }
-html[data-jf-theme] #jfTvOverlay .jf-tv-window>.jf-tv-bottom-player{display:none!important;height:0!important;min-height:0!important;max-height:0!important}
+html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window>.jf-tv-bottom-player,html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-window>.jf-tv-bottom-player{display:none!important;height:0!important;min-height:0!important;max-height:0!important}
 html[data-jf-theme] #jfTvOverlay .jf-tv-inner{
   display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;
   min-width:0!important;min-height:0!important;height:100%!important;overflow:auto!important;
