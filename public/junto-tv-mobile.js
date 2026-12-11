@@ -46,7 +46,6 @@
       viewport();
     }
     media.addEventListener("change",update);
-    chat?.addEventListener("focusin",()=>{if(mounted&&options)options.open=false;});
     window.visualViewport?.addEventListener("resize",viewport);
     window.visualViewport?.addEventListener("scroll",viewport);
     window.addEventListener("resize",viewport);
