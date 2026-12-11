@@ -13,7 +13,7 @@ test("direct messages are persistent and restricted to authenticated friends",()
   assert.match(source,/areFriends\(account\.id,peerId\)/);
   assert.match(source,/Vocês precisam ser amigos para conversar/);
   assert.match(source,/body\.length>2000/);
-  assert.match(source,/old\.length>=8/);
+  assert.match(source,/old\.length>=MESSAGE_WINDOW_MAX/);
   assert.match(source,/UPDATE junto_dm_messages SET read_at=NOW\(\)/);
   assert.match(source,/LIMIT 80/);
   assert.match(source,/LIMIT 150/);
