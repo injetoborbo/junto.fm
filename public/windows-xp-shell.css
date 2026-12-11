@@ -441,7 +441,6 @@ html[data-jf-theme="classic"] #jfTvOverlay.jf-tv-minimized .jf-tv-window{
   height:33px!important;max-height:33px!important;grid-template-rows:33px 0 0 0 0!important;
   box-shadow:0 3px 12px #0005!important
 }
-html[data-jf-theme="classic"] #jfTvOverlay.jf-tv-minimized .jf-app-menubar,
 html[data-jf-theme="classic"] #jfTvOverlay.jf-tv-minimized .jf-tv-toolbar,
 html[data-jf-theme="classic"] #jfTvOverlay.jf-tv-minimized .jf-tv-workspace,
 html[data-jf-theme="classic"] #jfTvOverlay.jf-tv-minimized .jf-tv-bottom-player{display:none!important}
