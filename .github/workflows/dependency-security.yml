@@ -47,6 +47,8 @@ jobs:
         run: npm install --no-save --package-lock=false --ignore-scripts @electric-sql/pglite socket.io-client
       - name: Build compressed public assets
         run: npm run build
+      - name: Inspect original GLB material metadata
+        run: node scripts/inspect-glb-materials.js
       - name: Run room and security regression tests
         run: npm run test:rooms
         env:
