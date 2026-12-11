@@ -191,7 +191,6 @@ html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-toolbar-current{
   border-color:#8baac7;background:linear-gradient(#eff7ff,#c7dff5);
   color:#174b84;box-shadow:inset 1px 1px #fff,0 1px 2px #7893aa;font-weight:900
 }
-html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-toolbar-search{
   display:flex;align-items:center;flex:0 0 230px;height:33px;margin-left:auto;padding:0 10px;
   border:1px solid #a7b4bd;border-radius:18px;color:#77858c;background:#fff;
   box-shadow:inset 1px 1px #d4d4d4;font:12px Tahoma,Verdana,Arial,sans-serif
@@ -459,7 +458,6 @@ html[data-jf-theme="classic"] #jfTvOverlay.jf-tv-minimized .jf-tv-workspace,
 html[data-jf-theme="classic"] #jfTvOverlay.jf-tv-minimized .jf-tv-bottom-player{display:none!important}
 @media(max-width:1100px){
   html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-workspace{grid-template-columns:190px minmax(0,1fr) 310px}
-  html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-toolbar-search{display:none}
   html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-toolbar a,html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-toolbar button,html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-toolbar-current{padding:5px 7px}
 }
 @media(max-width:850px){
@@ -561,4 +559,51 @@ html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-window>.jf-tv-bottom-player{
   html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-window>.jf-tv-bottom-player{height:76px!important;min-height:76px!important;max-height:76px!important}
   html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-inner{overflow:auto!important}
   html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-screen{min-height:160px!important}
+}
+
+
+/* Junto.TV clean settings drawer and readable classic surfaces. */
+html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-advanced-details{
+  width:100%!important;border:1px solid #a6b5c4!important;border-radius:4px!important;
+  background:#f5f7fa!important;box-shadow:inset 1px 1px #fff,0 1px 2px #0002!important;
+}
+html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-advanced-details>summary{
+  min-height:38px!important;padding:8px 11px!important;
+  color:#203b55!important;background:linear-gradient(#fff,#e5edf5)!important;
+  border:0!important;font:700 12px Tahoma,Verdana,Arial,sans-serif!important;
+}
+html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-advanced-details-content{
+  max-height:min(48dvh,480px)!important;padding:10px!important;background:#f7f9fb!important;
+  border-top:1px solid #c2cfdb!important;
+}
+html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-tools{
+  padding:10px!important;border:1px solid #c0ccd7!important;border-radius:4px!important;
+  background:#eef2f6!important;color:#203b55!important;
+}
+html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-tools label,
+html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-request-panel label,
+html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-request-panel>strong{
+  color:#203b55!important;
+}
+html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-note,
+html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-status{
+  color:#4b6074!important;
+}
+html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-status{
+  background:#edf2f7!important;border:1px solid #c2cfdb!important;
+}
+html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-advanced-hint{color:#5b6d7e!important}
+html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-tools input::placeholder,
+html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-request-panel input::placeholder{color:#67798a!important;opacity:1!important}
+html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-recent button{
+  background:#fff!important;border-color:#b9c6d3!important;color:#203b55!important;
+}
+html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-tools input[type=url],
+html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-tools input[type=file],
+html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-request-panel input{
+  background:#fff!important;border-color:#aebdca!important;color:#1f3448!important;
+}
+@media(max-width:700px){
+  html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-advanced-details-content{max-height:44dvh!important;padding:7px!important}
+  html[data-jf-theme="classic"] #jfTvOverlay .jf-tv-tools{padding:7px!important}
 }

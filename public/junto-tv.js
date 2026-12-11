@@ -523,6 +523,95 @@ html[data-jf-theme] #jfTvOverlay .jf-tv-session-actions button:focus-visible{out
   html[data-jf-theme] #jfTvOverlay .jf-tv-tabs{min-height:30px!important}
 }
 
+html[data-jf-theme] #jfTvOverlay .jf-tv-inner{
+  background:var(--jf-ui-page,var(--jf-glow))!important;
+  color:var(--jf-ui-text,var(--ink))!important;
+}
+html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-details{
+  display:block!important;width:100%!important;min-width:0!important;margin:2px 0 0!important;
+  overflow:hidden;border:1px solid var(--jf-ui-border,var(--jf-secondary))!important;
+  border-radius:4px!important;background:var(--jf-ui-panel,var(--jf-ui-page))!important;
+  color:var(--jf-ui-text,var(--ink))!important;box-shadow:inset 0 1px color-mix(in srgb,var(--jf-ui-text) 10%,transparent)!important;
+}
+html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-details>summary{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
+  min-height:38px!important;padding:8px 11px!important;list-style:none!important;cursor:pointer!important;
+  background:var(--jf-ui-button,var(--jf-primary))!important;color:var(--jf-ui-button-text,#fff)!important;
+  border:0!important;font:700 12px var(--jf-font-family,Tahoma,Verdana,Arial,sans-serif)!important;
+}
+html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-details>summary::-webkit-details-marker{display:none!important}
+html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-details>summary::after{
+  content:"＋";display:grid;place-items:center;flex:0 0 20px;width:20px;height:20px;
+  border:1px solid color-mix(in srgb,var(--jf-ui-button-text,#fff) 40%,transparent);
+  border-radius:3px;font-size:13px;line-height:1;
+}
+html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-details[open]>summary{
+  border-bottom:1px solid var(--jf-ui-border,var(--jf-secondary))!important;
+}
+html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-details[open]>summary::after{content:"−"}
+html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-details-content{
+  display:none!important;gap:9px!important;max-height:min(48dvh,480px)!important;
+  overflow:auto!important;padding:10px!important;background:var(--jf-ui-panel,var(--jf-ui-page))!important;
+  color:var(--jf-ui-text,var(--ink))!important;
+}
+html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-details[open] .jf-tv-advanced-details-content{display:grid!important}
+html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-details>summary:focus-visible{
+  outline:2px solid var(--jf-secondary,var(--jf-ui-border))!important;outline-offset:-3px!important;
+}
+html[data-jf-theme] #jfTvOverlay .jf-tv-tools{
+  display:grid!important;gap:9px!important;min-width:0!important;padding:10px!important;
+  border:1px solid var(--jf-ui-border,var(--jf-secondary))!important;border-radius:4px!important;
+  background:var(--jf-ui-soft,var(--jf-ui-panel))!important;color:var(--jf-ui-text,var(--ink))!important;
+}
+html[data-jf-theme] #jfTvOverlay .jf-tv-tools[hidden],
+html[data-jf-theme] #jfTvOverlay .jf-tv-actions[hidden],
+html[data-jf-theme] #jfTvOverlay .jf-tv-request-panel[hidden]{display:none!important}
+html[data-jf-theme] #jfTvOverlay .jf-tv-tools label,
+html[data-jf-theme] #jfTvOverlay .jf-tv-request-panel label{
+  color:var(--jf-ui-text,var(--ink))!important;font:700 11px/1.4 var(--jf-font-family,Tahoma,Verdana,Arial,sans-serif)!important;
+}
+html[data-jf-theme] #jfTvOverlay .jf-tv-request-panel{
+  border:1px solid var(--jf-ui-border,var(--jf-secondary))!important;border-radius:4px!important;
+  background:var(--jf-ui-soft,var(--jf-ui-panel))!important;color:var(--jf-ui-text,var(--ink))!important;
+}
+html[data-jf-theme] #jfTvOverlay .jf-tv-request-panel>strong{color:var(--jf-ui-text,var(--ink))!important}
+html[data-jf-theme] #jfTvOverlay .jf-tv-recent button,
+html[data-jf-theme] #jfTvOverlay .jf-tv-queue-item{
+  background:var(--jf-ui-surface,var(--jf-ui-panel))!important;color:var(--jf-ui-text,var(--ink))!important;
+  border-color:var(--jf-ui-border,var(--jf-secondary))!important;
+}
+html[data-jf-theme] #jfTvOverlay .jf-tv-note,
+html[data-jf-theme] #jfTvOverlay .jf-tv-status,
+html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-hint{
+  color:var(--jf-ui-muted,var(--muted))!important;
+}
+html[data-jf-theme] #jfTvOverlay .jf-tv-status{
+  padding:6px 8px!important;border:1px solid var(--jf-ui-border,var(--jf-secondary))!important;
+  border-radius:3px!important;background:var(--jf-ui-soft,var(--jf-ui-panel))!important;
+  font:11px/1.4 var(--jf-font-family,Tahoma,Verdana,Arial,sans-serif)!important;
+}
+html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-hint{
+  margin:0!important;padding:3px 2px!important;font-size:10px!important;line-height:1.45!important;
+}
+html[data-jf-theme] #jfTvOverlay .jf-tv-tools input::placeholder,
+html[data-jf-theme] #jfTvOverlay .jf-tv-request-panel input::placeholder{color:var(--jf-ui-muted,var(--muted))!important;opacity:1!important}
+html[data-jf-theme] #jfTvOverlay .jf-tv-tools input[type=url],
+html[data-jf-theme] #jfTvOverlay .jf-tv-tools input[type=file],
+html[data-jf-theme] #jfTvOverlay .jf-tv-request-panel input{
+  background:var(--jf-ui-surface,var(--jf-ui-panel))!important;color:var(--jf-ui-text,var(--ink))!important;
+  border:1px solid var(--jf-ui-border,var(--jf-secondary))!important;
+}
+html[data-jf-theme] #jfTvOverlay .jf-tv-actions button,
+html[data-jf-theme] #jfTvOverlay .jf-tv-request-panel>button{
+  background:var(--jf-ui-button,var(--jf-primary))!important;color:var(--jf-ui-button-text,#fff)!important;
+  border:1px solid var(--jf-ui-button-border,var(--jf-ui-border))!important;
+}
+html[data-jf-theme] #jfTvOverlay .jf-tv-request-panel>button{font-weight:700!important}
+@media(max-width:700px){
+  html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-details-content{max-height:44dvh!important;padding:7px!important}
+  html[data-jf-theme] #jfTvOverlay .jf-tv-tools{padding:7px!important}
+}
+
 html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf-tv-subpage-open .jf-tv-bottom-player{display:none!important}
 `;
   document.head.appendChild(style);
@@ -538,7 +627,7 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
     '<section class="jf-tv-window" role="dialog" aria-modal="true" aria-labelledby="jfTvAppTitle">',
       '<header class="jf-app-titlebar"><span class="jf-app-icon" aria-hidden="true">🐒</span><strong id="jfTvAppTitle">Junto.fm - Música, salas e Junto.TV</strong><div class="jf-app-window-controls"><button type="button" id="jfTvMinimize" aria-label="Minimizar">−</button><button type="button" id="jfTvMaximize" aria-label="Alternar tamanho">□</button><button type="button" class="jf-tv-close" id="jfTvClose" aria-label="Fechar Junto.TV">×</button></div></header>',
       '<div class="jf-app-menubar" aria-label="Menu do aplicativo"><span>Arquivo</span><span>Editar</span><span>Exibir</span><span>Favoritos</span><span>Ferramentas</span><span>Ajuda</span></div>',
-      '<nav class="jf-tv-toolbar" aria-label="Navegação Junto.fm"><a href="/"> <span aria-hidden="true">🏠</span> Início</a><button type="button" data-jf-tv-action="music"><span aria-hidden="true">♫</span> Músicas</button><a href="/feed"><span aria-hidden="true">♧</span> Feed</a><a href="/quartos"><span aria-hidden="true">🧊</span> Salas</a><span class="jf-tv-toolbar-current"><span aria-hidden="true">📺</span> Junto.TV</span><button type="button" data-jf-tv-action="friends"><span aria-hidden="true">👥</span> Amigos</button><a href="/mural"><span aria-hidden="true">🎨</span> Mural</a><button type="button" data-jf-tv-action="achievements"><span aria-hidden="true">🏆</span> Conquistas</button><button type="button" data-jf-tv-action="arena">🥊 Arena</button><span class="jf-tv-toolbar-search">⌕ Buscar no Junto.fm...</span></nav>',
+      '<nav class="jf-tv-toolbar" aria-label="Navegação Junto.fm"><a href="/"> <span aria-hidden="true">🏠</span> Início</a><button type="button" data-jf-tv-action="music"><span aria-hidden="true">♫</span> Músicas</button><a href="/feed"><span aria-hidden="true">♧</span> Feed</a><a href="/quartos"><span aria-hidden="true">🧊</span> Salas</a><span class="jf-tv-toolbar-current"><span aria-hidden="true">📺</span> Junto.TV</span><button type="button" data-jf-tv-action="friends"><span aria-hidden="true">👥</span> Amigos</button><a href="/mural"><span aria-hidden="true">🎨</span> Mural</a><button type="button" data-jf-tv-action="achievements"><span aria-hidden="true">🏆</span> Conquistas</button><button type="button" data-jf-tv-action="arena">🥊 Arena</button></nav>',
       '<div class="jf-tv-workspace">',
         '<aside class="jf-tv-left" aria-label="Menu lateral"><div class="jf-tv-user-card"><div class="jf-tv-user-avatar"><img id="jfTvUserAvatar" alt="" hidden><span id="jfTvUserAvatarFallback" aria-hidden="true">🐒</span></div><div class="jf-tv-user-data"><strong id="jfTvUserName">Ouvinte</strong><small><i></i> Online</small></div></div><div class="jf-tv-banana-line"><span aria-hidden="true">🍌</span><strong>Ouvindo junto</strong></div><nav class="jf-tv-side-nav" aria-label="Atalhos"><a href="/">🏠 Início</a><a class="is-active" href="#jfTvOverlay" aria-current="page">📺 Junto.TV</a><a href="/quartos">🧊 Salas</a><button type="button" data-jf-tv-action="music">♫ Player</button><a href="/feed">♧ Feed</a><button type="button" data-jf-tv-action="friends">👥 Amigos</button><button type="button" data-jf-tv-action="messages">✉ Mensagens</button><a href="/mural">🎨 Mural</a><button type="button" data-jf-tv-action="achievements">🏆 Conquistas</button><button type="button" data-jf-tv-action="wardrobe">👕 Guarda-roupa</button><button type="button" data-jf-tv-action="settings">⚙ Configurações</button><button type="button" data-jf-tv-action="arena">🥊 Arena dos Macacos</button></nav><div class="jf-tv-sidebar-footer">JUNTO.FM <span>•</span> OUVIR JUNTO</div></aside>',
         '<section class="jf-tv-main-window" aria-label="Junto.TV">',
@@ -556,7 +645,7 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
               '<section id="jfTvGameTools" class="jf-tv-tools" hidden><label class="jf-tv-audio-choice"><input id="jfTvCaptureAudio" type="checkbox" checked> 🔊 Transmitir áudio da tela/aba</label><div class="jf-tv-actions"><button type="button" id="jfTvStartGame">🖥️ Compartilhar tela ou janela</button></div><p class="jf-tv-note">Escolha aba, janela ou tela inteira. Para transmitir som, marque também Compartilhar áudio no seletor do navegador, se disponível. Evite capturar a música outra vez caso ela já esteja sendo transmitida separadamente.</p></section><div class="jf-tv-actions"><button type="button" class="jf-tv-danger" id="jfTvStop">■ Encerrar TV</button></div></div>',
             '<div class="jf-tv-actions" id="jfTvViewerTools" hidden><button type="button" id="jfTvWatch">▶ Assistir ao vídeo</button><button type="button" id="jfTvSound">🔊 Ativar reprodução/som</button></div>',
             '<section id="jfTvRequests" class="jf-tv-request-panel" hidden><strong>📺 Sugestões do YouTube <span id="jfTvQueueCount"></span></strong><label>Enviar vídeo para a fila<input id="jfTvRequestUrl" type="text" placeholder="Cole o link do YouTube" maxlength="240"></label><button type="button" id="jfTvRequestAdd">Enviar sugestão</button><button type="button" id="jfTvQueueToggle" aria-expanded="false">📋 Abrir fila de vídeos</button><div id="jfTvQueueList" hidden></div></section>',
-            '<div class="jf-tv-status" role="status" aria-live="polite" id="jfTvStatus">Entre em uma sala para usar a TV.</div><p class="jf-tv-note">Links: cada pessoa recebe o vídeo da origem, com controles sincronizados. YouTube: cada pessoa assiste pelo YouTube. Tela e arquivos usam LiveKit Cloud. A música continua independente.</p>',
+            '<div class="jf-tv-status" role="status" aria-live="polite" id="jfTvStatus">Entre em uma sala para usar a TV.</div>',
           '</div>',
         '</section>',
         '<aside class="jf-tv-chat-side" aria-label="Chat da Junto.TV"></aside>',
@@ -575,9 +664,20 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
   const tvAdvancedDetails=document.createElement("details");
   tvAdvancedDetails.className="jf-tv-advanced-details";
   const tvAdvancedSummary=document.createElement("summary");
-  tvAdvancedSummary.textContent="⚙ Controles da transmissão";
+  tvAdvancedSummary.textContent="⚙ Configurações de vídeo";
   const tvAdvancedBody=document.createElement("div");
   tvAdvancedBody.className="jf-tv-advanced-details-content";
+  const tvAdvancedHint=document.createElement("p");
+  tvAdvancedHint.className="jf-tv-note jf-tv-advanced-hint";
+  tvAdvancedHint.textContent="YouTube e links são sincronizados para a sala. Vídeo local e compartilhamento de tela usam LiveKit. A música continua independente.";
+  tvAdvancedBody.appendChild(tvAdvancedHint);
+  tvAdvancedDetails.open=false;
+  function syncTvAdvancedSummary(){
+    tvAdvancedSummary.textContent=tvAdvancedDetails.open?"▾ Ocultar configurações de vídeo":"⚙ Configurações de vídeo";
+    tvAdvancedSummary.setAttribute("aria-expanded",String(tvAdvancedDetails.open));
+  }
+  tvAdvancedDetails.addEventListener("toggle",syncTvAdvancedSummary);
+  syncTvAdvancedSummary();
   tvAdvancedDetails.appendChild(tvAdvancedSummary);
   tvAdvancedDetails.appendChild(tvAdvancedBody);
   const tvAdvancedNodes=["jfTvAdminTools","jfTvViewerTools","jfTvRequests","jfTvStatus"].map(id=>$(id)).filter(Boolean);
@@ -944,7 +1044,7 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
   overlay.addEventListener("click",event=>{if(event.target===overlay)closeTv();});
   function openTv(){
     if(!joined)return;
-    opened=true;overlay.hidden=false;overlay.classList?.toggle?.("jf-tv-minimized",false);overlay.classList?.toggle?.("jf-tv-windowed",false);document.body.classList?.add?.("jf-tv-open");placeAdvancedControls();placeChatInTv();syncTvProfile();mobileLayout?.open();renderTvPeople();updateUi();
+    opened=true;overlay.hidden=false;overlay.classList?.toggle?.("jf-tv-minimized",false);overlay.classList?.toggle?.("jf-tv-windowed",false);document.body.classList?.add?.("jf-tv-open");tvAdvancedDetails.open=false;syncTvAdvancedSummary();placeAdvancedControls();placeChatInTv();syncTvProfile();mobileLayout?.open();renderTvPeople();updateUi();
     socket.emit("tv:request-state");
     if(state?.mode==="youtube")void ensureYoutube();
     if(state?.mode==="link")linkPlayer?.apply(state);
