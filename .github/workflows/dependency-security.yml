@@ -1,0 +1,56 @@
+name: Dependency security audit
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  npm-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Audit dependency tree
+        id: audit
+        shell: bash
+        run: |
+          npm audit --json > npm-audit.json || true
+          node <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('npm-audit.json', 'utf8'));
+          const vulns = report.vulnerabilities || {};
+          const rows = Object.entries(vulns);
+          console.log('=== NPM AUDIT SUMMARY ===');
+          console.log(JSON.stringify(report.metadata?.vulnerabilities || {}, null, 2));
+          for (const [name, item] of rows) {
+            console.log(JSON.stringify({
+              package: name,
+              severity: item.severity,
+              direct: item.isDirect,
+              range: item.range,
+              installed: item.nodes,
+              fixAvailable: item.fixAvailable,
+              via: item.via
+            }, null, 2));
+          }
+          NODE
+          echo "Full npm audit JSON saved as workflow artifact."
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-report
+          path: npm-audit.json
+          retention-days: 14
