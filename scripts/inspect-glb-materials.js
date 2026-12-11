@@ -31,7 +31,7 @@ function parseGlb(file){
  }));
  const images=(json.images||[]).map((x,i)=>({index:i,name:x.name||"",mimeType:x.mimeType||"",embedded:Boolean(Number.isInteger(x.bufferView)),uri:x.uri||null}));
  const meshMaterials=(json.meshes||[]).flatMap((m,i)=>(m.primitives||[]).map(p=>({mesh:m.name||String(i),material:p.material??null,vertexColors:Boolean(p.attributes?.COLOR_0),attributes:Object.keys(p.attributes||{})})));
- return {file,bytes:buffer.length,materials,images,textures:(json.textures||[]).length,meshMaterials};
+ return {file,bytes:buffer.length,extensionsUsed:json.extensionsUsed||[],extensionsRequired:json.extensionsRequired||[],asset:json.asset,materials,images,textures:(json.textures||[]).length,meshMaterials};
 }
 let failed=false;
 for(const file of files){
