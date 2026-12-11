@@ -49,6 +49,10 @@ jobs:
         run: npm run build
       - name: Inspect original GLB material metadata
         run: node scripts/inspect-glb-materials.js
+      - name: Inspect embedded GLB texture colors
+        run: |
+          python -m pip install --quiet pillow numpy
+          python scripts/inspect-glb-textures.py
       - name: Run room and security regression tests
         run: npm run test:rooms
         env:
