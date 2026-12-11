@@ -543,6 +543,40 @@ html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-details-content[hidden]{display
 html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-toggle:focus-visible{
   outline:2px solid var(--jf-secondary,var(--jf-ui-border))!important;outline-offset:-3px!important;
 }
+/* The settings drawer lives outside the clipped video scroller.
+   Its button stays anchored to the window while the panel floats above it. */
+html[data-jf-theme] #jfTvOverlay .jf-tv-main-window{position:relative!important}
+html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-details{
+  position:absolute!important;right:8px!important;bottom:8px!important;z-index:140!important;
+  width:min(520px,calc(100% - 16px))!important;max-width:calc(100% - 16px)!important;
+  margin:0!important;overflow:visible!important;pointer-events:auto!important;
+  flex:0 0 auto!important;box-shadow:none!important;background:transparent!important;border:0!important;
+}
+html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-toggle{
+  position:relative!important;z-index:2!important;width:100%!important;min-height:38px!important;
+  box-shadow:0 3px 12px #0005!important;
+}
+html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-details-content{
+  position:absolute!important;left:0!important;right:0!important;bottom:calc(100% + 6px)!important;
+  z-index:3!important;width:100%!important;max-height:min(55dvh,calc(100% - 72px),520px)!important;
+  overflow:auto!important;overscroll-behavior:contain!important;
+  border:1px solid var(--jf-ui-border,var(--jf-secondary))!important;border-radius:5px!important;
+  box-shadow:0 10px 28px #0008!important;
+}
+html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-details-content:not([hidden]){display:grid!important}
+html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-details-content[hidden]{display:none!important}
+html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-details.is-open .jf-tv-advanced-toggle{
+  background:var(--jf-ui-button,var(--jf-primary))!important;color:var(--jf-ui-button-text,#fff)!important;
+}
+@media(max-width:700px){
+  html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-details{
+    right:6px!important;bottom:6px!important;width:min(440px,calc(100% - 12px))!important;max-width:calc(100% - 12px)!important;
+  }
+  html[data-jf-theme] #jfTvOverlay .jf-tv-advanced-details-content{
+    max-height:min(48dvh,calc(100% - 66px),420px)!important;padding:7px!important;
+  }
+}
+
 html[data-jf-theme] #jfTvOverlay .jf-tv-tools{
   display:grid!important;gap:9px!important;min-width:0!important;padding:10px!important;
   border:1px solid var(--jf-ui-border,var(--jf-secondary))!important;border-radius:4px!important;
@@ -643,7 +677,7 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
   const $=id=>document.getElementById(id);
   const tvWindow=overlay.querySelector(".jf-tv-window"),tvSubpage=$("jfTvSubpage"),tvSubpageFrame=$("jfTvSubpageFrame");
   const tvSubpageTitle=$("jfTvSubpageTitle");
-  const tvAdvancedInner=overlay.querySelector(".jf-tv-inner");
+  const tvAdvancedInner=overlay.querySelector(".jf-tv-main-window");
   const tvAdvancedDetails=document.createElement("section");
   tvAdvancedDetails.className="jf-tv-advanced-details";
   const tvAdvancedSummary=document.createElement("button");
@@ -663,9 +697,9 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
     tvAdvancedBody.hidden=!expanded;
     tvAdvancedDetails.classList?.toggle?.("is-open",expanded);
     tvAdvancedSummary.setAttribute("aria-expanded",String(expanded));
-    tvAdvancedSummary.textContent=expanded?"Ocultar configurações de vídeo":"Configurações de vídeo";
+    tvAdvancedSummary.textContent=expanded?"Fechar configurações de vídeo":"Configurações de vídeo";
   }
-  tvAdvancedSummary.addEventListener("click",()=>setTvAdvancedOpen(tvAdvancedBody.hidden));
+  tvAdvancedSummary.addEventListener("click",event=>{event?.preventDefault?.();event?.stopPropagation?.();setTvAdvancedOpen(tvAdvancedBody.hidden);});
   setTvAdvancedOpen(false);
   tvAdvancedDetails.appendChild(tvAdvancedSummary);
   tvAdvancedDetails.appendChild(tvAdvancedBody);

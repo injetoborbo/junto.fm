@@ -83,10 +83,6 @@ html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-music-dock{grid-column:1!im
 html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-music-dock .track-art{display:none!important}
 html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-music-dock .track-title{font-size:10px!important}
 html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-music-dock .track-times{display:none!important}
-html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-advanced-details[open] .jf-tv-advanced-details-content,
-html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-audio-details[open] .jf-tv-audio-details-content{
-  left:auto!important;right:5px!important;width:min(540px,calc(100vw - 16px))!important;max-width:calc(100vw - 16px)!important;
-}
 @media (min-width:641px) and (max-width:700px) and (orientation:landscape){
   html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-window{grid-template-rows:30px 0 34px minmax(0,1fr) 64px!important}
   html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-workspace{
