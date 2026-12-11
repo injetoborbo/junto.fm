@@ -18,9 +18,9 @@ function setup() {
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
       parentNode:parent,closest(){return dialog;},
-      id, hidden:false, disabled:false, value:"", style:{}, title:"",
-      classList:{values:new Map(),toggle(k,v){this.values.set(k,v);}},querySelectorAll(){return [];},addEventListener(){},
-      appendChild(){},replaceChildren(){},setAttribute(){},focus(){},querySelector(){return {};},
+      id, hidden:false, disabled:false, value:"", style:{}, title:"", listeners:{}, attributes:{},
+      classList:{values:new Map(),toggle(k,v){this.values.set(k,v);}},querySelectorAll(){return [];},addEventListener(name,fn){this.listeners[name]=fn;},
+      appendChild(){},replaceChildren(){},setAttribute(name,value){this.attributes[name]=value;},getAttribute(name){return this.attributes[name];},focus(){},querySelector(){return {};},
       set innerHTML(s){this.html=s;},
       set textContent(s){this.text=s;},
       get textContent(){return this.text;}
