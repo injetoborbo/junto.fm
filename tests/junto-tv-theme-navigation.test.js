@@ -9,6 +9,7 @@ const rooms=fs.readFileSync(path.join(__dirname,"../public/quartos.js"),"utf8");
 const roomHtml=fs.readFileSync(path.join(__dirname,"../public/quartos.html"),"utf8");
 const index=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
 const wardrobe=fs.readFileSync(path.join(__dirname,"../public/wardrobe.js"),"utf8");
+const glbLoader=fs.readFileSync(path.join(__dirname,"../public/glb-loader.js"),"utf8");
 const feedCss=fs.readFileSync(path.join(__dirname,"../public/feed.css"),"utf8");
 const feedHtml=fs.readFileSync(path.join(__dirname,"../public/feed.html"),"utf8");
 
@@ -48,10 +49,12 @@ test("Creating or joining a room keeps the classic room screen as the default",(
   assert.doesNotMatch(tv,/function openTv\(\)[\s\S]*?placeChatInTv\(\)|function openTv\(\)[\s\S]*?placeMusicInTv\(\)/);
 });
 
-test("3D character models preserve authored materials and source GLBs",()=>{
+test("3D character material correction is scoped to macaco.glb and preserves its color texture",()=>{
   assert.doesNotMatch(wardrobe,/function tuneCharacterMaterials\(root\)/);
-  assert.doesNotMatch(wardrobe,/material\.metalness=Math\.min\(material\.metalness,\.08\)/);
-  assert.doesNotMatch(wardrobe,/material\.roughness=Math\.max\(material\.roughness,\.62\)/);
+  assert.match(glbLoader,/const isBaseMonkey=new URL\(url,location\.href\)\.pathname==="\/macaco\.glb"/);
+  assert.match(glbLoader,/if\(isBaseMonkey&&material\.map\)/);
+  assert.match(glbLoader,/texture\.colorSpace=THREE\.SRGBColorSpace/);
+  assert.doesNotMatch(glbLoader,/material\.map\s*=\s*null|material\.color\.set/);
   assert.doesNotMatch(index,/const tuneDjMaterials=object=>object\.traverse/);
   assert.doesNotMatch(index,/tuneDjMaterials\(model\)/);
   assert.match(wardrobe,/loadGLB\("\/macaco\.glb"\)/);
