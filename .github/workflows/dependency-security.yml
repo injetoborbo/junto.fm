@@ -8,20 +8,40 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   npm-audit:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout PR branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          persist-credentials: true
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - name: Install locked dependencies
+      - name: Apply compatible npm security fixes
+        if: github.event_name == 'pull_request'
+        run: npm audit fix --ignore-scripts
+      - name: Commit lockfile security updates
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          if git diff --quiet -- package.json package-lock.json; then
+            echo "No compatible dependency updates were necessary."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "fix(security): update vulnerable transitive dependencies"
+          git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
+      - name: Install exact updated lockfile
         run: npm ci --ignore-scripts
       - name: Audit dependency tree
         id: audit
@@ -32,10 +52,9 @@ jobs:
           const fs = require('node:fs');
           const report = JSON.parse(fs.readFileSync('npm-audit.json', 'utf8'));
           const vulns = report.vulnerabilities || {};
-          const rows = Object.entries(vulns);
           console.log('=== NPM AUDIT SUMMARY ===');
           console.log(JSON.stringify(report.metadata?.vulnerabilities || {}, null, 2));
-          for (const [name, item] of rows) {
+          for (const [name, item] of Object.entries(vulns)) {
             console.log(JSON.stringify({
               package: name,
               severity: item.severity,
@@ -47,8 +66,9 @@ jobs:
             }, null, 2));
           }
           NODE
-          echo "Full npm audit JSON saved as workflow artifact."
+          npm audit --audit-level=high
       - name: Upload audit report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: npm-audit-report
