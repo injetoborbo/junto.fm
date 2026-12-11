@@ -66,3 +66,18 @@ test("Content Security Policy pins current inline scripts and denies arbitrary s
     assert.ok(server.includes("'sha256-" + digest + "'"), "missing CSP hash for inline event handler");
   }
 });
+
+
+test("Content Security Policy allows blob URLs used by embedded GLB textures without weakening script policy", () => {
+  assert.match(server, /"connect-src 'self' blob: https: wss:"/);
+  assert.match(server, /"img-src 'self' data: blob: https:"/);
+  assert.doesNotMatch(server, /connect-src[^\n]*\*/);
+  assert.doesNotMatch(server, /script-src[^\n]*unsafe-inline/);
+});
+
+test("the site declares a real SVG favicon and serves the legacy favicon.ico request", () => {
+  const favicon = fs.readFileSync(path.join(__dirname, "../public/favicon.svg"), "utf8");
+  assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="\/favicon\.svg">/);
+  assert.match(server, /app\.get\("\/favicon\.ico"[\s\S]*?favicon\.svg/);
+  assert.match(favicon, /<svg[\s\S]*<\/svg>/);
+});
