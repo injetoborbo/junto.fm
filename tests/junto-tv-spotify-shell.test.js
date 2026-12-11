@@ -80,7 +80,7 @@ test("Junto.TV settings are collapsed by default, themed, and no longer show the
 });
 
 test("Junto.TV removes both redundant desktop menubars and collapses their grid tracks",()=>{
-  const markup=tv.slice(tv.indexOf("overlay.innerHTML=["),tv.indexOf("].join(\\"\\")); 
+  const markup=tv.slice(tv.indexOf("overlay.innerHTML=["),tv.indexOf("].join(",tv.indexOf("overlay.innerHTML=["))); 
   assert.doesNotMatch(markup,/jf-app-menubar|jf-tv-menu|Arquivo|Reprodução|Exibir|Favoritos|Ajuda/);
   assert.match(tv,/grid-template-rows:30px minmax\(0,1fr\)/);
   assert.match(tv,/grid-row:2;display:grid!important;grid-template-rows:auto minmax\(0,1fr\) auto/);
