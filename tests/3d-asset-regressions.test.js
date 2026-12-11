@@ -18,11 +18,9 @@ test('avatar GLB failures release the cached promise so a later room entry can r
  assert.doesNotMatch(wardrobe,/function tuneCharacterMaterials\(/);
 });
 
-test('the organic base monkey receives only a scoped PBR correction',()=>{
- assert.match(loader,/const isBaseMonkey=new URL\(url,location\.href\)\.pathname==="\/macaco\.glb"/);
- assert.match(loader,/if\(isBaseMonkey&&material\.map\)/);
- assert.match(loader,/material\.metalness=Math\.min\(material\.metalness,\.08\)/);
- assert.match(loader,/material\.roughness=Math\.max\(material\.roughness,\.62\)/);
+test('all GLB models use the native GLTFLoader pipeline without material mutation',()=>{
+ assert.match(loader,/loader\.loadAsync\(url\)/);
+ assert.doesNotMatch(loader,/fetch\(|parseAsync\(|SRGBColorSpace|material\.metalness|material\.roughness|material\.color\.set|material\.map\s*=\s*null/);
  assert.doesNotMatch(html,/tuneDjMaterials/);
 });
 
