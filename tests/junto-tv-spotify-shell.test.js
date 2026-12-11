@@ -53,7 +53,7 @@ test("Windows XP Junto.TV shell uses blue-neutral surfaces instead of its old ol
 
  
 test("Junto.TV session actions and status bar use theme tokens without duplicating room music controls",()=>{
-  assert.match(tv,/\.jf-tv-session-bar/);
+  assert.match(tv,/class="jf-tv-people jf-tv-session-bar"/);
   assert.match(tv,/\.jf-tv-session-actions button[\s\S]*?var\(--jf-ui-button,var\(--jf-primary\)\)/);
   assert.match(tv,/id="jfTvSessionDescription"/);
   assert.match(tv,/id="jfTvPeopleCount"/);
