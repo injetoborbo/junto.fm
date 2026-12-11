@@ -3442,21 +3442,6 @@ const turnConfigReady = fetch("/api/turn/ice-servers")
       return new GLTFLoader().loadAsync("/macaco.glb");
     });
     const model=gltf.scene;
-    // Normalize imported character PBR materials without replacing GLB textures or geometry.
-    const tuneDjMaterials=object=>object.traverse(part=>{
-      if(!part.isMesh)return;
-      const materials=Array.isArray(part.material)?part.material:[part.material];
-      for(const material of materials){
-        if(!material)continue;
-        if(material.map)material.map.colorSpace=THREE.SRGBColorSpace;
-        if(material.emissiveMap)material.emissiveMap.colorSpace=THREE.SRGBColorSpace;
-        if(Number.isFinite(material.metalness))material.metalness=Math.min(material.metalness,.08);
-        if(Number.isFinite(material.roughness))material.roughness=Math.max(material.roughness,.62);
-        if(Number.isFinite(material.envMapIntensity))material.envMapIntensity=Math.min(material.envMapIntensity,.5);
-        material.needsUpdate=true;
-      }
-    });
-    tuneDjMaterials(model);
     root.add(model);
     // O GLB novo não tem rig: exibir a pose que já veio modelada,
     // sem reaplicar o FBX antigo de sentado.
