@@ -189,7 +189,7 @@
     "@media(max-width:1000px){#jfTvOverlay .jf-tv-bottom-player{grid-template-columns:minmax(145px,220px) minmax(0,1fr) minmax(160px,220px)!important;gap:7px!important;padding:6px 8px!important}#jfTvOverlay .jf-tv-music-dock .jf-kodoku-skip-bar{gap:5px!important}#jfTvOverlay .jf-tv-music-dock .jf-kodoku-skip-bar .small{font-size:9px!important}}",
     "@media(max-width:700px){#jfTvOverlay .jf-tv-bottom-player{grid-template-columns:minmax(0,1fr) minmax(125px,42%)!important;grid-template-rows:1fr!important;gap:6px!important;min-height:76px!important;max-height:84px!important;padding:5px!important}#jfTvOverlay .jf-tv-player-ident{grid-column:1;grid-row:1;grid-template-columns:34px minmax(0,1fr) 42px!important;gap:5px!important}#jfTvOverlay .jf-tv-equalizer{width:32px!important;height:38px!important;flex-basis:32px!important}#jfTvOverlay .jf-tv-dj-dock,#jfTvOverlay #jfTvDjDock #jfMiniDj:not([hidden]){width:42px!important;height:42px!important;min-width:42px!important}#jfTvOverlay #jfTvDjDock .jf-dj-stage{width:40px!important;height:40px!important;min-height:40px!important;flex-basis:40px!important}#jfTvOverlay .jf-tv-music-dock{grid-column:2;grid-row:1;max-height:70px!important}#jfTvOverlay .jf-tv-music-dock .track-times{display:none!important}#jfTvOverlay .jf-tv-music-dock .jf-kodoku-skip-bar{grid-column:1/3;grid-row:2;justify-content:flex-start!important}#jfTvOverlay .jf-tv-spotify-dock{display:none!important}}"
   ].join("\n");
-  style.textContent += \`
+  style.textContent += `
 /* Shared retro application shell for every non-Classic theme. All color surfaces
    read the active theme bridge tokens; the video image itself stays neutral. */
 html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window{
@@ -477,7 +477,7 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-subpage[h
 html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf-tv-subpage-open .jf-tv-toolbar,
 html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf-tv-subpage-open .jf-tv-workspace,
 html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf-tv-subpage-open .jf-tv-bottom-player{display:none!important}
-\`;
+`;
   document.head.appendChild(style);
 
   // Botão estático ao lado do tomate, banana 3D e disco no dock do player.
