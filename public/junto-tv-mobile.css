@@ -6,7 +6,7 @@
 }
 html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-window{
   display:grid!important;width:100vw!important;height:100%!important;max-height:100%!important;min-width:0!important;min-height:0!important;
-  grid-template-rows:32px 0 38px minmax(0,1fr) 82px!important;overflow:hidden!important;border:0!important;border-radius:0!important;
+  grid-template-rows:32px 0 38px minmax(0,1fr) 0!important;overflow:hidden!important;border:0!important;border-radius:0!important;
 }
 html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-app-menubar{display:none!important}
 html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-toolbar{
@@ -71,7 +71,7 @@ html[data-jf-theme] #jfTvOverlay.jf-tv-mobile #jfChatWindow .jf-chat-form{
 html[data-jf-theme] #jfTvOverlay.jf-tv-mobile #jfChatInput{flex:1 1 auto;width:100%;min-width:0;min-height:37px;font-size:16px}
 html[data-jf-theme] #jfTvOverlay.jf-tv-mobile #jfChatSend{flex:0 0 auto;min-width:38px;min-height:37px;padding:5px 8px}
 html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-bottom-player{
-  grid-row:5!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-row:5!important;display:none!important;grid-template-columns:minmax(0,1fr)!important;
   grid-template-rows:25px minmax(0,1fr)!important;gap:2px!important;align-items:center!important;
   width:100%!important;height:82px!important;min-height:82px!important;max-height:82px!important;
   overflow:hidden!important;padding:4px 7px!important;
@@ -102,4 +102,9 @@ html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-audio-details[open] .jf-tv-
   html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-window{grid-template-rows:30px 0 34px minmax(0,1fr) 64px!important}
   html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-workspace{grid-template-rows:minmax(0,1fr)!important}
   html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-bottom-player{height:64px!important;min-height:64px!important;max-height:64px!important}
+}
+
+@media(max-width:700px){
+  html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-people{display:grid!important;grid-template-columns:minmax(0,1fr) auto;}
+  html[data-jf-theme] #jfTvOverlay.jf-tv-mobile .jf-tv-session-actions button{flex:1 1 0;min-width:0}
 }
