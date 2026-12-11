@@ -83,7 +83,6 @@
     "#jfTvOverlay .jf-tv-music-dock>.jf-player-panel .track-card{grid-template-columns:92px minmax(0,1fr);gap:10px;margin-top:8px;padding:8px;border-radius:0}",
     "#jfTvOverlay .jf-tv-music-dock>.jf-player-panel .track-art{width:92px}",
     "#jfTvOverlay .jf-tv-music-dock>.jf-player-panel .jf-lyrics{display:none!important}",
-    "body.jf-tv-open .jf-player-layout{display:none!important}",
     "#jfTvOverlay .jf-tv-left{min-width:0;overflow:auto}",
     "@media(max-width:900px){#jfTvOverlay .jf-tv-workspace{grid-template-columns:155px minmax(0,1fr)}#jfTvOverlay .jf-tv-chat-side{grid-column:1/-1;max-height:none;overflow:visible;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}#jfTvOverlay .jf-tv-chat-side #jfChatWindow{height:330px!important;min-height:220px!important}#jfTvOverlay .jf-tv-bottom-player{max-height:42dvh}}",
     "@media(max-width:540px){#jfTvOverlay .jf-tv-workspace{display:flex;flex-direction:column}#jfTvOverlay .jf-tv-left{display:none}#jfTvOverlay .jf-tv-chat-side{display:flex;max-height:none;overflow:visible}#jfTvOverlay .jf-tv-chat-side #jfChatWindow{height:300px!important;min-height:220px!important}#jfTvOverlay .jf-tv-bottom-player{max-height:42dvh}}",
