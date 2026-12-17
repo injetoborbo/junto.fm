@@ -26,16 +26,15 @@ const app = express();
 // origin checks aligned with the public HTTPS request.
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
-// Strict script policy: inline blocks are pinned by SHA-256, including the
-// single legacy inline event handler. Styles remain inline-compatible for the
-// current theme system; scripts from arbitrary HTTPS origins are not allowed.
+// Strict script policy: the landing page runs same-origin external scripts only.
+// Inline scripts and inline event handlers are intentionally not permitted.
 const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'self'",
   "form-action 'self'",
-  "script-src 'self' https://esm.sh https://cdn.jsdelivr.net https://www.youtube.com 'unsafe-hashes' 'sha256-Cyk/V0QuR763t3/nGXQG76UcziY13JlG53bZObPX/lo=' 'sha256-tOz8zMHjr/XQWyvJNCY0ihz6rBzA2Wam03nxxJjxnc4=' 'sha256-ZPFps4ifJCtOpKt3ss3ARXjhx23eD0FKHSGdiBRnBVU=' 'sha256-H1fT8xCoaZi8CWYK2mJEyX5TNwr+IL7I8KFt4fszgPk=' 'sha256-23UOrLrM8nPID6wHlY8QYrANb1+XUSvieT9tzpgWVAU='",
+  "script-src 'self' https://esm.sh https://cdn.jsdelivr.net https://www.youtube.com",
   "style-src 'self' 'unsafe-inline' https:",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https:",
