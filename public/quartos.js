@@ -8,7 +8,7 @@ returnToRoom?.addEventListener('click',event=>{
  if(destination){location.assign(destination);return;}
  if(history.length>1)history.back();else location.assign('/');
 });
-let data,current,own=false,editing=false,draft,selected=null,people=[],bubbles=new Map(),zoom=1,hover=null,saving=false,loggedIn=false;
+let data,current,own=false,editing=false,draft,selected=null,people=[],bubbles=new Map(),zoom=1,hover=null,interactiveHover=null,saving=false,loggedIn=false;
 const socket=io('/quartos',{autoConnect:false});
 const status=text=>$('status').textContent=text;
 function showLoginGate(message='Entre na sua conta do Junto.fm para acessar os quartos.'){ $('lobby').hidden=true;$('room').hidden=true;$('authGate').hidden=false;$('publicDirectory').hidden=false;status(message); }
@@ -182,6 +182,7 @@ function draw(){const rect=canvas.getBoundingClientRect();if(!rect.width)return;
  const preview=previewItem(l.items);
  window.JFQuartos3D?.update({width:w,height:h,scale,furniture:l.items,preview,avatars:people.map(p=>{const q=iso(p.x+.5,p.y+.5);return {id:p.id,name:p.name,wardrobe:p.wardrobe||{},pose:p.pose||"standing",poseTarget:p.poseTarget||null,dance:p.dance||"idle",x:q.x,y:q.y+5,local:p.id===socket.id};})});
  for(const p of people)monkeyName(p);
+ if(!editing&&interactiveHover){const type=R.itemType(interactiveHover.type),cells=R.cells(interactiveHover);const center=cells.reduce((sum,cell)=>({x:sum.x+cell[0]+.5,y:sum.y+cell[1]+.5}),{x:0,y:0});center.x/=cells.length;center.y/=cells.length;const q=iso(center.x,center.y,Math.max(48,type?.surfaceLift||0)+35);const label=interactiveHover.type==='arcade'?'JOGAR':interactiveHover.type==='banana'?'INTERAGIR':interactiveHover.type==='bed'?'DESCANSAR':'SENTAR';ctx.save();ctx.font=`bold ${11*scale}px Trebuchet MS`;ctx.textAlign='center';const width=ctx.measureText(label).width+22*scale;ctx.fillStyle='#183c37';ctx.strokeStyle='#8ce8d8';ctx.lineWidth=1.5*scale;ctx.beginPath();ctx.roundRect(q.x-width/2,q.y-13*scale,width,26*scale,13*scale);ctx.fill();ctx.stroke();ctx.fillStyle='#f4f0d8';ctx.fillText(label,q.x,q.y+4*scale);ctx.restore();}
  if(editing&&selected&&hover&&selected.type==='rug')furniture({...selected,...hover},true);
  updateObjectControls(l.items);
  for(const p of people){const b=bubbles.get(p.id);if(!b||b.until<Date.now())continue;const q=iso(p.x+.5,p.y+.5,90);ctx.font=`${12*scale}px Trebuchet MS`;ctx.textAlign='center';const lines=b.text.match(/.{1,32}(?:\s|$)|.{1,32}/g)||[];const bw=218*scale,bh=(Math.min(lines.length,3)*17+12)*scale;ctx.fillStyle='#f5efda';ctx.strokeStyle='#1d3026';ctx.lineWidth=2;ctx.fillRect(q.x-bw/2,q.y-bh,bw,bh);ctx.strokeRect(q.x-bw/2,q.y-bh,bw,bh);ctx.fillStyle='#20352a';lines.slice(0,3).forEach((line,i)=>ctx.fillText(line,q.x,q.y-bh+(19+i*17)*scale));}
@@ -219,7 +220,10 @@ function furnitureAt(e){
  }
  return best;
 }
-canvas.onpointermove=e=>{if(editing){hover=placementPoint(e);draw();}};
+canvas.onpointermove=e=>{if(editing){hover=placementPoint(e);canvas.style.cursor=selected?'crosshair':'grab';draw();return;}const next=furnitureAt(e);if(next?.id!==interactiveHover?.id){interactiveHover=next;canvas.style.cursor=next?'pointer':'default';draw();}};
+canvas.onpointerleave=()=>{interactiveHover=null;canvas.style.cursor='default';if(!editing)draw();};
+canvas.oncontextmenu=e=>{if(editing){e.preventDefault();rotateSelected(1);}};
+window.addEventListener('keydown',e=>{if(!editing||!selected||e.key.toLowerCase()!=='r'||e.repeat||e.target?.matches('input,textarea,select'))return;e.preventDefault();rotateSelected(1);});
 canvas.onclick=run(async e=>{if(!current||saving)return;
  const surfacePlacement=editing&&selected&&R.itemType(selected.type)?.placement==='surface'&&!selected.legacyFloor;
  const surfaceHit=surfacePlacement?surfaceTargetAt(e,draft.items):null;
