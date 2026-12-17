@@ -8,6 +8,7 @@ const tv=fs.readFileSync(path.join(__dirname,"../public/junto-tv.js"),"utf8");
 const shell=fs.readFileSync(path.join(__dirname,"../public/windows-xp-shell.css"),"utf8");
 const theme=fs.readFileSync(path.join(__dirname,"../public/theme-bridge.js"),"utf8");
 const index=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
+const homeMain=fs.readFileSync(path.join(__dirname,"../public/home-main.js"),"utf8");
 
 test("Junto.TV shows the retro session bar while the room music player stays separate",()=>{
   assert.equal((tv.match(/id="jfTvSpotifyControls"/g)||[]).length,1);
@@ -36,7 +37,7 @@ test("Junto.TV shows the retro session bar while the room music player stays sep
 });
 
 test("Connecting Spotify returns to the classic room without reopening Junto.TV",()=>{
-  assert.match(index,/\/spotify\/login\?returnTo="\+encodeURIComponent\(returnTo\)/);
+  assert.match(homeMain,/\/spotify\/login\?returnTo="\+encodeURIComponent\(returnTo\)/);
   assert.doesNotMatch(index,/jfOpenTvAfterJoin/);
   assert.doesNotMatch(tv,/jfOpenTvAfterJoin|jfTvReturnToRoomScreen/);
 });
