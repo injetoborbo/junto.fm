@@ -23,7 +23,8 @@ test("Junto World validates and rate-limits movement and caps each location", ()
   assert.match(server, /isRateLimited\(socket,"world-move",22,1000\)/);
   assert.match(server, /if\(!Number\.isFinite\(x\)\|\|!Number\.isFinite\(z\)\)return/);
   assert.match(server, /Math\.max\(-10,Math\.min\(10,x\)\)/);
-  assert.match(server, /const maxStep=Math\.min\(2\.5,Math\.max\(\.8,elapsed\/1000\*6\+\.25\)\)/);\n  assert.match(server, /Math\.hypot\(nextX-player\.x,nextZ-player\.z\)>maxStep/);
+  assert.match(server, /const maxStep=Math\.min\(2\.5,Math\.max\(\.8,elapsed\/1000\*6\+\.25\)\)/);
+  assert.match(server, /Math\.hypot\(nextX-player\.x,nextZ-player\.z\)>maxStep/);
   assert.match(client, /socket\.emit\("world-move"/);
   assert.match(client, /world-player-moved/);
 });
