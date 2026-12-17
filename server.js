@@ -35,7 +35,7 @@ const contentSecurityPolicy = [
   "object-src 'none'",
   "frame-ancestors 'self'",
   "form-action 'self'",
-  "script-src 'self' https://esm.sh https://cdn.jsdelivr.net https://www.youtube.com 'unsafe-hashes' 'sha256-DeENkXiqLeZbkUsg1Z0Kf0SnqAfn5UM8gyJzXAfRprw=' 'sha256-ZPFps4ifJCtOpKt3ss3ARXjhx23eD0FKHSGdiBRnBVU=' 'sha256-H1fT8xCoaZi8CWYK2mJEyX5TNwr+IL7I8KFt4fszgPk=' 'sha256-23UOrLrM8nPID6wHlY8QYrANb1+XUSvieT9tzpgWVAU='",
+  // The home page still contains legacy inline bootstraps. Keep inline execution explicit\n  // until those blocks are migrated to versioned same-origin assets; stale hashes\n  // were blocking the room creator and other page initialization scripts.\n  "script-src 'self' https://esm.sh https://cdn.jsdelivr.net https://www.youtube.com 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline' https:",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https:",
