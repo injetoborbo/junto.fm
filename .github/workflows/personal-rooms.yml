@@ -20,6 +20,8 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check server.js
+          node --check public/world.js
+          node --check tests/junto-world.test.js
           node --check tests/security-baseline.test.js
           node --check personal-rooms.js
           node --check public/quartos.js
@@ -47,6 +49,8 @@ jobs:
           node --check tests/junto-tv-presence.test.js
           node --input-type=module --check < public/quartos-3d.js
           node --input-type=module --check < public/wardrobe.js
+      - name: Run Junto World multiplayer regression tests
+        run: node --test tests/junto-world.test.js
       - name: Run room rules and Socket.IO/Postgres integration tests
         run: npm run test:rooms
         env:
