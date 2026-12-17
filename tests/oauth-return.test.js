@@ -135,7 +135,7 @@ test("Expired feed sessions reopen login instead of landing on a blank home stat
   const social = read("social-feed.js");
   const home = read("public/home-entry.js");
   const feed = read("public/feed.js");
-  assert.match(social, /res\.redirect\(302,"\/\?feed=login"\)/);
+  assert.match(social, /if\(!current&&!options\.optionalAuth\)throw error\("Entre na sua conta para acessar o feed\.",401\)/);
   assert.ok(feed.includes('location.replace("/?feed=login")'));
   assert.match(home, /requestedAccountMode = returnParams\.get\("feed"\)/);
   assert.match(home, /openAccount\("login"\)/);
