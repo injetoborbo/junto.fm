@@ -122,18 +122,18 @@ function gableRoof(group,x,y,z,w,d,rise,color){
  geometry.setIndex(indices);geometry.computeVertexNormals();
  const mesh=new THREE.Mesh(geometry,material(color));mesh.position.set(x,y,z);group.add(mesh);return mesh;
 }
-function makeSign(group,x,y,z,width,label,accent){
+function makeSign(group,x,y,z,width,label,accent,frontDirection=1){
  const sign=box(group,x,y,z,width,.48,.12,accent);
  const canvas=document.createElement("canvas");canvas.width=512;canvas.height=96;
  const ctx=canvas.getContext("2d");ctx.fillStyle="#17283b";ctx.fillRect(0,0,512,96);ctx.fillStyle="#fff5df";ctx.font="900 42px Trebuchet MS,Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label.toUpperCase(),256,49,480);
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
  const faceMaterial=new THREE.MeshBasicMaterial({map:texture,transparent:false,side:THREE.DoubleSide});faceMaterial.userData.worldSign=true;
- const face=new THREE.Mesh(new THREE.PlaneGeometry(width-.12,.36),faceMaterial);face.position.set(x,y,z-.071);group.add(face);return sign;
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(width-.12,.36),faceMaterial);face.position.set(x,y,z+frontDirection*.071);group.add(face);return sign;
 }
 function establishment(group,x,z,w,d,height,color,roof,label,accent,frontDirection=1){
  building(group,x,z,w,d,height,color,roof,frontDirection);
  const front=z+frontDirection*(d/2+.13);
- makeSign(group,x,2.15,front,w*.82,label,accent);
+ makeSign(group,x,2.15,front,w*.82,label,accent,frontDirection);
  box(group,x,0,z+frontDirection*(d/2+.25),w*.48,.12,.52,0xe8d5b4);
 }
 function building(group,x,z,w,d,height,color,roof,frontDirection=-1){
@@ -176,7 +176,7 @@ function makeArea(id){
  if(id==="plaza"){
   box(group,0,.015,0,5,.05,24,0xd7c69c);box(group,0,.02,0,24,.05,5,0xd7c69c);fountain(group,0,0);
   establishment(group,-8,-5,4,4,3.2,0xf0c58b,0xc56d58,"Café",0x6a9e9b);establishment(group,8,-5,4,4,3.2,0xb5a0d9,0x7569a9,"Arcade",0x3d4f7d);
-  establishment(group,-8,5,4,4,3.2,0xe6a0a0,0xc56b78,"Junto Club",0x9b3d70);establishment(group,8,5,4,4,3.2,0x9bc9b3,0x548c77,"Lanches",0x56866b);
+  establishment(group,-8,5,4,4,3.2,0xe6a0a0,0xc56b78,"Junto Club",0x9b3d70,-1);establishment(group,8,5,4,4,3.2,0x9bc9b3,0x548c77,"Lanches",0x56866b,-1);
   for(const [x,z] of [[-10,-10],[10,-10],[-10,10],[10,10],[-5,-10],[5,-10],[-10,0],[10,0]])tree(group,x,z,.8);
   for(const [x,z] of [[-5,-5],[5,-5],[-5,5],[5,5]])lamp(group,x,z);
  }else if(id==="cafe"){
@@ -192,7 +192,7 @@ function makeArea(id){
   box(group,0,1.05,-3.45,5.8,1.05,.28,0x9b5d42);box(group,0,1.65,-3.28,5.5,.12,.08,0xffe0a5);
   for(const x of [-3,0,3]){box(group,x,2.05,-3.25,.7,.58,.12,0x6e9d83);box(group,x,2.05,-3.17,.48,.36,.04,0xf7e5bd);}
   for(const [x,z] of [[-4,1],[0,1],[4,1],[-4,6],[0,6],[4,6]]){cylinder(group,x,0,z,.72,.72,.13,0x986b4e,10);cylinder(group,x,.13,z,.12,.12,.72,0x765039,8);}
-  makeSign(group,0,3.1,-7.62,5.2,"Junto Lanches",0x9b5d42);
+  makeSign(group,0,3.1,-2.37,5.2,"Junto Lanches",0x9b5d42,1);
 }else if(id==="beach"){
   plane(group,24,24,0xd8c18e);box(group,0,-.02,-9,24,.08,5,0x62c6d4);
   for(const [x,z] of [[-8,0],[-3,4],[5,1],[9,7]])tree(group,x,z,1.15);
