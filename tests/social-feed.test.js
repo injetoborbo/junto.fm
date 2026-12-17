@@ -51,6 +51,22 @@ test("mobile Feed is a public entry while room and account flows remain availabl
   assert.match(landing,/jf-mobile-entry-viewport-fix/);
 });
 
+
+test("authenticated Feed session matches HTML IDs and safely updates optional UI",()=>{
+  const client=read("public/feed.js");
+  const page=read("public/feed.html");
+  const htmlIds=new Set([...page.matchAll(/\\bid="([^"]+)"/g)].map(match=>match[1]));
+  const referencedIds=[...client.matchAll(/\\$\\("([^"]+)"\\)/g)].map(match=>match[1]);
+  const missing=[...new Set(referencedIds)].filter(id=>!htmlIds.has(id));
+  assert.deepEqual(missing,[]);
+  assert.match(page,/<section id="composer" class="composer"/);
+  assert.match(client,/const setHidden=\\(id,value\\)=>\\{const element=\\$\\(id\\);if\\(element\\)element\\.hidden=Boolean\\(value\\)/);
+  assert.match(client,/request\\("\/api\/account\/status"\\)\\.then\\(async data=>/);
+  assert.match(client,/await loadFeed\\(\\)/);
+  assert.match(client,/setHidden\\("composer",!isLoggedIn\\)/);
+  assert.match(client,/setHidden\\("composer",true\\)/);
+});
+
 test("guest Feed is read-only and account actions use the existing account modal",()=>{
   const client=read("public/feed.js");
   assert.match(client,/body\.textContent|document\.createTextNode/);
