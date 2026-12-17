@@ -1413,7 +1413,8 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
     return "🟢 Tela ao vivo via LiveKit.";
   }
   async function watchLivekit(){
-    if(isAdmin()||!joined||!state||!["local","screen"].includes(state.mode)||viewerRequested)return;
+    if(isAdmin()||!joined||!state||!["local","screen"].includes(state.mode))return;
+    if(viewerRequested)return viewerConnectPromise||undefined;
     viewerRequested=true;releasePeers();
     socket.emit("tv:watch");
     updateUi();
