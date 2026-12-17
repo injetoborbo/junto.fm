@@ -479,3 +479,5 @@ html[data-jf-theme="classic"] .jf-home-minimal #jfEntryAccountHint,html[data-jf-
   overflow-wrap:anywhere;
   line-height:1.4;
 }
+
+@media(max-width:760px){body:not(.jf-in-room) .jf-top-actions{top:10px!important;right:12px!important;left:auto!important;max-width:calc(100vw - 24px)!important}body:not(.jf-in-room) .jf-top-actions>.jf-site-menu-toggle{min-width:88px!important;min-height:38px!important;padding:10px 16px!important;margin-right:0!important;white-space:nowrap}#jfMessagesLauncher,.jf-messages-launcher,.jf-call-launcher{right:12px!important;max-width:calc(100vw - 24px)!important}.jf-chat-launcher{right:12px!important}.jf-chat-window{right:12px!important;width:calc(100vw - 24px)!important}}
