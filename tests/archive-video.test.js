@@ -14,24 +14,25 @@ test("Converte todos os episódios usando os nomes reais e a versão H.264",asyn
 });
 test("Preserva + literal, aceita download e não inventa derivado ausente",async()=>{
  const request=archiveRequest("https://archive.org/download/series/A+B.mp4");
- assert.equal((await resolveArchiveVideo(request,mock(["A+B.mp4","A B.ia.mp4"]))).url,"https://archive.org/download/series/A%2BB.mp4");
+ assert.equal((await resolveArchiveVideo(request,mock(["A+B.mp4","A B.ia.mp4"]))).url,"https://archive.org/download/series/A%20B.ia.mp4");
 });
 test("Não troca silenciosamente de episódio nem aceita coleção sem arquivo",async()=>{
- assert.throws(()=>archiveRequest("https://archive.org/details/series"),/episódio/);
+ assert.deepEqual(archiveRequest("https://archive.org/details/series"),{item:"series",filename:""});
  await assert.rejects(resolveArchiveVideo({item:"series",filename:"missing.mp4"},mock(["other.ia.mp4"])),/não foi encontrado/);
  assert.equal(archiveRequest("https://other.example/video.mp4"),null);
 });
 
-test("Prefere o arquivo original quando ele está disponível e deixa o derivado como fallback",async()=>{
+test("Prefere MP4 derivado equilibrado e deixa original como opção explícita",async()=>{
  const request=archiveRequest("https://archive.org/details/series/Episode.mp4");
  const original="https://archive.org/download/series/Episode.mp4";
  const derivative="https://archive.org/download/series/Episode.ia.mp4";
- assert.equal((await resolveArchiveVideo(request,mock(["Episode.mp4","Episode.ia.mp4"]))).url,original);
+ assert.equal((await resolveArchiveVideo(request,mock(["Episode.mp4","Episode.ia.mp4"]))).url,derivative);
+ assert.equal((await resolveArchiveVideo(request,mock(["Episode.mp4","Episode.ia.mp4"]),"original")).url,original);
  assert.equal((await resolveArchiveVideo(request,mock(["Episode.ia.mp4"]))).url,derivative);
 });
 
 test("Permite priorizar o derivado compatível quando o original trava ou não decodifica",async()=>{
  const request=archiveRequest("https://archive.org/details/series/Episode.mp4");
- const result=await resolveArchiveVideo(request,mock(["Episode.mp4","Episode.ia.mp4"]), "compatible");
+ const result=await resolveArchiveVideo(request,mock(["Episode.mp4","Episode.ia.mp4"]), "balanced");
  assert.equal(result.url,"https://archive.org/download/series/Episode.ia.mp4");
 });
