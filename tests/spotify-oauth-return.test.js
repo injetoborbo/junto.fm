@@ -41,15 +41,15 @@ test("Spotify OAuth rejects external, protocol-relative and unsafe return destin
 
 test("Spotify login stores a validated return route and callback uses it on success or denial", () => {
   const server = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8");
-  const index = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  const homeMain = fs.readFileSync(path.join(__dirname, "../public/home-main.js"), "utf8");
   assert.ok(server.includes('returnTo:safeSpotifyReturnTo(req.query.returnTo)'));
   assert.ok(server.includes('openOAuthState(stateCookie,spotifyCookieSecret,"spotify",stateValue)'));
   assert.match(server, /spotifyReturnLocation\(pending\.returnTo, "connected"\)/);
-  assert.match(index, /const returnTo=location\.pathname\+location\.search\+location\.hash/);
-  assert.match(index, /\/spotify\/login\?returnTo="\+encodeURIComponent\(returnTo\)/);
-  assert.doesNotMatch(index, /jfOpenTvAfterJoin/, "Spotify OAuth must return to the classic room without reopening Junto.TV");
-  assert.match(index, /const hasRoomDeepLink=Boolean\(pendingDeepLink\)/);
-  assert.match(index, /socket\.connected&&!hasRoomDeepLink/);
-  assert.match(index, /if\(socket\.connected\)handleDeepLink\(\)/);
+  assert.match(homeMain, /const returnTo=location\.pathname\+location\.search\+location\.hash/);
+  assert.match(homeMain, /\/spotify\/login\?returnTo="\+encodeURIComponent\(returnTo\)/);
+  assert.doesNotMatch(homeMain, /jfOpenTvAfterJoin/, "Spotify OAuth must return to the classic room without reopening Junto.TV");
+  assert.match(homeMain, /const hasRoomDeepLink=Boolean\(pendingDeepLink\)/);
+  assert.match(homeMain, /socket\.connected&&!hasRoomDeepLink/);
+  assert.match(homeMain, /if\(socket\.connected\)handleDeepLink\(\)/);
   assert.doesNotMatch(server, /res\.redirect\("\/\?spotify=connected"\)/);
 });
