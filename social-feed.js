@@ -35,12 +35,12 @@ module.exports=function setupSocialFeed(app,accounts){
     }catch{return false;}
   }
   const account=async req=>accounts.accountFromRequest(req);
-  const wrap=fn=>async(req,res)=>{
+  const wrap=(fn,options={})=>async(req,res)=>{
     res.set("Cache-Control","no-store");
     try{
       if(!await ready)throw error("Feed indisponível no momento.",503);
       const current=await account(req);
-      if(!current)throw error("Entre na sua conta para acessar o feed.",401);
+      if(!current&&!options.optionalAuth)throw error("Entre na sua conta para acessar o feed.",401);
       await fn(req,res,current);
     }catch(e){
       if(!e.status)console.error("Feed social:",e.message);
@@ -48,12 +48,8 @@ module.exports=function setupSocialFeed(app,accounts){
     }
   };
   app.get("/feed",async(req,res)=>{
-    try{
-      const current=await account(req);
-      if(!current)return res.redirect(302,"/?feed=login");
-      res.set("Cache-Control","no-cache");
-      return res.sendFile(path.join(__dirname,"public","feed.html"));
-    }catch(_){return res.redirect(302,"/?feed=login");}
+    res.set("Cache-Control","no-cache");
+    return res.sendFile(path.join(__dirname,"public","feed.html"));
   });
   app.get("/api/feed/posts",wrap(async(req,res,current)=>{
     const rows=await pool.query(
@@ -62,9 +58,9 @@ module.exports=function setupSocialFeed(app,accounts){
       "(SELECT COUNT(*)::int FROM junto_social_post_comments c WHERE c.post_id=p.id) AS comment_count,"+
       "EXISTS(SELECT 1 FROM junto_social_post_likes l WHERE l.post_id=p.id AND l.account_id=$1) AS liked_by_me "+
       "FROM junto_social_posts p JOIN junto_accounts a ON a.id=p.account_id "+
-      "ORDER BY p.created_at DESC,p.id DESC LIMIT 60",[current.id]);
+      "ORDER BY p.created_at DESC,p.id DESC LIMIT 60",[current?.id||null]);
     res.json({posts:rows.rows});
-  }));
+  },{optionalAuth:true}));
   app.post("/api/feed/posts",wrap(async(req,res,current)=>{
     if(!sameOrigin(req))throw error("Origem da requisição inválida.",403);
     const body=typeof req.body?.body==="string"?req.body.body.trim():"";
@@ -100,7 +96,7 @@ module.exports=function setupSocialFeed(app,accounts){
       "FROM junto_social_post_comments c JOIN junto_accounts a ON a.id=c.account_id "+
       "WHERE c.post_id=$1 ORDER BY c.created_at ASC,c.id ASC LIMIT 100",[id]);
     res.json({comments:result.rows});
-  }));
+  },{optionalAuth:true}));
   app.post("/api/feed/posts/:id/comments",wrap(async(req,res,current)=>{
     if(!sameOrigin(req))throw error("Origem da requisição inválida.",403);
     const id=String(req.params.id||"");
