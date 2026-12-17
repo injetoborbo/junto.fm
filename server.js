@@ -250,8 +250,14 @@ require("./personal-rooms").setupRooms(app,io,accountAuth);
 const achievements=require("./achievements")(app,io,accountAuth);
 require("./listening-leaderboard")(app,io,roomTransmitters,accountAuth.ready,achievements);
 const socialFeed=require("./social-feed")(app,accountAuth);
-// Visitantes continuam recebendo a landing page estática original; sessões válidas vão ao feed.
+// O Feed é a entrada padrão no celular. Convites e ações explícitas continuam na tela de salas.
 app.get("/",async(req,res,next)=>{
+  const roomInvite=typeof req.query.room==="string"&&/^[a-zA-Z0-9_-]{1,40}$/.test(req.query.room);
+  const explicitFlow=req.query.action==="create-room"||
+    ["login","register"].includes(String(req.query.feed||""))||
+    req.query.account==="denied"||req.query.admin==="denied"||
+    req.query.email_verified==="1"||Boolean(req.query.spotify);
+  if(roomInvite||explicitFlow)return next();
   try{
     if(await accountAuth.accountFromRequest(req)){
       const forwarded=new URLSearchParams();
@@ -262,6 +268,9 @@ app.get("/",async(req,res,next)=>{
       return res.redirect(302,"/feed"+(query?"?"+query:""));
     }
   }catch(_){}
+  const userAgent=String(req.get("user-agent")||"");
+  if(/Android|iPhone|iPad|iPod|Mobile|Windows Phone|webOS|BlackBerry/i.test(userAgent))
+    return res.redirect(302,"/feed");
   return next();
 });
 // Compatibilidade com navegadores que solicitam /favicon.ico automaticamente.

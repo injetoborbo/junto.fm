@@ -7,6 +7,11 @@
 <link rel="preconnect" href="https://esm.sh" crossorigin>
 <link rel="dns-prefetch" href="//esm.sh">
 <script src="/theme-bridge.js?v=3"></script>
+<script>
+(()=>{if(location.pathname!=="/")return;const q=new URLSearchParams(location.search);
+if(q.has("room")||q.get("action")==="create-room"||["login","register"].includes(q.get("feed"))||q.has("account")||q.has("admin")||q.has("email_verified")||q.has("spotify"))return;
+if(window.matchMedia&&window.matchMedia("(max-width: 760px)").matches)location.replace("/feed");})();
+</script>
 <title>Junto.fm — ouvir junto</title>
 <style>
 :root{color-scheme:dark;--ink:#f7f4ff;--muted:#c4c6ed;--pink:#ff78d2;--cyan:#70f4ff;--blue:#7997ff;--line:#7678d8;--panel:#171638}
@@ -1071,8 +1076,8 @@ body:not(.jf-in-room) main>h1,body:not(.jf-in-room) main>.jf-hero-description{di
 body:not(.jf-in-room) main>h1{margin:24px 0 8px;font-size:clamp(30px,5.8vw,46px);line-height:1.04}
 body:not(.jf-in-room) main>.jf-hero-description{margin:0 auto 17px;max-width:560px;font-size:13px;line-height:1.55;color:var(--jf-ui-muted,var(--muted,#bbb))}
 </style>
-<link rel="stylesheet" href="/home-entry.css?v=windows-home-3">
-<script defer src="/home-entry.js?v=account-modal-a11y-2"></script>
+<link rel="stylesheet" href="/home-entry.css?v=mobile-feed-entry-20261217-1">
+<script defer src="/home-entry.js?v=mobile-feed-entry-20261217-1"></script>
 <style id="jf-home-clean-design">
 /* Junto hall: one welcoming action, not a dashboard of cards. */
 body:not(.jf-in-room) main{min-height:calc(100vh - 76px)!important;max-width:1180px!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;padding:12px 22px 36px!important}
@@ -1147,6 +1152,15 @@ html[data-jf-theme="aero"] body:not(.jf-in-room) .jf-topbar .brand{filter:drop-s
 </style>
 <link rel="stylesheet" href="/avatar-setup.css?v=avatar-lab-refresh-20261125-1">
 <link rel="stylesheet" href="/windows-xp-shell.css?v=windows-xp-shell-10">
+<style id="jf-mobile-entry-viewport-fix">
+@media(max-width:760px){
+ body:not(.jf-in-room) .jf-top-actions{top:10px!important;right:12px!important;left:auto!important;max-width:calc(100vw - 24px)!important}
+ body:not(.jf-in-room) .jf-top-actions>.jf-site-menu-toggle{min-width:88px!important;min-height:38px!important;padding:10px 16px!important;margin-right:0!important;white-space:nowrap}
+ #jfMessagesLauncher,.jf-messages-launcher,.jf-call-launcher{right:12px!important;left:auto!important;max-width:calc(100vw - 24px)!important}
+ .jf-chat-launcher{right:12px!important}
+ .jf-chat-window{right:12px!important;width:calc(100vw - 24px)!important}
+}
+</style>
 </head>
 <body>
 <div id="jfAeroBackground" aria-hidden="true"></div>
@@ -1760,7 +1774,8 @@ html[data-jf-theme="aero"] body:not(.jf-in-room) .jf-topbar .brand{filter:drop-s
     toast.hidden=false;localStorage.setItem("jf-welcome-v1","1");
     setTimeout(()=>toast.hidden=true,6500);toast.onclick=()=>toast.hidden=true;
   }}catch(_){}
-  let pendingDeepLink=/^[a-zA-Z0-9_-]{1,40}$/.test(location.pathname.slice(1))?location.pathname.slice(1):null;
+  const roomQueryInvite=new URLSearchParams(location.search).get("room");
+  let pendingDeepLink=/^[a-zA-Z0-9_-]{1,40}$/.test(location.pathname.slice(1))?location.pathname.slice(1):(/^[a-zA-Z0-9_-]{1,40}$/.test(roomQueryInvite||"")?roomQueryInvite:null);
   const hasRoomDeepLink=Boolean(pendingDeepLink);
   let pendingDeepLinkAutoJoin="";
   function handleDeepLink(){

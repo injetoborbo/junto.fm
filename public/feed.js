@@ -15,7 +15,7 @@
     document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeMenu();menuButton.focus();}});
   }
   const postsNode=$("feedPosts"),feedStatus=$("feedStatus"),postBody=$("postBody");
-  let profile=null,posts=[],clientKey=crypto.randomUUID();
+  let profile=null,posts=[],clientKey=crypto.randomUUID(),isLoggedIn=false;
   const returnParams=new URLSearchParams(location.search);
   const emailVerified=returnParams.get("email_verified")==="1";
   const accountConnected=returnParams.get("account")==="connected";
@@ -103,22 +103,24 @@
     const commentsCount=document.createElement("span");commentsCount.className="comment-count";commentsCount.textContent=(Number(post.comment_count)||0)+" comentários";
     counts.append(likes,commentsCount);
     const actions=document.createElement("div");actions.className="post-actions";
-    const like=document.createElement("button");like.type="button";like.className="post-action";like.setAttribute("aria-pressed",String(Boolean(post.liked_by_me)));like.textContent=post.liked_by_me?"♥ Curtido":"♡ Curtir";
+    const like=document.createElement("button");like.type="button";like.className="post-action";like.setAttribute("aria-pressed",String(Boolean(post.liked_by_me)));like.textContent=post.liked_by_me?"♥ Curtido":(isLoggedIn?"♡ Curtir":"♡ Entrar para curtir");
     like.addEventListener("click",async()=>{
+      if(!isLoggedIn){location.assign("/?feed=login");return;}
       like.disabled=true;
       try{const data=await request("/api/feed/posts/"+encodeURIComponent(post.id)+"/like",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});post.liked_by_me=data.liked;post.like_count=data.likeCount;like.setAttribute("aria-pressed",String(data.liked));like.textContent=data.liked?"♥ Curtido":"♡ Curtir";likes.textContent=data.likeCount+" curtidas";}
       catch(error){feedStatus.textContent=error.message;}
       finally{like.disabled=false;}
     });
-    const commentButton=document.createElement("button");commentButton.type="button";commentButton.className="post-action";commentButton.textContent="Comentar";
+    const commentButton=document.createElement("button");commentButton.type="button";commentButton.className="post-action";commentButton.textContent=isLoggedIn?"Comentar":"Entrar para comentar";
     const comments=document.createElement("section");comments.className="comments";comments.hidden=true;
     const commentList=document.createElement("div");commentList.className="comment-list";
     const commentForm=document.createElement("form");commentForm.className="comment-form";
     const input=document.createElement("input");input.type="text";input.maxLength=500;input.placeholder="Escreva um comentário…";input.setAttribute("aria-label","Escreva um comentário");input.required=true;
-    const send=document.createElement("button");send.type="submit";send.textContent="Enviar";
+    const send=document.createElement("button");send.type="submit";send.textContent="Enviar";send.disabled=!isLoggedIn;
     commentForm.append(input,send);comments.append(commentList,commentForm);
     let commentsLoaded=false;
     commentButton.addEventListener("click",async()=>{
+      if(!isLoggedIn){location.assign("/?feed=login");return;}
       comments.hidden=!comments.hidden;
       if(comments.hidden)return;
       input.focus();
@@ -160,7 +162,20 @@
     catch(error){button.disabled=false;feedStatus.textContent=error.message;}
   });
   request("/api/account/status").then(data=>{
-    if(!data.loggedIn){location.replace("/?feed=login");return;}
+    isLoggedIn=Boolean(data.loggedIn);
+    $("feedAuthBanner").hidden=isLoggedIn;
+    $("composer").hidden=!isLoggedIn;
+    $("feedLogout").hidden=!isLoggedIn;
+    const bottomProfile=$("feedBottomProfile");
+    const profileHref=profileLink(data.profile?.username);
+    if(isLoggedIn&&profileHref){
+      $("feedProfileLink").href=profileHref;$("feedProfileLink").textContent="Meu perfil";$("feedProfileLink").hidden=false;
+      bottomProfile.href=profileHref;bottomProfile.querySelector("small").textContent="Perfil";
+    }else{
+      $("feedProfileLink").href="/?feed=login";$("feedProfileLink").textContent="Entrar";$("feedProfileLink").hidden=false;
+      bottomProfile.href="/?feed=login";bottomProfile.querySelector("small").textContent="Entrar";
+    }
+    $("feedGoogleLogin").hidden=!data.googleConfigured;
     profile=data.profile||{};
     $("composerName").textContent=profile.name||"Você";
     const src=avatarSource(profile.avatar);
@@ -174,5 +189,11 @@
       else if(adminConnected)feedStatus.textContent="Acesso administrativo confirmado.";
       else if(adminDenied)feedStatus.textContent="Acesso administrativo não autorizado ou cancelado.";
     });
-  }).catch(error=>{feedStatus.textContent=error.message;});
+  }).catch(error=>{
+    $("feedAuthBanner").hidden=false;$("composer").hidden=true;$("feedLogout").hidden=true;
+    $("feedProfileLink").hidden=false;$("feedProfileLink").href="/?feed=login";
+    $("feedBottomProfile").href="/?feed=login";
+    feedStatus.textContent=error.message;
+    void loadFeed();
+  });
 })();

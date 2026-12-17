@@ -157,16 +157,18 @@
   });
 
   const returnParams = new URLSearchParams(location.search);
-  const needsLogin = returnParams.get("feed") === "login";
+  const requestedAccountMode = returnParams.get("feed");
   const accountDenied = returnParams.get("account") === "denied";
-  if (needsLogin || accountDenied) {
+  if (["login","register"].includes(requestedAccountMode) || accountDenied) {
     returnParams.delete("feed");
     returnParams.delete("account");
     const query = returnParams.toString();
     history.replaceState(history.state, "", location.pathname + (query ? "?" + query : "") + location.hash);
-    openAccount("login");
+    const mode = requestedAccountMode === "register" ? "register" : "login";
+    openAccount(mode);
     status.textContent = accountDenied
       ? "A conexão com o Google foi cancelada. Você pode entrar com e-mail e senha."
+      : mode === "register" ? "Crie sua conta para guardar seu perfil e amizades."
       : "Entre na sua conta para acessar o feed da galera.";
   }
 
