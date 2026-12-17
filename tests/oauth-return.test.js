@@ -54,6 +54,7 @@ test("The root route redirects mobile visitors but preserves explicit room and a
   assert.match(server,/Android\|iPhone\|iPad\|iPod\|Mobile/);
   assert.match(server,/return res\.redirect\(302,"\/feed"\)/);
   assert.doesNotMatch(server,/accountAuth\.accountFromRequest\(req\)/);
+});
 
 test("OAuth return status preserves safe path, query and fragment without keeping stale provider flags", () => {
   assert.equal(
@@ -87,6 +88,7 @@ test("Spotify OAuth is bound to the browser and returns to the original route", 
   assert.match(homeMain, /returnParams\.delete\("spotify"\)/);
   assert.match(homeMain, /remainingQuery/);
   assert.ok(homeMain.includes("history.replaceState(history.state"));
+});
 
 test("Google and GitHub admin OAuth preserve route and use per-request browser state cookies", () => {
   const account = read("account-auth.js");
@@ -113,6 +115,7 @@ test("Google and GitHub admin OAuth preserve route and use per-request browser s
   assert.ok(admin.includes('openOAuthState(stateCookie,clientSecret,"github-admin",state)'));
   assert.match(home, /location\.assign\("\/auth\/google\?returnTo=" \+ encodeURIComponent\(returnTo\)\)/);
   assert.match(homeAdmin, /location\.assign\("\/auth\/github\?returnTo="\+encodeURIComponent\(returnTo\)\)/);
+});
 
 test("Email verification finishes on the feed and the feed displays the one-time success message", () => {
   const account = read("account-auth.js");
@@ -126,6 +129,7 @@ test("Email verification finishes on the feed and the feed displays the one-time
   assert.ok(feed.includes('adminConnected=returnParams.get("admin")==="connected"'));
   assert.ok(feed.includes('adminDenied=returnParams.get("admin")==="denied"'));
   assert.ok(feed.includes('accountDenied=returnParams.get("account")==="denied"'));
+});
 
 test("Expired feed sessions reopen login instead of landing on a blank home state", () => {
   const social = read("social-feed.js");
@@ -136,6 +140,7 @@ test("Expired feed sessions reopen login instead of landing on a blank home stat
   assert.match(home, /requestedAccountMode = returnParams\.get\("feed"\)/);
   assert.match(home, /openAccount\("login"\)/);
   assert.match(home, /history\.replaceState\(history\.state/);
+});
 
 test("Returning to a password-protected room reuses its session password, then prompts on failure", () => {
   const homeMain = read("public/home-main.js");
@@ -144,6 +149,7 @@ test("Returning to a password-protected room reuses its session password, then p
   assert.match(homeMain, /joinRoom\(name,savedPassword\)/);
   assert.match(homeMain, /Digite a senha novamente/);
   assert.match(homeMain, /socket\.connected&&!hasRoomDeepLink/);
+});
 
 test("All OAuth callbacks stop hard-coding the root page as their success destination", () => {
   const account = read("account-auth.js");
