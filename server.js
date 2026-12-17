@@ -695,6 +695,8 @@ io.on("connection", socket => {
     if(isRateLimited(socket,"world-join",8,10000))return socket.emit("world-error",{message:"Muitas trocas de local. Aguarde um instante."});
     const area=String(payload?.area||"");
     if(!WORLD_AREAS.has(area))return socket.emit("world-error",{message:"Localidade inválida."});
+    const occupied=[...worldPlayers.values()].filter(p=>p.area===area&&p.id!==socket.id).length;
+    if(occupied>=32)return socket.emit("world-error",{message:"Este lugar está cheio. Tente outra localidade."});
     leaveWorld(socket);
     const profile=payload?.profile&&typeof payload.profile==="object"?payload.profile:{};
     const name=String(profile.name||socket.data.account?.name||socket.data.account?.displayName||"Macaco").trim().replace(/\s+/g," ").slice(0,24)||"Macaco";
@@ -713,7 +715,7 @@ io.on("connection", socket => {
     const x=Number(payload.x),z=Number(payload.z);
     if(!Number.isFinite(x)||!Number.isFinite(z))return;
     const nextX=Math.max(-10,Math.min(10,x)),nextZ=Math.max(-10,Math.min(10,z));
-    if(Math.hypot(nextX-player.x,nextZ-player.z)>2.2)return;
+    if(Math.hypot(nextX-player.x,nextZ-player.z)>.8)return;
     player.x=nextX;player.z=nextZ;player.updatedAt=Date.now();
     socket.to(worldRoom(area)).volatile.emit("world-player-moved",{id:socket.id,x:player.x,z:player.z});
   });
