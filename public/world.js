@@ -75,7 +75,7 @@ function syncRemotePlayers(players){
  for(const id of remotePlayers.keys())if(!present.has(id))removeRemotePlayer(id);
 }
 socket.on("connect",enterWorldSocket);
-socket.on("world-state",data=>{syncRemotePlayers(data.players||[]);document.getElementById("nearbyCount").textContent=String((data.players||[]).length);});
+socket.on("world-state",data=>{syncRemotePlayers(data.players||[]);const me=(data.players||[]).find(p=>p.id===socket.id);if(me){document.getElementById("playerName").textContent=me.name;if(!worldNameInput.value)worldNameInput.value=me.name;}document.getElementById("nearbyCount").textContent=String((data.players||[]).length);});
 socket.on("world-player-joined",data=>{void addRemotePlayer(data);document.getElementById("nearbyCount").textContent=String(remotePlayers.size+1);});
 socket.on("world-player-left",data=>{removeRemotePlayer(data.id);document.getElementById("nearbyCount").textContent=String(remotePlayers.size+1);});
 socket.on("world-player-moved",data=>{const p=remotePlayers.get(data.id);if(p)p.target.set(data.x,0,data.z);});
