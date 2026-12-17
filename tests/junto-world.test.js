@@ -10,7 +10,7 @@ const client = fs.readFileSync(path.join(__dirname, "../public/world.js"), "utf8
 const css = fs.readFileSync(path.join(__dirname, "../public/world.css"), "utf8");
 
 test("Junto World uses isolated allowlisted locations, not music rooms", () => {
-  assert.match(server, /const WORLD_AREAS=new Set\(\["plaza","cafe","arcade","beach","club"\]\)/);
+  assert.match(server, /const WORLD_AREAS=new Set\(\["plaza","cafe","arcade","food","beach","club"\]\)/);
   assert.match(server, /function worldRoom\(area\)\{return "junto-world:"\+area;\}/);
   assert.match(server, /socket\.on\("world-join"/);
   assert.match(server, /if\(!WORLD_AREAS\.has\(area\)\)/);
@@ -62,4 +62,25 @@ test("Junto World reuses the saved Junto avatar wardrobe and low-poly house geom
   assert.match(client, /function gableRoof\(/);
   assert.match(client, /new THREE\.Float32BufferAttribute\(vertices,3\)/);
   assert.match(server, /const wardrobe=cleanWardrobe\(profile\.wardrobe\)/);
+});
+
+test("Junto World emotes are allowlisted, rate-limited, synchronized, and accessible from the HUD", () => {
+  assert.match(server, /const WORLD_EMOTES=new Set\(\["wave","dance","laugh","cheer","clap"\]\)/);
+  assert.match(server, /socket\.on\("world-emote"/);
+  assert.match(server, /isRateLimited\(socket,"world-emote",2,2500\)/);
+  assert.match(server, /world-player-emote/);
+  assert.match(client, /function playAvatarEmote\(/);
+  assert.match(client, /socket\.emit\("world-emote"/);
+  assert.match(client, /socket\.on\("world-player-emote"/);
+  assert.match(html, /id="emoteToggle"/);
+  assert.match(html, /data-emote="dance"/);
+  assert.match(css, /\.emote-panel/);
+});
+
+test("Junto World adds a food venue and a Junto Club entrance", () => {
+  assert.match(client, /food:\{title:"Junto Lanches"/);
+  assert.match(client, /id:"junto-club"/);
+  assert.match(client, /window\.location\.href="\/junto-club"/);
+  assert.match(html, /data-destination="food"/);
+  assert.match(html, /data-destination="junto-club"/);
 });
