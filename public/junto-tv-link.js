@@ -23,16 +23,16 @@
     const {socket,overlay,isAdmin,status,targetTime,getState,isOpen}=ctx;
     const $=id=>document.getElementById(id);
     const root=$("jfTvLinkStage"), controls=$("jfTvLinkControls"), tools=$("jfTvLinkTools");
-    root.innerHTML=`<video id="jfTvLinkVideo" playsinline preload="auto" referrerpolicy="no-referrer" disableRemotePlayback></video>
+    root.innerHTML=`<video id="jfTvLinkVideo" playsinline preload="auto" crossorigin="anonymous" referrerpolicy="no-referrer" disableRemotePlayback></video>
       <div id="jfTvLinkMessage" class="jf-link-message" role="status">Preparando vídeo…</div>
       <button type="button" id="jfTvLinkUnlock" class="jf-link-unlock" hidden>🔊 Ativar reprodução / som</button>`;
     tools.innerHTML=`<form id="jfTvLinkForm" class="jf-link-form">
       <label>Link do vídeo<input id="jfTvLinkUrl" type="url" required maxlength="8192" autocomplete="off" spellcheck="false" placeholder="https://… (MP4, WebM ou HLS)"></label>
       <div class="jf-link-fields"><label>Título opcional<input id="jfTvLinkTitle" type="text" maxlength="120" placeholder="Filme ou série · episódio"></label>
       <label>Formato<select id="jfTvLinkFormat"><option value="auto">Detectar automaticamente</option><option value="direct">Vídeo direto (MP4 / WebM)</option><option value="hls">HLS (.m3u8 ou link sem extensão)</option></select></label></div>
-      <label class="jf-tv-audio-choice"><input id="jfTvLinkArchiveCompatible" type="checkbox"> Preferir versão compatível do Archive.org (pode ter qualidade menor)</label>
+      <label class="jf-tv-audio-choice"><input id="jfTvLinkArchiveCompatible" type="checkbox"> Forçar arquivo original do Archive.org (pode ser pesado)</label>
       <div class="jf-tv-actions"><button type="submit">🔗 Carregar para a sala</button></div>
-      <p class="jf-tv-note">O vídeo começa pausado. Archive.org: por padrão tenta o arquivo original, geralmente com mais qualidade; marque a opção acima se ele não reproduzir ou ficar travando. Todos recebem a mídia diretamente da origem. Páginas de sites e serviços com DRM exigem integração própria.</p>
+      <p class="jf-tv-note">O vídeo começa pausado. Archive.org seleciona automaticamente um MP4 equilibrado (prioridade para derivado próximo de 720p e bitrate moderado). Marque original apenas se quiser tentar o arquivo de maior qualidade. Cada espectador recebe a mídia diretamente da CDN, sem passar pelo Render.</p>
       </form>`;
     controls.innerHTML=`<div class="jf-link-top"><div><span class="jf-link-kicker">SESSÃO COMPARTILHADA</span><strong id="jfTvLinkHeading">Vídeo da sala</strong></div><span id="jfTvLinkRole" class="jf-link-pill"></span></div>
       <div class="jf-link-timeline"><label class="jf-link-sr" for="jfTvLinkSeek">Posição do vídeo na sala</label><input id="jfTvLinkSeek" type="range" min="0" max="1" step="0.1" value="0"><div><span id="jfTvLinkTime">0:00 / 0:00</span><span id="jfTvLinkBuffer">Carregando metadados…</span></div></div>
@@ -42,6 +42,7 @@
       <details class="jf-link-options"><summary>Qualidade, áudio e legendas</summary><div class="jf-link-fields"><label>Qualidade (individual)<select id="jfTvLinkQuality"><option value="-1">Automática</option></select></label><label>Faixa de áudio (individual)<select id="jfTvLinkAudio"><option value="-1">Padrão da fonte</option></select></label><label>Legendas (individuais)<select id="jfTvLinkCaptions"><option value="-1">Desligadas</option></select></label><label>Adicionar legenda local (.vtt)<input id="jfTvLinkSubtitle" type="file" accept=".vtt,text/vtt"></label></div><p class="jf-tv-note">Faixas e resoluções dependem da fonte. A legenda local aparece só para você. Atalhos: espaço, ← / →, M e F, com foco no player.</p></details>
       <div class="jf-link-footer"><span id="jfTvLinkHealth" role="status" aria-live="polite">Aguardando vídeo</span><button type="button" id="jfTvLinkRetry">Tentar novamente</button></div>`;
     const video=$("jfTvLinkVideo"), message=$("jfTvLinkMessage"), unlock=$("jfTvLinkUnlock");
+    video.crossOrigin="anonymous";video.preload="auto";video.playsInline=true;
     let source="", sourceRevision=0, hls=null, generation=0, hlsAttempted=false;
     let playingPromise=null, lastSync=0, scrubbing=false, subtitleUrl="", subtitleTrack=null;
     let buffering=false, fatalError=false, mediaRecoveries=0;
@@ -134,6 +135,8 @@
     }
     function play() {
       if(playingPromise||fatalError||!video.paused||!active()||!getState().playing)return;
+      // Do not start the room clock until the browser has enough media data.
+      if(video.readyState<3){report("Aguardando buffer mínimo para iniciar…");return;}
       const token=generation;
       const attempt=Promise.resolve(video.play()).catch(error=>{
         // A clock sync changes revision without changing the playback intent.
@@ -152,30 +155,26 @@
       }
       return false;
     }
-    function sync(force=false) {
+    function sync(_force=false, action="") {
       if(!active()||!source||fatalError)return;
       const s=getState(), wanted=targetTime(), baseRate=s.rate||1;
       const finite=Number.isFinite(video.duration)&&video.duration>0;
       const bounded=finite?Math.min(wanted,Math.max(0,video.duration-0.05)):wanted;
       let effectiveRate=baseRate;
-      if(video.readyState>=1&&finite){
+      if(video.readyState>=1&&finite&&!video.seeking){
         const drift=bounded-video.currentTime, distance=Math.abs(drift);
-        if(force&&distance>0.35){
-          // Explicit play/pause/seek commands are authoritative.
+        const explicit=action==="seek"||action==="pause";
+        if(explicit&&distance>0.05){
           try{video.currentTime=bounded;}catch(_){}
-        }else if(!isAdmin()&&s.playing&&!buffering&&!video.seeking&&video.readyState>=2){
-          if(distance>5){
-            // For a large gap, wait until the destination is already buffered.
-            // Speeding up here could consume data faster than a slow source delivers it.
-            if(bufferedAt(bounded)){
-              try{video.currentTime=bounded;}catch(_){}
-            }
-          }else{
-            // Small drift is corrected gradually; seeking on every heartbeat
-            // can repeatedly interrupt progressive MP4 playback.
-            const correction=Math.max(-0.08,Math.min(0.08,drift*0.04));
-            effectiveRate=baseRate*(1+correction);
-          }
+        }else if(distance>2.5&&bufferedAt(bounded)){
+          // Large corrections are rare; seek only when the destination has
+          // already arrived in the progressive buffer.
+          try{video.currentTime=bounded;}catch(_){}
+        }else if(s.playing&&distance>0.4){
+          // Correct latency without resetting the Archive.org Range buffer.
+          effectiveRate=baseRate*(drift>0?1.06:0.94);
+        }else if(distance<0.15){
+          effectiveRate=baseRate;
         }
       }
       video.playbackRate=effectiveRate;
@@ -218,7 +217,7 @@
       // seek a participant who is still filling their buffer.
       const command=changed||!!s.action||s.playing!==lastPlaying||(s.rate||1)!==lastRate||!s.playing;
       lastPlaying=s.playing;lastRate=s.rate||1;
-      sync(command);render();
+      sync(command,s.action||"");render();
     }
     $("jfTvLinkForm").onsubmit=event=>{
       event.preventDefault();if(!isAdmin())return;
@@ -227,7 +226,7 @@
       try{
         const url=new URL(raw);
         if(url.protocol!=="https:"||url.username||url.password)throw new Error();
-        socket.emit("tv:set-link",{url:url.href,title:$("jfTvLinkTitle").value,format:$("jfTvLinkFormat").value,archiveQuality:$("jfTvLinkArchiveCompatible").checked?"compatible":"original"});
+        socket.emit("tv:set-link",{url:url.href,title:$("jfTvLinkTitle").value,format:$("jfTvLinkFormat").value,archiveQuality:$("jfTvLinkArchiveCompatible").checked?"original":"balanced"});
         status(["archive.org","www.archive.org"].includes(url.hostname)?"Buscando o arquivo do episódio no Archive.org…":"Solicitando vídeo para a sala…");
       }catch(_){status("Cole um endereço HTTPS de vídeo válido, sem usuário e senha no link.");}
     };
@@ -300,7 +299,7 @@
     video.addEventListener("waiting",()=>{if(active()){buffering=true;stalledTicks=0;report("Carregando buffer…");}});
     video.addEventListener("stalled",()=>{if(active()){buffering=true;stalledTicks=0;report("A origem parou de enviar dados. Aguardando recuperação…");}});
     video.addEventListener("progress",()=>{if(active()&&buffering&&video.readyState>=3){buffering=false;sync(false);report("Dados recebidos; retomando reprodução…");}});
-    video.addEventListener("canplay",()=>{if(active()&&buffering){buffering=false;sync(false);}});
+    video.addEventListener("canplay",()=>{if(active()){buffering=false;sync(false);}});
     video.addEventListener("ended",()=>{if(active()&&isAdmin())command("pause",video.duration);report("Vídeo encerrado.");});
     video.addEventListener("error",()=>{
       if(!active()||!source)return;
