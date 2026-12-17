@@ -49,18 +49,17 @@ test("Content Security Policy serves landing scripts externally and denies inlin
   assert.match(server, /script-src 'self' https:\/\/esm\.sh/);
   assert.match(server, /https:\/\/cdn\.jsdelivr\.net/);
   assert.match(server, /https:\/\/www\.youtube\.com/);
-  assert.doesNotMatch(server, /script-src[^\\n]*unsafe-inline/);
-  assert.doesNotMatch(server, /script-src[^\\n]*unsafe-hashes/);
+  assert.doesNotMatch(server, /script-src[^\n]*unsafe-inline/);
+  assert.doesNotMatch(server, /script-src[^\n]*unsafe-hashes/);
   assert.equal((server.match(/'sha256-[A-Za-z0-9+/]+=*'/g) || []).length, 0);
   assert.match(server, /object-src 'none'/);
   assert.match(server, /frame-ancestors 'self'/);
-  const inlineScripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)]
-    .filter(match => !/\\bsrc\\s*=/.test(match[1]));
+  const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
+    .filter(match => !/\bsrc\s*=/.test(match[1]));
   assert.equal(inlineScripts.length, 0, "landing page must not contain inline scripts");
-  const handlers = [...html.matchAll(/\\son[a-z]+\\s*=\\s*(["'])([\\s\\S]*?)\\1/gi)];
-  assert.equal(handlers.length, 0, "landing page must not contain inline event handlers");
+  assert.doesNotMatch(html, /\son[a-z]+\s*=/i, "landing page must not contain inline event handlers");
   for (const script of ["home-bootstrap.js", "home-main.js", "home-dj.js", "home-admin.js"]) {
-    assert.match(html, new RegExp('<script[^>]+src="/' + script.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&") + '\\?v='));
+    assert.ok(html.includes('src="/' + script + '?v=home-csp-external-20261217"'), script + " must be referenced");
     assert.ok(fs.existsSync(path.join(__dirname, "../public", script)), script + " must exist");
   }
 });
