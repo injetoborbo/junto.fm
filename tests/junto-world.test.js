@@ -77,6 +77,14 @@ test("Junto World emotes are allowlisted, rate-limited, synchronized, and access
   assert.match(css, /\.emote-panel/);
 });
 
+test("Junto World venue signs stay visible from the plaza camera", () => {
+  assert.match(client, /new THREE\.Sprite\(spriteMaterial\)/);
+  assert.match(client, /depthTest:false,depthWrite:false/);
+  assert.match(client, /if\(frontDirection<0\)makeSign/);
+  assert.match(client, /"Junto Café"/);
+  assert.match(client, /"Junto Arcade"/);
+});
+
 test("Junto World adds a food venue and a Junto Club entrance", () => {
   assert.match(client, /food:\{title:"Junto Lanches"/);
   assert.match(client, /id:"junto-club"/);
