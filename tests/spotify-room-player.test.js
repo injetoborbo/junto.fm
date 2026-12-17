@@ -44,7 +44,6 @@ test("Room view hides duplicate help and styles controls from the active theme",
   assert.match(index,/background:var\(--jf-ui-button\)!important;color:var\(--jf-ui-button-text\)!important/);
   assert.match(index,/body\.jf-in-room \.jf-player-panel \.player \.cover/);
 });
-});
 
 test("Spotify polling ignores stale responses, serializes requests and binds updates to the requested room",()=>{
   assert.match(homeMain,/let spotifyPollGeneration = 0;/);
