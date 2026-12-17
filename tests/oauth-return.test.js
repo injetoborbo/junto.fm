@@ -47,13 +47,13 @@ test("OAuth return targets accept only real same-origin Junto.fm pages and room 
   ]) assert.equal(safeAppReturnTo(value), "/feed", String(value));
 });
 
-test("The authenticated home route forwards only known one-time status flags",()=>{
+test("The root route redirects mobile visitors but preserves explicit room and account flows",()=>{
   const server=read("server.js");
-  assert.match(server,/forwarded\.set\("account",req\.query\.account\)/);
-  assert.match(server,/forwarded\.set\("admin",req\.query\.admin\)/);
-  assert.match(server,/forwarded\.set\("email_verified","1"\)/);
-  assert.ok(server.includes('return res.redirect(302,"/feed"+(query?"?"+query:""));'));
-});
+  assert.match(server,/const explicitFlow=req\.query\.action==="create-room"/);
+  assert.match(server,/if\(roomInvite\|\|explicitFlow\)return next\(\)/);
+  assert.match(server,/Android\|iPhone\|iPad\|iPod\|Mobile/);
+  assert.match(server,/return res\.redirect\(302,"\/feed"\)/);
+  assert.doesNotMatch(server,/accountAuth\.accountFromRequest\(req\)/);
 
 test("OAuth return status preserves safe path, query and fragment without keeping stale provider flags", () => {
   assert.equal(
@@ -76,29 +76,29 @@ test("Spotify session encryption keeps the existing Render environment variable 
 
 test("Spotify OAuth is bound to the browser and returns to the original route", () => {
   const server = read("server.js");
-  const index = read("public/index.html");
+  const homeMain = read("public/home-main.js");
   assert.ok(server.includes('returnTo:safeSpotifyReturnTo(req.query.returnTo)'));
   assert.ok(server.includes("setSpotifyOAuthStateCookie(req,res,state,stateCookie)"));
   assert.ok(server.includes('sealOAuthState(pendingState,spotifyCookieSecret,"spotify")'));
   assert.ok(server.includes('openOAuthState(stateCookie,spotifyCookieSecret,"spotify",stateValue)'));
   assert.match(server, /spotifyReturnLocation\(pending\.returnTo,\s*"connected"\)/);
   assert.match(server, /spotifyReturnLocation\(pending\.returnTo,"denied"\)/);
-  assert.match(index, /location\.assign\("\/spotify\/login\?returnTo="\+encodeURIComponent\(returnTo\)\)/);
-  assert.match(index, /returnParams\.delete\("spotify"\)/);
-  assert.match(index, /remainingQuery/);
-  assert.ok(index.includes("history.replaceState(history.state"));
-});
+  assert.match(homeMain, /location\.assign\("\/spotify\/login\?returnTo="\+encodeURIComponent\(returnTo\)\)/);
+  assert.match(homeMain, /returnParams\.delete\("spotify"\)/);
+  assert.match(homeMain, /remainingQuery/);
+  assert.ok(homeMain.includes("history.replaceState(history.state"));
 
 test("Google and GitHub admin OAuth preserve route and use per-request browser state cookies", () => {
   const account = read("account-auth.js");
   const admin = read("admin-auth.js");
   const home = read("public/home-entry.js");
-  const index = read("public/index.html");
-  assert.ok(index.includes('jfAuthReturnParams.get("account")'));
-  assert.ok(index.includes('jfAuthReturnParams.get("admin")'));
-  assert.ok(index.includes('jfAuthReturnParams.delete("account")'));
-  assert.ok(index.includes('jfAuthReturnParams.delete("admin")'));
-  assert.ok(index.includes('jfInitialOAuthStatusMessage="Acesso administrativo confirmado."'));
+  const homeMain = read("public/home-main.js");
+  const homeAdmin = read("public/home-admin.js");
+  assert.ok(homeMain.includes('jfAuthReturnParams.get("account")'));
+  assert.ok(homeMain.includes('jfAuthReturnParams.get("admin")'));
+  assert.ok(homeMain.includes('jfAuthReturnParams.delete("account")'));
+  assert.ok(homeMain.includes('jfAuthReturnParams.delete("admin")'));
+  assert.ok(homeMain.includes('jfInitialOAuthStatusMessage="Acesso administrativo confirmado."'));
   assert.ok(account.includes('returnTo:safeAppReturnTo(req.query.returnTo,"/feed")'));
   assert.match(account, /returnWithStatus\(pending\.returnTo,"account","connected","\/feed"\)/);
   assert.match(account, /returnWithStatus\(pending\.returnTo,"account","denied","\/feed"\)/);
@@ -112,8 +112,7 @@ test("Google and GitHub admin OAuth preserve route and use per-request browser s
   assert.ok(admin.includes('sealOAuthState(pendingState,clientSecret,"github-admin")'));
   assert.ok(admin.includes('openOAuthState(stateCookie,clientSecret,"github-admin",state)'));
   assert.match(home, /location\.assign\("\/auth\/google\?returnTo=" \+ encodeURIComponent\(returnTo\)\)/);
-  assert.match(index, /location\.assign\("\/auth\/github\?returnTo="\+encodeURIComponent\(returnTo\)\)/);
-});
+  assert.match(homeAdmin, /location\.assign\("\/auth\/github\?returnTo="\+encodeURIComponent\(returnTo\)\)/);
 
 test("Email verification finishes on the feed and the feed displays the one-time success message", () => {
   const account = read("account-auth.js");
@@ -123,11 +122,10 @@ test("Email verification finishes on the feed and the feed displays the one-time
   assert.match(feed, /emailVerified=returnParams\.get\("email_verified"\)==="1"/);
   assert.ok(feed.includes("E-mail confirmado! Sua conta está pronta para usar."));
   assert.match(html, /theme-bridge\.js\?v=3/);
-  assert.match(html, /feed\.js\?v=oauth-return-flow-1/);
+  assert.match(html, /feed\.js\?v=feed-session-fix-/);
   assert.ok(feed.includes('adminConnected=returnParams.get("admin")==="connected"'));
   assert.ok(feed.includes('adminDenied=returnParams.get("admin")==="denied"'));
   assert.ok(feed.includes('accountDenied=returnParams.get("account")==="denied"'));
-});
 
 test("Expired feed sessions reopen login instead of landing on a blank home state", () => {
   const social = read("social-feed.js");
@@ -135,19 +133,17 @@ test("Expired feed sessions reopen login instead of landing on a blank home stat
   const feed = read("public/feed.js");
   assert.match(social, /res\.redirect\(302,"\/\?feed=login"\)/);
   assert.ok(feed.includes('location.replace("/?feed=login")'));
-  assert.match(home, /returnParams\.get\("feed"\) === "login"/);
+  assert.match(home, /requestedAccountMode = returnParams\.get\("feed"\)/);
   assert.match(home, /openAccount\("login"\)/);
   assert.match(home, /history\.replaceState\(history\.state/);
-});
 
 test("Returning to a password-protected room reuses its session password, then prompts on failure", () => {
-  const index = read("public/index.html");
-  assert.match(index, /sessionStorage\.getItem\("jfSpotifyReturnPassword"\)/);
-  assert.match(index, /pendingDeepLinkAutoJoin=name/);
-  assert.match(index, /joinRoom\(name,savedPassword\)/);
-  assert.match(index, /Digite a senha novamente/);
-  assert.match(index, /socket\.connected&&!hasRoomDeepLink/);
-});
+  const homeMain = read("public/home-main.js");
+  assert.match(homeMain, /sessionStorage\.getItem\("jfSpotifyReturnPassword"\)/);
+  assert.match(homeMain, /pendingDeepLinkAutoJoin=name/);
+  assert.match(homeMain, /joinRoom\(name,savedPassword\)/);
+  assert.match(homeMain, /Digite a senha novamente/);
+  assert.match(homeMain, /socket\.connected&&!hasRoomDeepLink/);
 
 test("All OAuth callbacks stop hard-coding the root page as their success destination", () => {
   const account = read("account-auth.js");
