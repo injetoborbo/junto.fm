@@ -715,8 +715,10 @@ io.on("connection", socket => {
     const x=Number(payload.x),z=Number(payload.z);
     if(!Number.isFinite(x)||!Number.isFinite(z))return;
     const nextX=Math.max(-10,Math.min(10,x)),nextZ=Math.max(-10,Math.min(10,z));
-    if(Math.hypot(nextX-player.x,nextZ-player.z)>.8)return;
-    player.x=nextX;player.z=nextZ;player.updatedAt=Date.now();
+    const now=Date.now(),elapsed=Math.max(0,Math.min(1000,now-player.updatedAt));
+    const maxStep=Math.min(2.5,Math.max(.8,elapsed/1000*6+.25));
+    if(Math.hypot(nextX-player.x,nextZ-player.z)>maxStep)return;
+    player.x=nextX;player.z=nextZ;player.updatedAt=now;
     socket.to(worldRoom(area)).volatile.emit("world-player-moved",{id:socket.id,x:player.x,z:player.z});
   });
   socket.on("world-chat", payload => {
