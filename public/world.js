@@ -214,7 +214,7 @@ function addAvatar(){
 }
 function findEmoteBones(rig){
  const found={};if(!rig)return found;
- rig.traverse(node=>{if(!node.isBone)return;const n=String(node.name||"").toLowerCase().replace(/mixamorig\\d*/g,"").replace(/[^a-z]/g,"");
+ rig.traverse(node=>{if(!node.isBone)return;const n=String(node.name||"").toLowerCase().replace(/mixamorig\d*/g,"").replace(/[^a-z]/g,"");
   if(!found.leftArm&&n.endsWith("leftarm"))found.leftArm=node;
   if(!found.rightArm&&n.endsWith("rightarm"))found.rightArm=node;
   if(!found.spine&&(/spine$|spine1$/.test(n)))found.spine=node;
