@@ -32,7 +32,16 @@ const worldNameInput=document.getElementById("worldNameInput");
 const chatLog=document.getElementById("worldChatLog");
 const chatInput=document.getElementById("worldChatInput");
 const chatStatus=document.getElementById("worldChatStatus");
-function currentWorldProfile(){return {name:(worldNameInput.value||"").trim().slice(0,24)||"Macaco",wardrobe:{hat:"nenhum",glasses:"nenhum",headphones:"nenhum",outfit:"padrao"}};}
+function readSavedWorldProfile(){
+ try{return JSON.parse(localStorage.getItem("junto_profile")||"{}")||{};}catch{return {};}
+}
+function currentWorldProfile(){
+ const saved=readSavedWorldProfile(),bridge=window.jfDanceBridge?.getProfile?.()||{};
+ const savedWardrobe=bridge.wardrobe||saved.wardrobe||{};
+ const savedName=bridge.name||saved.displayName||saved.name||saved.username||"";
+ const name=(worldNameInput.value||"").trim().slice(0,24)||String(savedName).trim().slice(0,24)||"Macaco";
+ return {name,wardrobe:{hat:savedWardrobe.hat||"nenhum",glasses:savedWardrobe.glasses||"nenhum",headphones:savedWardrobe.headphones||"nenhum",outfit:savedWardrobe.outfit||"padrao"}};
+}
 function enterWorldSocket(){if(!socket.connected)return;playerTarget.set(0,0,currentArea==="plaza"?3:5);if(player)player.position.copy(playerTarget);lastSentX=Infinity;lastSentZ=Infinity;socket.emit("world-join",{area:currentArea,profile:currentWorldProfile()});}
 function addChatMessage(message){
  const empty=chatLog.querySelector(".chat-empty");if(empty)empty.remove();
@@ -98,7 +107,36 @@ function cone(group,x,y,z,r,h,color,segments=7){const mesh=new THREE.Mesh(new TH
 function plane(group,w,d,color){const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,d),material(color));mesh.rotation.x=-Math.PI/2;mesh.position.y=-.035;group.add(mesh);return mesh;}
 function tree(group,x,z,scale=1){cylinder(group,x,0,z,.16*scale,.21*scale,1.1*scale,0x8d5d3e,6);cone(group,x,.65*scale,z,.8*scale,1.45*scale,0x3d9468,7);cone(group,x,1.25*scale,z,.59*scale,1.15*scale,0x58ad75,7);}
 function lamp(group,x,z){cylinder(group,x,0,z,.07,.09,2.1,0x354b58,7);cylinder(group,x,1.95,z,.25,.25,.24,0xffe7a0,8);}
-function building(group,x,z,w,d,height,color,roof){box(group,x,0,z,w,height,d,color);box(group,x,height,z,w+.22,.18,d+.22,roof);box(group,x,0.65,z-d/2-.012,w*.24,.72,.04,0x416b78);box(group,x-w*.25,1.2,z-d/2-.02,.38,.42,.05,0xb8e5dc);box(group,x+w*.25,1.2,z-d/2-.02,.38,.42,.05,0xb8e5dc);}
+function gableRoof(group,x,y,z,w,d,rise,color){
+ const a=w/2,b=d/2;
+ const vertices=[
+  -a,0,-b, 0,rise,-b, 0,rise,b, -a,0,b,
+  a,0,-b, a,0,b, 0,rise,b, 0,rise,-b,
+  -a,0,-b, a,0,-b, 0,rise,-b,
+  -a,0,b, 0,rise,b, a,0,b
+ ];
+ const indices=[0,1,2,0,2,3,4,5,6,4,6,7,8,9,10,11,12,13];
+ const geometry=new THREE.BufferGeometry();
+ geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+ geometry.setIndex(indices);geometry.computeVertexNormals();
+ const mesh=new THREE.Mesh(geometry,material(color));mesh.position.set(x,y,z);group.add(mesh);return mesh;
+}
+function building(group,x,z,w,d,height,color,roof){
+ box(group,x,0,z,w,height,d,color);
+ box(group,x,height,z,w+.18,.12,d+.18,0x765b4d);
+ gableRoof(group,x,height+.1,z,w+.34,d+.34,Math.min(1.35,w*.22),roof);
+ const front=z-d/2-.055,doorW=Math.min(.82,w*.2);
+ box(group,x,0,front,doorW,1.48,.1,0x79513e);
+ box(group,x,1.5,front-.01,doorW+.12,.12,.13,0xf0d8a6);
+ for(const side of [-1,1]){
+  const wx=x+side*w*.27;
+  box(group,wx,1.05,front,.62,.72,.09,0x654c43);
+  box(group,wx,1.05,front-.055,.49,.58,.035,0x9cdae0);
+  box(group,wx,1.05,front-.08,.055,.62,.035,0xe8e1c9);
+  box(group,wx,1.05,front-.08,.52,.055,.035,0xe8e1c9);
+ }
+ box(group,x,0,z-d/2-.16,w*.34,.12,.38,0xcbb99a);
+}
 function fountain(group,x,z){cylinder(group,x,0,z,1.65,1.8,.28,0xd7d7c6,12);cylinder(group,x,.28,z,1.25,1.35,.12,0x62b6c1,12);cylinder(group,x,.4,z,.23,.28,.8,0xe8e1c9,8);cylinder(group,x,1.1,z,.58,.58,.12,0x6cc5d0,10);}
 function areaSpec(id){return ({
  plaza:{title:"Junto Plaza",description:"O ponto de encontro da cidade.",sky:0x9bcbd0,ground:0x78b985},
@@ -148,7 +186,7 @@ function makeArea(id){
 function disposeGroup(group){if(!group)return;group.traverse(node=>{if(node.geometry)node.geometry.dispose();});scene.remove(group);}
 function resize(){const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width),h=Math.max(1,rect.height),aspect=w/h,view=11.5;camera.left=-view*aspect;camera.right=view*aspect;camera.top=view;camera.bottom=-view;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
 function addAvatar(){
- return createWardrobeFittedAvatar({hat:"nenhum",glasses:"nenhum",headphones:"nenhum",outfit:"padrao"},{local:true}).then(avatar=>{
+ return createWardrobeFittedAvatar(currentWorldProfile().wardrobe,{local:true}).then(avatar=>{
   player=avatar.group;player.scale.setScalar(.92);player.position.copy(playerTarget);scene.add(player);playerMixer=new THREE.AnimationMixer(avatar.rig);return avatar;
  });
 }
