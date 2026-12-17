@@ -104,15 +104,16 @@ document.getElementById("worldChatForm").addEventListener("submit",event=>{
 worldNameInput.addEventListener("change",()=>{if(socket.connected){socket.emit("world-join",{area:currentArea,profile:currentWorldProfile()});document.getElementById("playerName").textContent=currentWorldProfile().name;}});
 window.addEventListener("pagehide",()=>socket.emit("world-leave"));
 
-const shared={},modelCache=new Map(),propLoader=new GLTFLoader(),swayNodes=[],orbiters=[],plazaNpcs=[],benchHitMeshes=[];
+const shared={},geometryCache=new Map(),sharedGeometrySet=new WeakSet(),modelCache=new Map(),propLoader=new GLTFLoader(),swayNodes=[],orbiters=[],plazaNpcs=[],benchHitMeshes=[];
 let npcDancePromise=null;
+function cachedGeometry(key,create){if(!geometryCache.has(key)){const geometry=create();geometryCache.set(key,geometry);sharedGeometrySet.add(geometry);}return geometryCache.get(key);}
 function loadWorldModel(path){if(!modelCache.has(path))modelCache.set(path,propLoader.loadAsync(path).then(g=>g.scene).catch(e=>{modelCache.delete(path);console.warn("Prop não carregado:",path,e);return null;}));return modelCache.get(path);}
 async function addCachedProp(group,path,x,z,width=1.5){const source=await loadWorldModel(path);if(!source)return null;const model=source.clone(true),bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3()),scale=width/Math.max(size.x,size.z,.001);model.scale.setScalar(scale);model.position.set(x-center.x*scale,-bounds.min.y*scale,z-center.z*scale);model.traverse(n=>{if(n.isMesh){n.frustumCulled=true;n.userData.sharedAsset=true;n.castShadow=false;n.receiveShadow=true;}});group.add(model);return model;}
 function material(color,roughness=1){const key=String(color);if(!shared[key])shared[key]=new THREE.MeshStandardMaterial({color,roughness,flatShading:true});return shared[key];}
-function box(group,x,y,z,w,h,d,color){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(color));mesh.position.set(x,y+h/2,z);group.add(mesh);return mesh;}
-function cylinder(group,x,y,z,r1,r2,h,color,segments=8){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material(color));mesh.position.set(x,y+h/2,z);group.add(mesh);return mesh;}
-function cone(group,x,y,z,r,h,color,segments=7){const mesh=new THREE.Mesh(new THREE.ConeGeometry(r,h,segments),material(color));mesh.position.set(x,y+h/2,z);group.add(mesh);return mesh;}
-function plane(group,w,d,color){const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,d),material(color));mesh.rotation.x=-Math.PI/2;mesh.position.y=-.035;group.add(mesh);return mesh;}
+function box(group,x,y,z,w,h,d,color){const geometry=cachedGeometry("box:"+[w,h,d].join(","),()=>new THREE.BoxGeometry(w,h,d));const mesh=new THREE.Mesh(geometry,material(color));mesh.position.set(x,y+h/2,z);group.add(mesh);return mesh;}
+function cylinder(group,x,y,z,r1,r2,h,color,segments=8){const geometry=cachedGeometry("cylinder:"+[r1,r2,h,segments].join(","),()=>new THREE.CylinderGeometry(r1,r2,h,segments));const mesh=new THREE.Mesh(geometry,material(color));mesh.position.set(x,y+h/2,z);group.add(mesh);return mesh;}
+function cone(group,x,y,z,r,h,color,segments=7){const geometry=cachedGeometry("cone:"+[r,h,segments].join(","),()=>new THREE.ConeGeometry(r,h,segments));const mesh=new THREE.Mesh(geometry,material(color));mesh.position.set(x,y+h/2,z);group.add(mesh);return mesh;}
+function plane(group,w,d,color){const geometry=cachedGeometry("plane:"+[w,d].join(","),()=>new THREE.PlaneGeometry(w,d));const mesh=new THREE.Mesh(geometry,material(color));mesh.rotation.x=-Math.PI/2;mesh.position.y=-.035;group.add(mesh);return mesh;}
 function tree(group,x,z,scale=1){cylinder(group,x,0,z,.16*scale,.21*scale,1.1*scale,0x8d5d3e,6);const crown=new THREE.Group();crown.position.set(x,0,z);cone(crown,0,.65*scale,0,.8*scale,1.45*scale,0x27985c,7);cone(crown,0,1.25*scale,0,.59*scale,1.15*scale,0x58c879,7);group.add(crown);swayNodes.push({object:crown,phase:Math.random()*6.28,amount:.035});}
 function lamp(group,x,z){cylinder(group,x,0,z,.07,.09,2.1,0x354b58,7);cylinder(group,x,1.95,z,.25,.25,.24,0xffe7a0,8);}
 function gableRoof(group,x,y,z,w,d,rise,color){
@@ -230,7 +231,7 @@ function makeArea(id){
  for(const exit of doors){const marker=new THREE.Group();cylinder(marker,0,0,0,.85,.85,.12,0xf3d77c,10);cylinder(marker,0,.12,0,.05,.05,.05,0xffffff,6);marker.position.set(exit.x,0,exit.z);marker.userData.destination=exit.id;marker.userData.label=exit.label;group.add(marker);}
  return group;
 }
-function disposeGroup(group){if(!group)return;if(fountainAnimation){for(const node of [fountainAnimation.water,...fountainAnimation.rings,fountainAnimation.jet,...fountainAnimation.drops]){node.geometry?.dispose();node.material?.dispose();}fountainAnimation=null;}group.traverse(node=>{if(node.userData.sharedAsset)return;if(node.geometry)node.geometry.dispose();if(node.material?.userData?.worldSign){node.material.map?.dispose();node.material.dispose();}});scene.remove(group);}
+function disposeGroup(group){if(!group)return;if(fountainAnimation){for(const node of [fountainAnimation.water,...fountainAnimation.rings,fountainAnimation.jet,...fountainAnimation.drops]){node.geometry?.dispose();node.material?.dispose();}fountainAnimation=null;}group.traverse(node=>{if(node.userData.sharedAsset)return;if(node.geometry&&!sharedGeometrySet.has(node.geometry))node.geometry.dispose();if(node.material?.userData?.worldSign){node.material.map?.dispose();node.material.dispose();}});scene.remove(group);}
 function resize(){const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width),h=Math.max(1,rect.height),aspect=w/h,view=11.5;camera.left=-view*aspect;camera.right=view*aspect;camera.top=view;camera.bottom=-view;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
 function groundAvatar(root,scale=1.472){
  root.scale.setScalar(scale);root.position.y=0;
