@@ -42,12 +42,13 @@
       </div>
     </section>
     <aside class="side-panel">
-      <div class="profile-card"><div class="avatar-icon">🐒</div><div><span class="eyebrow">SEU PERSONAGEM</span><strong id="playerName">Visitante</strong><small>Explorador do Junto World</small></div></div>
+      <div class="profile-card"><div class="avatar-icon">🐒</div><div class="profile-details"><span class="eyebrow">SEU PERSONAGEM</span><strong id="playerName">Visitante</strong><input id="worldNameInput" maxlength="24" placeholder="Seu nome no mundo" aria-label="Seu nome no mundo"><small>Seu macaco aparece para todos.</small></div></div>
       <div class="friends-panel"><div class="panel-title"><strong>Por aqui</strong><span class="count-pill" id="nearbyCount">1</span></div><div class="nearby-person"><span class="presence-dot"></span><span id="nearbyText">Você está explorando</span></div><p class="feature-note">A presença multiplayer e o chat entre jogadores entram na próxima etapa da fundação.</p></div>
-      <div class="quick-map"><span class="eyebrow">DESTINOS</span><button data-destination="plaza">⌂ <span>Junto Plaza</span><b>›</b></button><button data-destination="cafe">☕ <span>Junto Café</span><b>›</b></button><button data-destination="arcade">🕹️ <span>Junto Arcade</span><b>›</b></button><button data-destination="beach">🏖️ <span>Junto Beach</span><b>›</b></button><button data-destination="club">♫ <span>The Simios</span><b>›</b></button></div>
+      <section class="world-chat-panel"><div class="panel-title"><strong>Chat da praça</strong><span class="count-pill">PERTO</span></div><div id="worldChatLog" class="world-chat-log" role="log" aria-live="polite"><p class="chat-empty">As mensagens de quem estiver por perto aparecem aqui.</p></div><form id="worldChatForm" class="world-chat-form"><input id="worldChatInput" maxlength="180" autocomplete="off" placeholder="Diga algo..." aria-label="Mensagem no Junto World"><button type="submit" aria-label="Enviar mensagem">➤</button></form><p id="worldChatStatus" class="chat-status" aria-live="polite"></p></section><div class="quick-map"><span class="eyebrow">DESTINOS</span><button data-destination="plaza">⌂ <span>Junto Plaza</span><b>›</b></button><button data-destination="cafe">☕ <span>Junto Café</span><b>›</b></button><button data-destination="arcade">🕹️ <span>Junto Arcade</span><b>›</b></button><button data-destination="beach">🏖️ <span>Junto Beach</span><b>›</b></button><button data-destination="club">♫ <span>The Simios</span><b>›</b></button></div>
       <a class="back-link" href="/">← Voltar para a Junto.fm</a>
     </aside>
   </main>
-  <script type="module" src="/world.js?v=world-foundation-1"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/world.js?v=world-multiplayer-2"></script>
 </body>
 </html>
