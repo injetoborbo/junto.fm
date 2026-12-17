@@ -127,19 +127,20 @@ function makeSign(group,x,y,z,width,label,accent){
  const canvas=document.createElement("canvas");canvas.width=512;canvas.height=96;
  const ctx=canvas.getContext("2d");ctx.fillStyle="#17283b";ctx.fillRect(0,0,512,96);ctx.fillStyle="#fff5df";ctx.font="900 42px Trebuchet MS,Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label.toUpperCase(),256,49,480);
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
- const faceMaterial=new THREE.MeshBasicMaterial({map:texture,transparent:false});faceMaterial.userData.worldSign=true;
+ const faceMaterial=new THREE.MeshBasicMaterial({map:texture,transparent:false,side:THREE.DoubleSide});faceMaterial.userData.worldSign=true;
  const face=new THREE.Mesh(new THREE.PlaneGeometry(width-.12,.36),faceMaterial);face.position.set(x,y,z-.071);group.add(face);return sign;
 }
-function establishment(group,x,z,w,d,height,color,roof,label,accent){
- building(group,x,z,w,d,height,color,roof);
- makeSign(group,x,2.15,z-d/2-.13,w*.82,label,accent);
- box(group,x,0,z-d/2-.25,w*.48,.12,.52,0xe8d5b4);
+function establishment(group,x,z,w,d,height,color,roof,label,accent,frontDirection=1){
+ building(group,x,z,w,d,height,color,roof,frontDirection);
+ const front=z+frontDirection*(d/2+.13);
+ makeSign(group,x,2.15,front,w*.82,label,accent);
+ box(group,x,0,z+frontDirection*(d/2+.25),w*.48,.12,.52,0xe8d5b4);
 }
-function building(group,x,z,w,d,height,color,roof){
+function building(group,x,z,w,d,height,color,roof,frontDirection=-1){
  box(group,x,0,z,w,height,d,color);
  box(group,x,height,z,w+.18,.12,d+.18,0x765b4d);
  gableRoof(group,x,height+.1,z,w+.34,d+.34,Math.min(1.35,w*.22),roof);
- const front=z-d/2-.055,doorW=Math.min(.82,w*.2);
+ const front=z+frontDirection*(d/2+.055),doorW=Math.min(.82,w*.2);
  box(group,x,0,front,doorW,1.48,.1,0x79513e);
  box(group,x,1.5,front-.01,doorW+.12,.12,.13,0xf0d8a6);
  for(const side of [-1,1]){
@@ -149,7 +150,7 @@ function building(group,x,z,w,d,height,color,roof){
   box(group,wx,1.05,front-.08,.055,.62,.035,0xe8e1c9);
   box(group,wx,1.05,front-.08,.52,.055,.035,0xe8e1c9);
  }
- box(group,x,0,z-d/2-.16,w*.34,.12,.38,0xcbb99a);
+ box(group,x,0,z+frontDirection*(d/2+.16),w*.34,.12,.38,0xcbb99a);
 }
 function fountain(group,x,z){cylinder(group,x,0,z,1.65,1.8,.28,0xd7d7c6,12);cylinder(group,x,.28,z,1.25,1.35,.12,0x62b6c1,12);cylinder(group,x,.4,z,.23,.28,.8,0xe8e1c9,8);cylinder(group,x,1.1,z,.58,.58,.12,0x6cc5d0,10);}
 function areaSpec(id){return ({
@@ -164,7 +165,7 @@ let areaGroup=null,currentArea="plaza",player=null,playerRig=null,playerMixer=nu
 const avatarEmotes=new Map();
 const emoteDurations={wave:2400,dance:4200,laugh:2600,cheer:2600,clap:2400};
 const exits={
- plaza:[{id:"cafe",x:-8,z:-7,label:"Junto Café"},{id:"arcade",x:8,z:-7,label:"Junto Arcade"},{id:"junto-club",x:-8,z:3,label:"Junto Club"},{id:"food",x:8,z:3,label:"Junto Lanches"},{id:"beach",x:0,z:8,label:"Junto Beach"},{id:"club",x:0,z:-8,label:"The Simios"}],
+ plaza:[{id:"cafe",x:-8,z:-3,label:"Junto Café"},{id:"arcade",x:8,z:-3,label:"Junto Arcade"},{id:"junto-club",x:-8,z:3,label:"Junto Club"},{id:"food",x:8,z:3,label:"Junto Lanches"},{id:"beach",x:0,z:8,label:"Junto Beach"},{id:"club",x:0,z:-8,label:"The Simios"}],
  cafe:[{id:"plaza",x:0,z:8,label:"Junto Plaza"}],arcade:[{id:"plaza",x:0,z:8,label:"Junto Plaza"}],food:[{id:"plaza",x:0,z:8,label:"Junto Plaza"}],beach:[{id:"plaza",x:0,z:-8,label:"Junto Plaza"}],club:[{id:"plaza",x:0,z:8,label:"Junto Plaza"}]
 };
 function makeArea(id){
@@ -179,15 +180,15 @@ function makeArea(id){
   for(const [x,z] of [[-10,-10],[10,-10],[-10,10],[10,10],[-5,-10],[5,-10],[-10,0],[10,0]])tree(group,x,z,.8);
   for(const [x,z] of [[-5,-5],[5,-5],[-5,5],[5,5]])lamp(group,x,z);
  }else if(id==="cafe"){
-  plane(group,24,24,0x8bb78b);building(group,0,-5,8,5,3.8,0xe7c99c,0x9b5e4b);box(group,0,1.25,-7.56,2.2,1.1,.08,0x7bc4c1);
+  plane(group,24,24,0x8bb78b);building(group,0,-5,8,5,3.8,0xe7c99c,0x9b5e4b,1);box(group,0,1.25,-7.56,2.2,1.1,.08,0x7bc4c1);
   for(const [x,z] of [[-5,0],[5,0],[-7,7],[7,7]])tree(group,x,z,1);
   for(const [x,z] of [[-3,2],[3,2],[-3,5],[3,5]]){cylinder(group,x,0,z,.65,.65,.12,0x986b4e,10);cylinder(group,x,.12,z,.12,.12,.65,0x765039,8);}
  }else if(id==="arcade"){
-  plane(group,24,24,0x778fa3);building(group,0,-6,10,5,4,0x657da0,0x394b72);
+  plane(group,24,24,0x778fa3);building(group,0,-6,10,5,4,0x657da0,0x394b72,1);
   for(let i=-2;i<=2;i++){box(group,i*2,0,-3,1.25,2.5,.9,[0xe875a7,0x72d6d0,0xe7c66e,0x8b85d8,0x78b9e8][i+2]);box(group,i*2,.3,-3.48,.9,1.3,.08,0x27384f);}
   for(const [x,z] of [[-8,3],[8,3],[-8,9],[8,9]])lamp(group,x,z);
  }else if(id==="food"){
-  plane(group,24,24,0xc7a879);building(group,0,-5,10,5,3.8,0xf0d5a7,0xb86f4c);
+  plane(group,24,24,0xc7a879);building(group,0,-5,10,5,3.8,0xf0d5a7,0xb86f4c,1);
   box(group,0,1.05,-3.45,5.8,1.05,.28,0x9b5d42);box(group,0,1.65,-3.28,5.5,.12,.08,0xffe0a5);
   for(const x of [-3,0,3]){box(group,x,2.05,-3.25,.7,.58,.12,0x6e9d83);box(group,x,2.05,-3.17,.48,.36,.04,0xf7e5bd);}
   for(const [x,z] of [[-4,1],[0,1],[4,1],[-4,6],[0,6],[4,6]]){cylinder(group,x,0,z,.72,.72,.13,0x986b4e,10);cylinder(group,x,.13,z,.12,.12,.72,0x765039,8);}
@@ -197,7 +198,7 @@ function makeArea(id){
   for(const [x,z] of [[-8,0],[-3,4],[5,1],[9,7]])tree(group,x,z,1.15);
   for(const [x,z] of [[-5,-2],[2,-1],[7,-4]]){cylinder(group,x,0,z,.08,.1,1.7,0x8d5d3e,6);cone(group,x,.8,z,1.2,1.1,0xffd16f,6);}
  }else{
-  plane(group,24,24,0x38395e);building(group,0,-7,12,4,4,0x4a467a,0x282743);
+  plane(group,24,24,0x38395e);building(group,0,-7,12,4,4,0x4a467a,0x282743,1);
   box(group,0,.05,0,12,.08,9,0x5e4e9c);
   for(let x=-4;x<=4;x+=2){cylinder(group,x,0,2,.08,.08,3,0x42466d,7);cylinder(group,x,2.8,2,.42,.42,.35,0x77e8ed,8);}
   for(let x=-5;x<=5;x+=2.5)box(group,x,.14,5,1.2,.12,1.2,0xe47ab6);
