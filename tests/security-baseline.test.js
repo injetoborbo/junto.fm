@@ -44,26 +44,24 @@ test("Socket.IO rate limits are keyed by stable account or peer identity, not so
   assert.doesNotMatch(server, /socket\.data\.rateLimits/);
 });
 
-test("Content Security Policy pins current inline scripts and denies arbitrary script sources", () => {
+test("Content Security Policy serves landing scripts externally and denies inline execution", () => {
   assert.match(server, /Content-Security-Policy", contentSecurityPolicy/);
   assert.match(server, /script-src 'self' https:\/\/esm\.sh/);
   assert.match(server, /https:\/\/cdn\.jsdelivr\.net/);
   assert.match(server, /https:\/\/www\.youtube\.com/);
-  assert.match(server, /'unsafe-hashes'/);
-  assert.equal((server.match(/'sha256-[A-Za-z0-9+/]+=*'/g) || []).length, 5);
-  assert.doesNotMatch(server, /script-src[^\n]*unsafe-inline/);
+  assert.doesNotMatch(server, /script-src[^\\n]*unsafe-inline/);
+  assert.doesNotMatch(server, /script-src[^\\n]*unsafe-hashes/);
+  assert.equal((server.match(/'sha256-[A-Za-z0-9+/]+=*'/g) || []).length, 0);
   assert.match(server, /object-src 'none'/);
   assert.match(server, /frame-ancestors 'self'/);
-  const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
-    .filter(match => !/\bsrc\s*=/.test(match[1]));
-  for (const match of inlineScripts) {
-    const digest = crypto.createHash("sha256").update(match[2], "utf8").digest("base64");
-    assert.ok(server.includes("'sha256-" + digest + "'"), "missing CSP hash for inline script");
-  }
-  const handlers = [...html.matchAll(/\son[a-z]+\s*=\s*(["'])([\s\S]*?)\1/gi)];
-  for (const match of handlers) {
-    const digest = crypto.createHash("sha256").update(match[2], "utf8").digest("base64");
-    assert.ok(server.includes("'sha256-" + digest + "'"), "missing CSP hash for inline event handler");
+  const inlineScripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)]
+    .filter(match => !/\\bsrc\\s*=/.test(match[1]));
+  assert.equal(inlineScripts.length, 0, "landing page must not contain inline scripts");
+  const handlers = [...html.matchAll(/\\son[a-z]+\\s*=\\s*(["'])([\\s\\S]*?)\\1/gi)];
+  assert.equal(handlers.length, 0, "landing page must not contain inline event handlers");
+  for (const script of ["home-bootstrap.js", "home-main.js", "home-dj.js", "home-admin.js"]) {
+    assert.match(html, new RegExp('<script[^>]+src="/' + script.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&") + '\\?v='));
+    assert.ok(fs.existsSync(path.join(__dirname, "../public", script)), script + " must exist");
   }
 });
 
