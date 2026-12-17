@@ -5,6 +5,7 @@ const fs=require("node:fs");
 const path=require("node:path");
 
 const index=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
+const homeMain=fs.readFileSync(path.join(__dirname,"../public/home-main.js"),"utf8");
 
 test("Spotify controls sit beside the room player and are not duplicated below lyrics",()=>{
   const player=index.indexOf('class="track-card"');
@@ -23,19 +24,17 @@ test("Spotify controls sit beside the room player and are not duplicated below l
 });
 
 test("Room owner gets Spotify metadata as soon as connected, without starting audio capture",()=>{
-  assert.match(index,/if \(!joined \|\| !jfRoomOwner \|\| !spotifyConnected \|\| spotifyPollInFlight\) return;/);
-  assert.match(index,/if \(spotifyConnected && joined && jfRoomOwner\) startSpotifyPolling\(\);/);
-  assert.match(index,/if \(spotifyConnected && jfRoomOwner\) startSpotifyPolling\(\);/);
-  assert.match(index,/if \(jfRoomOwner && spotifyConnected\)\s*startSpotifyPolling\(\)/);
-});
+  assert.match(homeMain,/if \(!joined \|\| !jfRoomOwner \|\| !spotifyConnected \|\| spotifyPollInFlight\) return;/);
+  assert.match(homeMain,/if \(spotifyConnected && joined && jfRoomOwner\) startSpotifyPolling\(\);/);
+  assert.match(homeMain,/if \(spotifyConnected && jfRoomOwner\) startSpotifyPolling\(\);/);
+  assert.match(homeMain,/if \(jfRoomOwner && spotifyConnected\)\s*startSpotifyPolling\(\)/);
 
 test("Spotify disconnect clears the local player and broadcasts a clear-track event",()=>{
-  const disconnect=index.indexOf('$("spotifyDisconnect").onclick');
-  const handler=index.slice(disconnect,disconnect+900);
+  const disconnect=homeMain.indexOf('$("spotifyDisconnect").onclick');
+  const handler=homeMain.slice(disconnect,disconnect+900);
   assert.match(handler,/spotifyConnected = false/);
   assert.match(handler,/renderTrack\(null\)/);
   assert.match(handler,/socket\.emit\('clear-track', \{ room \}\)/);
-});
 
 test("Room view hides duplicate help and styles controls from the active theme",()=>{
   assert.match(index,/body\.jf-in-room #jfRoomEntryPanel #help\{display:none!important\}/);
@@ -45,14 +44,13 @@ test("Room view hides duplicate help and styles controls from the active theme",
 });
 
 test("Spotify polling ignores stale responses, serializes requests and binds updates to the requested room",()=>{
-  assert.match(index,/let spotifyPollGeneration = 0;/);
-  assert.match(index,/let spotifyPollInFlight = false;/);
-  assert.match(index,/if \(!joined \|\| !jfRoomOwner \|\| !spotifyConnected \|\| spotifyPollInFlight\) return;/);
-  assert.match(index,/const requestedRoom = room;/);
-  assert.match(index,/requestGeneration === spotifyPollGeneration && joined && room === requestedRoom && jfRoomOwner && spotifyConnected/);
-  assert.match(index,/socket\.emit\('track-update', \{ room: requestedRoom, track \}\)/);
-  assert.match(index,/socket\.emit\('clear-track', \{ room: requestedRoom \}\)/);
-  assert.match(index,/invalidateSpotifyPoll\(\);\s*\/\/ If this landing page|invalidateSpotifyPoll\(\);\s*\/\/ If this landing page/);
-  assert.match(index,/socket\.on\('disconnect', \(\) => \{ invalidateSpotifyPoll\(\);/);
-  assert.match(index,/const leavingRoom=room;\s*invalidateSpotifyPoll\(\);/);
-});
+  assert.match(homeMain,/let spotifyPollGeneration = 0;/);
+  assert.match(homeMain,/let spotifyPollInFlight = false;/);
+  assert.match(homeMain,/if \(!joined \|\| !jfRoomOwner \|\| !spotifyConnected \|\| spotifyPollInFlight\) return;/);
+  assert.match(homeMain,/const requestedRoom = room;/);
+  assert.match(homeMain,/requestGeneration === spotifyPollGeneration && joined && room === requestedRoom && jfRoomOwner && spotifyConnected/);
+  assert.match(homeMain,/socket\.emit\('track-update', \{ room: requestedRoom, track \}\)/);
+  assert.match(homeMain,/socket\.emit\('clear-track', \{ room: requestedRoom \}\)/);
+  assert.match(homeMain,/invalidateSpotifyPoll\(\);\s*\/\/ If this landing page/);
+  assert.match(homeMain,/socket\.on\('disconnect', \(\) => \{ invalidateSpotifyPoll\(\);/);
+  assert.match(homeMain,/const leavingRoom=room;\s*invalidateSpotifyPoll\(\);/);
