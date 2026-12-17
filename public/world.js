@@ -64,12 +64,12 @@ function makeNameSprite(name){
 }
 async function addRemotePlayer(data){
  if(!data||data.id===socket.id||remotePlayers.has(data.id))return;
- const record={target:new THREE.Vector3(Number(data.x)||0,0,Number(data.z)||0),root:null,dispose:null};
+ const record={target:new THREE.Vector3(Number(data.x)||0,0,Number(data.z)||0),root:null,rig:null,dispose:null};
  remotePlayers.set(data.id,record);
  try{
   const avatar=await createWardrobeFittedAvatar(data.wardrobe||{},{local:false});
   if(remotePlayers.get(data.id)!==record){avatar.dispose();return;}
-  record.root=avatar.group;record.dispose=avatar.dispose;record.root.scale.setScalar(.92);
+  record.root=avatar.group;record.rig=avatar.rig;record.dispose=avatar.dispose;record.root.scale.setScalar(.92);
   record.root.position.copy(record.target);record.root.add(makeNameSprite(data.name));
   scene.add(record.root);
  }catch(error){console.warn("Junto World: não foi possível montar avatar remoto.",error);remotePlayers.delete(data.id);}
@@ -88,6 +88,7 @@ socket.on("world-state",data=>{syncRemotePlayers(data.players||[]);const me=(dat
 socket.on("world-player-joined",data=>{void addRemotePlayer(data);document.getElementById("nearbyCount").textContent=String(remotePlayers.size+1);});
 socket.on("world-player-left",data=>{removeRemotePlayer(data.id);document.getElementById("nearbyCount").textContent=String(remotePlayers.size+1);});
 socket.on("world-player-moved",data=>{const p=remotePlayers.get(data.id);if(p)p.target.set(data.x,0,data.z);});
+socket.on("world-player-emote",data=>{const p=remotePlayers.get(data.id);if(p?.root)playAvatarEmote(data.id,p.root,p.rig,data.emote);});
 socket.on("world-chat-message",addChatMessage);
 socket.on("world-chat-error",data=>{chatStatus.textContent=data.message||"Não foi possível enviar.";});
 socket.on("world-error",data=>{chatStatus.textContent=data.message||"Falha ao entrar no local.";});
@@ -121,6 +122,18 @@ function gableRoof(group,x,y,z,w,d,rise,color){
  geometry.setIndex(indices);geometry.computeVertexNormals();
  const mesh=new THREE.Mesh(geometry,material(color));mesh.position.set(x,y,z);group.add(mesh);return mesh;
 }
+function makeSign(group,x,y,z,width,label,accent){
+ const sign=box(group,x,y,z,width,.48,.12,accent);
+ const canvas=document.createElement("canvas");canvas.width=512;canvas.height=96;
+ const ctx=canvas.getContext("2d");ctx.fillStyle="#17283b";ctx.fillRect(0,0,512,96);ctx.fillStyle="#fff5df";ctx.font="900 42px Trebuchet MS,Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label.toUpperCase(),256,49,480);
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(width-.12,.36),new THREE.MeshBasicMaterial({map:texture,transparent:false}));face.position.set(x,y,z-.071);group.add(face);return sign;
+}
+function establishment(group,x,z,w,d,height,color,roof,label,accent){
+ building(group,x,z,w,d,height,color,roof);
+ makeSign(group,x,2.15,z-d/2-.13,w*.82,label,accent);
+ box(group,x,0,z-d/2-.25,w*.48,.12,.52,0xe8d5b4);
+}
 function building(group,x,z,w,d,height,color,roof){
  box(group,x,0,z,w,height,d,color);
  box(group,x,height,z,w+.18,.12,d+.18,0x765b4d);
@@ -142,13 +155,16 @@ function areaSpec(id){return ({
  plaza:{title:"Junto Plaza",description:"O ponto de encontro da cidade.",sky:0x9bcbd0,ground:0x78b985},
  cafe:{title:"Junto Café",description:"Um cantinho aconchegante pra conversar.",sky:0xb4c9c4,ground:0x8bb78b},
  arcade:{title:"Junto Arcade",description:"Jogos, desafios e recordes.",sky:0x8fa9c8,ground:0x738c9d},
+ food:{title:"Junto Lanches",description:"Um ponto de encontro para comer, conversar e relaxar.",sky:0xe8c49a,ground:0xc7a879},
  beach:{title:"Junto Beach",description:"Sol, mar e encontros à beira d'água.",sky:0x8ed4df,ground:0xd7c18d},
  club:{title:"The Simios",description:"A pista de dança da comunidade.",sky:0x3e456f,ground:0x39395e}
 })[id];}
-let areaGroup=null,currentArea="plaza",player=null,playerMixer=null,playerAction=null,playerTarget=new THREE.Vector3(0,0,3),keys=new Set(),nearExit=null,transitioning=false,lastFrame=0;
+let areaGroup=null,currentArea="plaza",player=null,playerRig=null,playerMixer=null,playerAction=null,playerTarget=new THREE.Vector3(0,0,3),keys=new Set(),nearExit=null,transitioning=false,lastFrame=0;
+const avatarEmotes=new Map();
+const emoteDurations={wave:2400,dance:4200,laugh:2600,cheer:2600,clap:2400};
 const exits={
- plaza:[{id:"cafe",x:-8,z:-2,label:"Junto Café"},{id:"arcade",x:8,z:-2,label:"Junto Arcade"},{id:"beach",x:0,z:8,label:"Junto Beach"},{id:"club",x:0,z:-8,label:"The Simios"}],
- cafe:[{id:"plaza",x:0,z:8,label:"Junto Plaza"}],arcade:[{id:"plaza",x:0,z:8,label:"Junto Plaza"}],beach:[{id:"plaza",x:0,z:-8,label:"Junto Plaza"}],club:[{id:"plaza",x:0,z:8,label:"Junto Plaza"}]
+ plaza:[{id:"cafe",x:-8,z:-7,label:"Junto Café"},{id:"arcade",x:8,z:-7,label:"Junto Arcade"},{id:"junto-club",x:-8,z:3,label:"Junto Club"},{id:"food",x:8,z:3,label:"Junto Lanches"},{id:"beach",x:0,z:8,label:"Junto Beach"},{id:"club",x:0,z:-8,label:"The Simios"}],
+ cafe:[{id:"plaza",x:0,z:8,label:"Junto Plaza"}],arcade:[{id:"plaza",x:0,z:8,label:"Junto Plaza"}],food:[{id:"plaza",x:0,z:8,label:"Junto Plaza"}],beach:[{id:"plaza",x:0,z:-8,label:"Junto Plaza"}],club:[{id:"plaza",x:0,z:8,label:"Junto Plaza"}]
 };
 function makeArea(id){
  const group=new THREE.Group(),spec=areaSpec(id);
@@ -157,8 +173,8 @@ function makeArea(id){
  // Main pedestrian paths and a simple plaza layout.
  if(id==="plaza"){
   box(group,0,.015,0,5,.05,24,0xd7c69c);box(group,0,.02,0,24,.05,5,0xd7c69c);fountain(group,0,0);
-  building(group,-8, -5,4,4,3.2,0xf0c58b,0xc56d58);building(group,8,-5,4,4,3.2,0xb5a0d9,0x7569a9);
-  building(group,-8,5,4,4,3.2,0xe6a0a0,0xc56b78);building(group,8,5,4,4,3.2,0x9bc9b3,0x548c77);
+  establishment(group,-8,-5,4,4,3.2,0xf0c58b,0xc56d58,"Café",0x6a9e9b);establishment(group,8,-5,4,4,3.2,0xb5a0d9,0x7569a9,"Arcade",0x3d4f7d);
+  establishment(group,-8,5,4,4,3.2,0xe6a0a0,0xc56b78,"Junto Club",0x9b3d70);establishment(group,8,5,4,4,3.2,0x9bc9b3,0x548c77,"Lanches",0x56866b);
   for(const [x,z] of [[-10,-10],[10,-10],[-10,10],[10,10],[-5,-10],[5,-10],[-10,0],[10,0]])tree(group,x,z,.8);
   for(const [x,z] of [[-5,-5],[5,-5],[-5,5],[5,5]])lamp(group,x,z);
  }else if(id==="cafe"){
@@ -169,7 +185,13 @@ function makeArea(id){
   plane(group,24,24,0x778fa3);building(group,0,-6,10,5,4,0x657da0,0x394b72);
   for(let i=-2;i<=2;i++){box(group,i*2,0,-3,1.25,2.5,.9,[0xe875a7,0x72d6d0,0xe7c66e,0x8b85d8,0x78b9e8][i+2]);box(group,i*2,.3,-3.48,.9,1.3,.08,0x27384f);}
   for(const [x,z] of [[-8,3],[8,3],[-8,9],[8,9]])lamp(group,x,z);
- }else if(id==="beach"){
+ }else if(id==="food"){
+  plane(group,24,24,0xc7a879);building(group,0,-5,10,5,3.8,0xf0d5a7,0xb86f4c);
+  box(group,0,1.05,-7.55,5.8,1.05,.28,0x9b5d42);box(group,0,1.65,-7.38,5.5,.12,.08,0xffe0a5);
+  for(const x of [-3,0,3]){box(group,x,2.05,-7.35,.7,.58,.12,0x6e9d83);box(group,x,2.05,-7.27,.48,.36,.04,0xf7e5bd);}
+  for(const [x,z] of [[-4,1],[0,1],[4,1],[-4,6],[0,6],[4,6]]){cylinder(group,x,0,z,.72,.72,.13,0x986b4e,10);cylinder(group,x,.13,z,.12,.12,.72,0x765039,8);}
+  makeSign(group,0,3.1,-7.62,5.2,"Junto Lanches",0x9b5d42);
+}else if(id==="beach"){
   plane(group,24,24,0xd8c18e);box(group,0,-.02,-9,24,.08,5,0x62c6d4);
   for(const [x,z] of [[-8,0],[-3,4],[5,1],[9,7]])tree(group,x,z,1.15);
   for(const [x,z] of [[-5,-2],[2,-1],[7,-4]]){cylinder(group,x,0,z,.08,.1,1.7,0x8d5d3e,6);cone(group,x,.8,z,1.2,1.1,0xffd16f,6);}
@@ -187,8 +209,34 @@ function disposeGroup(group){if(!group)return;group.traverse(node=>{if(node.geom
 function resize(){const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width),h=Math.max(1,rect.height),aspect=w/h,view=11.5;camera.left=-view*aspect;camera.right=view*aspect;camera.top=view;camera.bottom=-view;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
 function addAvatar(){
  return createWardrobeFittedAvatar(currentWorldProfile().wardrobe,{local:true}).then(avatar=>{
-  player=avatar.group;player.scale.setScalar(.92);player.position.copy(playerTarget);scene.add(player);playerMixer=new THREE.AnimationMixer(avatar.rig);return avatar;
+  player=avatar.group;playerRig=avatar.rig;player.scale.setScalar(.92);player.position.copy(playerTarget);scene.add(player);playerMixer=new THREE.AnimationMixer(avatar.rig);return avatar;
  });
+}
+function findEmoteBones(rig){
+ const found={};if(!rig)return found;
+ rig.traverse(node=>{if(!node.isBone)return;const n=String(node.name||"").toLowerCase().replace(/mixamorig\\d*/g,"").replace(/[^a-z]/g,"");
+  if(!found.leftArm&&n.endsWith("leftarm"))found.leftArm=node;
+  if(!found.rightArm&&n.endsWith("rightarm"))found.rightArm=node;
+  if(!found.spine&&(/spine$|spine1$/.test(n)))found.spine=node;
+  if(!found.head&&n.endsWith("head"))found.head=node;
+ });return found;
+}
+function playAvatarEmote(id,root,rig,emote){
+ if(!root||!emoteDurations[emote])return;
+ const bones=findEmoteBones(rig),base={};for(const [key,bone] of Object.entries(bones))base[key]=bone.rotation.clone();
+ avatarEmotes.set(id,{root,bones,base,emote,start:performance.now(),duration:emoteDurations[emote],baseY:root.position.y});
+}
+function updateAvatarEmotes(now){
+ for(const [id,state] of avatarEmotes){const t=(now-state.start)/1000;if(t*1000>=state.duration){for(const [key,bone] of Object.entries(state.bones))bone.rotation.copy(state.base[key]);state.root.position.y=state.baseY;avatarEmotes.delete(id);continue;}
+  const pulse=Math.sin(t*9),slow=Math.sin(t*4.5);
+  const rotate=(key,x,y,z)=>{const bone=state.bones[key],base=state.base[key];if(bone&&base)bone.rotation.set(base.x+x,base.y+y,base.z+z);};
+  state.root.position.y=state.baseY+(state.emote==="dance"||state.emote==="cheer"?Math.max(0,Math.sin(t*8))*.12:0);
+  if(state.emote==="wave"){rotate("leftArm",-1.35,0,-.45+pulse*.42);rotate("rightArm",-.15,0,.08);}
+  else if(state.emote==="cheer"){rotate("leftArm",-1.65,0,-.75);rotate("rightArm",-1.65,0,.75);rotate("spine",-.08,0,0);}
+  else if(state.emote==="dance"){rotate("leftArm",-.95+pulse*.25,0,-.55+slow*.3);rotate("rightArm",-.95-pulse*.25,0,.55-slow*.3);rotate("spine",0,slow*.18,0);}
+  else if(state.emote==="laugh"){rotate("leftArm",-.55,0,-.2);rotate("rightArm",-.55,0,.2);rotate("spine",.22+Math.max(0,pulse)*.12,0,0);rotate("head",.12+Math.max(0,pulse)*.12,0,0);}
+  else if(state.emote==="clap"){rotate("leftArm",-1.05,0,-.32+Math.abs(pulse)*.22);rotate("rightArm",-1.05,0,.32-Math.abs(pulse)*.22);}
+ }
 }
 function updateExitHint(){
  nearExit=null;let nearest=Infinity;
@@ -197,6 +245,7 @@ function updateExitHint(){
  document.querySelectorAll(".map-place").forEach(button=>button.classList.toggle("current",button.dataset.destination===currentArea));
 }
 async function travel(id){
+ if(id==="junto-club"){window.location.href="/junto-club";return;}
  if(transitioning||id===currentArea||!areaSpec(id))return;
  transitioning=true;loading.hidden=false;loading.querySelector("strong").textContent="Indo para "+areaSpec(id).title+"...";
  await new Promise(resolve=>setTimeout(resolve,220));
@@ -210,7 +259,7 @@ async function travel(id){
 }
 function moveBy(dx,dz){playerTarget.x=THREE.MathUtils.clamp(playerTarget.x+dx,-10,10);playerTarget.z=THREE.MathUtils.clamp(playerTarget.z+dz,-10,10);updateExitHint();}
 function onPointer(event){if(transitioning||worldMap.hidden===false)return;const rect=canvas.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const ground=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();if(raycaster.ray.intersectPlane(ground,hit)){playerTarget.set(THREE.MathUtils.clamp(hit.x,-10,10),0,THREE.MathUtils.clamp(hit.z,-10,10));updateExitHint();}}
-function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);if(!transitioning&&worldMap.hidden){let dx=0,dz=0;if(keys.has("w")||keys.has("arrowup"))dz-=1;if(keys.has("s")||keys.has("arrowdown"))dz+=1;if(keys.has("a")||keys.has("arrowleft"))dx-=1;if(keys.has("d")||keys.has("arrowright"))dx+=1;if(dx||dz){const length=Math.hypot(dx,dz);playerTarget.x=THREE.MathUtils.clamp(playerTarget.x+dx/length*dt*4.2,-10,10);playerTarget.z=THREE.MathUtils.clamp(playerTarget.z+dz/length*dt*4.2,-10,10);updateExitHint();}if(player){const delta=playerTarget.clone().sub(player.position);if(delta.length()>.035){const step=Math.min(delta.length(),dt*4.2);player.position.add(delta.normalize().multiplyScalar(step));player.rotation.y=Math.atan2(dx||playerTarget.x-player.position.x,dz||playerTarget.z-player.position.z);}}}if(playerMixer)playerMixer.update(dt);
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);if(!transitioning&&worldMap.hidden){let dx=0,dz=0;if(keys.has("w")||keys.has("arrowup"))dz-=1;if(keys.has("s")||keys.has("arrowdown"))dz+=1;if(keys.has("a")||keys.has("arrowleft"))dx-=1;if(keys.has("d")||keys.has("arrowright"))dx+=1;if(dx||dz){const length=Math.hypot(dx,dz);playerTarget.x=THREE.MathUtils.clamp(playerTarget.x+dx/length*dt*4.2,-10,10);playerTarget.z=THREE.MathUtils.clamp(playerTarget.z+dz/length*dt*4.2,-10,10);updateExitHint();}if(player){const delta=playerTarget.clone().sub(player.position);if(delta.length()>.035){const step=Math.min(delta.length(),dt*4.2);player.position.add(delta.normalize().multiplyScalar(step));player.rotation.y=Math.atan2(dx||playerTarget.x-player.position.x,dz||playerTarget.z-player.position.z);}}}if(playerMixer)playerMixer.update(dt);updateAvatarEmotes(performance.now());
  if(player&&socket.connected&&Date.now()-lastMoveSent>100&&(Math.abs(player.position.x-lastSentX)>.08||Math.abs(player.position.z-lastSentZ)>.08)){
   lastMoveSent=Date.now();lastSentX=player.position.x;lastSentZ=player.position.z;
   socket.emit("world-move",{area:currentArea,x:player.position.x,z:player.position.z});
@@ -218,12 +267,15 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  for(const remote of remotePlayers.values())if(remote.root){const delta=remote.target.clone().sub(remote.root.position);if(delta.length()>.015){const step=Math.min(delta.length(),dt*7);remote.root.position.add(delta.normalize().multiplyScalar(step));}}
  document.getElementById("nearbyCount").textContent=String(remotePlayers.size+1);
  renderer.render(scene,camera);}
-document.addEventListener("keydown",event=>{const key=event.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(key)){keys.add(key);event.preventDefault();}if(key==="e"&&nearExit)travel(nearExit.id);if(key==="escape")worldMap.hidden=true;});
+document.addEventListener("keydown",event=>{const key=event.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(key)){keys.add(key);event.preventDefault();}if(key==="e"&&nearExit)travel(nearExit.id);if(key==="escape"){worldMap.hidden=true;emotePanel.hidden=true;emoteToggle.setAttribute("aria-expanded","false");}});
 document.addEventListener("keyup",event=>keys.delete(event.key.toLowerCase()));
 window.addEventListener("blur",()=>keys.clear());
 canvas.addEventListener("pointerdown",onPointer);
 document.querySelectorAll("[data-destination]").forEach(button=>button.addEventListener("click",()=>travel(button.dataset.destination)));
 document.getElementById("mapToggle").onclick=()=>worldMap.hidden=!worldMap.hidden;
+const emoteToggle=document.getElementById("emoteToggle"),emotePanel=document.getElementById("emotePanel");
+emoteToggle.addEventListener("click",()=>{emotePanel.hidden=!emotePanel.hidden;emoteToggle.setAttribute("aria-expanded",String(!emotePanel.hidden));});
+document.querySelectorAll("[data-emote]").forEach(button=>button.addEventListener("click",()=>{const emote=button.dataset.emote;if(!player)return;playAvatarEmote(socket.id,player,playerRig,emote);if(socket.connected)socket.emit("world-emote",{emote});emotePanel.hidden=true;emoteToggle.setAttribute("aria-expanded","false");}));
 document.getElementById("closeMap").onclick=()=>worldMap.hidden=true;
 document.getElementById("homeButton").onclick=()=>travel("plaza");
 document.querySelectorAll("[data-move]").forEach(button=>{const map={up:"w",down:"s",left:"a",right:"d"};button.addEventListener("pointerdown",event=>{event.preventDefault();keys.add(map[button.dataset.move]);});for(const name of ["pointerup","pointercancel","pointerleave"])button.addEventListener(name,()=>keys.delete(map[button.dataset.move]));});
