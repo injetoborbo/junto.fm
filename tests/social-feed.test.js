@@ -45,10 +45,12 @@ test("mobile Feed is a public entry while desktop landing and room flows remain 
   assert.match(page,/feed\.css\?v=feed-session-fix-/);
   assert.match(page,/feed\.js\?v=feed-session-fix-/);
   const landing=read("public/index.html");
-  assert.match(landing,/matchMedia\("\(max-width: 760px\)"\)/);
-  assert.match(landing,/roomQueryInvite/);
-  assert.match(landing,/get\("action"\) === "create-room"/);
-  assert.match(landing,/openCreateRoomModal\(\)/);
+  const bootstrap=read("public/home-bootstrap.js");
+  const homeMain=read("public/home-main.js");
+  assert.match(bootstrap,/matchMedia\("\(max-width: 760px\)"\)/);
+  assert.match(homeMain,/roomQueryInvite/);
+  assert.match(homeMain,/get\("action"\) === "create-room"/);
+  assert.match(homeMain,/openCreateRoomModal\(\)/);
   assert.match(landing,/jf-mobile-entry-viewport-fix/);
 });
 
