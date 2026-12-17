@@ -8,6 +8,7 @@ const tv=fs.readFileSync(path.join(__dirname,"../public/junto-tv.js"),"utf8");
 const rooms=fs.readFileSync(path.join(__dirname,"../public/quartos.js"),"utf8");
 const roomHtml=fs.readFileSync(path.join(__dirname,"../public/quartos.html"),"utf8");
 const index=fs.readFileSync(path.join(__dirname,"../public/index.html"),"utf8");
+const homeDj=fs.readFileSync(path.join(__dirname,"../public/home-dj.js"),"utf8");
 const wardrobe=fs.readFileSync(path.join(__dirname,"../public/wardrobe.js"),"utf8");
 const glbLoader=fs.readFileSync(path.join(__dirname,"../public/glb-loader.js"),"utf8");
 const feedCss=fs.readFileSync(path.join(__dirname,"../public/feed.css"),"utf8");
@@ -56,7 +57,8 @@ test("3D models use the native GLTFLoader pipeline without global material overr
   assert.doesNotMatch(index,/const tuneDjMaterials=object=>object\.traverse/);
   assert.doesNotMatch(index,/tuneDjMaterials\(model\)/);
   assert.match(wardrobe,/loadGLB\("\/macaco\.glb"\)/);
-  assert.match(index,/meshypint-player\.glb/);
+  assert.doesNotMatch(homeDj,/const tuneDjMaterials=object=>object\.traverse|tuneDjMaterials\(model\)/);
+  assert.match(homeDj,/meshypint-player\.glb/);
 });
 
 test("Mobile Junto.TV keeps the original chat/player nodes mounted and uses a responsive shell class",()=>{
