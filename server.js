@@ -665,7 +665,8 @@ function danceLeave(room,id){
   if(!floor.size)danceFloors.delete(room);
 }
 // Junto World: presença, movimento e conversa por localidade.
-const WORLD_AREAS=new Set(["plaza","cafe","arcade","beach","club"]);
+const WORLD_AREAS=new Set(["plaza","cafe","arcade","food","beach","club"]);
+const WORLD_EMOTES=new Set(["wave","dance","laugh","cheer","clap"]);
 const worldPlayers=new Map();
 function worldRoom(area){return "junto-world:"+area;}
 function worldPublicPlayer(player){return {id:player.id,name:player.name,wardrobe:player.wardrobe,x:player.x,z:player.z};}
@@ -720,6 +721,14 @@ io.on("connection", socket => {
     if(Math.hypot(nextX-player.x,nextZ-player.z)>maxStep)return;
     player.x=nextX;player.z=nextZ;player.updatedAt=now;
     socket.to(worldRoom(area)).volatile.emit("world-player-moved",{id:socket.id,x:player.x,z:player.z});
+  });
+  socket.on("world-emote", payload => {
+    const area=socket.data.worldArea,player=worldPlayers.get(socket.id);
+    if(!area||!player||player.area!==area)return;
+    const emote=String(payload?.emote||"");
+    if(!WORLD_EMOTES.has(emote))return;
+    if(isRateLimited(socket,"world-emote",2,2500))return;
+    socket.to(worldRoom(area)).emit("world-player-emote",{id:socket.id,emote});
   });
   socket.on("world-chat", payload => {
     const area=socket.data.worldArea,player=worldPlayers.get(socket.id);
