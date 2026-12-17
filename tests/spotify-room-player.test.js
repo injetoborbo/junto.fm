@@ -28,6 +28,7 @@ test("Room owner gets Spotify metadata as soon as connected, without starting au
   assert.match(homeMain,/if \(spotifyConnected && joined && jfRoomOwner\) startSpotifyPolling\(\);/);
   assert.match(homeMain,/if \(spotifyConnected && jfRoomOwner\) startSpotifyPolling\(\);/);
   assert.match(homeMain,/if \(jfRoomOwner && spotifyConnected\)\s*startSpotifyPolling\(\)/);
+});
 
 test("Spotify disconnect clears the local player and broadcasts a clear-track event",()=>{
   const disconnect=homeMain.indexOf('$("spotifyDisconnect").onclick');
@@ -35,12 +36,14 @@ test("Spotify disconnect clears the local player and broadcasts a clear-track ev
   assert.match(handler,/spotifyConnected = false/);
   assert.match(handler,/renderTrack\(null\)/);
   assert.match(handler,/socket\.emit\('clear-track', \{ room \}\)/);
+});
 
 test("Room view hides duplicate help and styles controls from the active theme",()=>{
   assert.match(index,/body\.jf-in-room #jfRoomEntryPanel #help\{display:none!important\}/);
   assert.match(index,/body\.jf-in-room #jfRoomEntryPanel button\.btn:not\(\.secondary\)/);
   assert.match(index,/background:var\(--jf-ui-button\)!important;color:var\(--jf-ui-button-text\)!important/);
   assert.match(index,/body\.jf-in-room \.jf-player-panel \.player \.cover/);
+});
 });
 
 test("Spotify polling ignores stale responses, serializes requests and binds updates to the requested room",()=>{
@@ -54,3 +57,4 @@ test("Spotify polling ignores stale responses, serializes requests and binds upd
   assert.match(homeMain,/invalidateSpotifyPoll\(\);\s*\/\/ If this landing page/);
   assert.match(homeMain,/socket\.on\('disconnect', \(\) => \{ invalidateSpotifyPoll\(\);/);
   assert.match(homeMain,/const leavingRoom=room;\s*invalidateSpotifyPoll\(\);/);
+});
