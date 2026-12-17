@@ -16,3 +16,11 @@
 - Tomates: 3.262.559 bytes em PNG para 1.847.286 em WebP (43,4% menor).
 
 O player por links externos já estava na main antes desta alteração. O processamento da mídia continua no navegador/origem. Não foi feito teste visual de WebGL em navegador nesta execução.
+
+
+## Junto.TV e Internet Archive — reprodução direta
+
+- Links `/details/{identifier}` e `/download/{identifier}/{filename}` são resolvidos consultando apenas `archive.org/metadata/{identifier}`. A URL final do MP4 é enviada aos navegadores; os bytes de mídia não atravessam o Node.js/Render.
+- A seleção padrão prefere MP4 derivado próximo de 720p e bitrate moderado, usando resolução, tamanho, duração e metadados de codec quando disponíveis. O original continua disponível como opção explícita, mas não é o padrão.
+- O player declara `preload=auto` e `crossorigin=anonymous`, espera `canplay` para iniciar e corrige pequenas diferenças de relógio com playbackRate (1,06× / 0,94×). Seek é reservado para comandos explícitos ou divergências acima de 2,5 segundos, evitando reiniciar o buffer em cada sincronização.
+- Não havia uma rota de proxy de bytes do Archive.org no backend antes desta alteração; por isso o caminho de reprodução continua direto. Se uma origem específica bloquear CORS ou Range, o cliente informa falha e permite tentar outra versão/link, sem introduzir um proxy permanente que recoloque o tráfego de vídeo no Render.
