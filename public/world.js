@@ -223,6 +223,7 @@ function findEmoteBones(rig){
 }
 function playAvatarEmote(id,root,rig,emote){
  if(!root||!emoteDurations[emote])return;
+ const previous=avatarEmotes.get(id);if(previous){for(const [key,bone] of Object.entries(previous.bones))bone.rotation.copy(previous.base[key]);previous.root.position.y=previous.baseY;avatarEmotes.delete(id);}
  const bones=findEmoteBones(rig),base={};for(const [key,bone] of Object.entries(bones))base[key]=bone.rotation.clone();
  avatarEmotes.set(id,{root,bones,base,emote,start:performance.now(),duration:emoteDurations[emote],baseY:root.position.y});
 }
