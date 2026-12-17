@@ -654,7 +654,7 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
             '<div class="jf-tv-tabs" id="jfTvTabs" role="tablist" aria-label="Tipo de vídeo"><button type="button" data-tv-tab="youtube" role="tab" aria-selected="true">▶ YouTube</button><button type="button" data-tv-tab="link" role="tab" aria-selected="false">🔗 Link de vídeo</button><button type="button" data-tv-tab="local" role="tab" aria-selected="false">📁 Vídeo local</button><button type="button" data-tv-tab="screen" role="tab" aria-selected="false">🖥️ Transmissão de tela</button></div>',
             '<section class="jf-tv-spotify-controls" aria-label="Controle do Spotify"><div class="jf-tv-spotify-heading"><strong>♫ Spotify</strong><small>Mostre a faixa atual no player da sala</small></div><div id="jfTvSpotifyControls"></div></section>',
             '<div class="jf-tv-screen"><div class="jf-tv-empty" id="jfTvEmpty"><span>📺</span><strong>Nada na telinha ainda</strong><small>O administrador escolhe o que assistir.</small></div><div id="jfTvYoutubeWrapper" hidden><div id="jfTvYoutubeFrame"></div></div><div id="jfTvYoutubeShield" class="jf-tv-youtube-shield" hidden><span>⏸ Pausado pelo administrador</span></div><div id="jfTvLinkStage" hidden></div><video id="jfTvStreamVideo" autoplay playsinline hidden></video></div>',
-            '<section class="jf-tv-people jf-tv-session-bar" aria-label="Sessão Junto.TV"><div class="jf-tv-session-copy"><strong>Sessão Junto.TV</strong><span id="jfTvSessionDescription">Aguardando transmissão</span></div><div class="jf-tv-session-viewers">👀 <span id="jfTvPeopleCount" class="jf-tv-people-count">0 pessoas</span></div><div class="jf-tv-session-actions"><button type="button" id="jfTvPlaylist">＋ Playlist</button><button type="button" id="jfTvShare">↗ Compartilhar</button><button type="button" id="jfTvFullscreen">⛶ Tela cheia</button></div><div id="jfTvPeopleList" class="jf-tv-people-list" aria-live="polite"><p class="jf-tv-people-empty">Entre em uma sala para ver quem está aqui.</p></div></section>',
+            '<section class="jf-tv-people jf-tv-session-bar" aria-label="Sessão Junto.TV"><div class="jf-tv-session-copy"><strong>Sessão Junto.TV</strong><span id="jfTvSessionDescription">Aguardando transmissão</span></div><div class="jf-tv-session-viewers">👀 <span id="jfTvPeopleCount" class="jf-tv-people-count">0 pessoas</span></div><div class="jf-tv-session-actions"><button type="button" id="jfTvPlaylist">＋ Playlist</button><button type="button" id="jfTvShare">↗ Compartilhar</button><button type="button" id="jfTvFullscreen">⛶ Tela cheia</button><button type="button" id="jfTvSettings" class="jf-tv-settings-trigger" aria-label="Configurações de vídeo" title="Configurações de vídeo">⚙</button></div><div id="jfTvPeopleList" class="jf-tv-people-list" aria-live="polite"><p class="jf-tv-people-empty">Entre em uma sala para ver quem está aqui.</p></div></section>',
             '<div id="jfTvLinkControls" hidden></div>',
             '<div id="jfTvStreamControls" class="jf-tv-actions" hidden><span id="jfTvStreamAudio" class="jf-tv-actions"><button type="button" id="jfTvStreamMute" aria-label="Silenciar meu áudio" aria-pressed="false">🔊</button><label for="jfTvStreamVolume">Meu volume</label><input id="jfTvStreamVolume" type="range" min="0" max="1" step="0.01" value="1"></span><button type="button" id="jfTvStreamFullscreen">⛶ Tela cheia</button><span id="jfTvLocalState" role="status"></span></div>',
             '<div class="jf-tv-tools" id="jfTvAdminTools" hidden><section id="jfTvYoutubeTools" class="jf-tv-tools" hidden><label>Link do YouTube<input type="url" id="jfTvYoutubeUrl" placeholder="https://youtu.be/..." autocomplete="off"></label><div class="jf-tv-actions"><button type="button" id="jfTvLoad">Carregar vídeo</button><button type="button" id="jfTvPlay">▶ Play</button><button type="button" id="jfTvPause">Ⅱ Pausar</button></div><div id="jfTvYoutubeRecent" class="jf-tv-recent" aria-label="Vídeos reproduzidos recentemente"></div><label>Posição do vídeo <span id="jfTvTime">0:00</span><input type="range" id="jfTvSeek" min="0" max="100" value="0" step="1"></label></section>',
@@ -677,56 +677,75 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
   const $=id=>document.getElementById(id);
   const tvWindow=overlay.querySelector(".jf-tv-window"),tvSubpage=$("jfTvSubpage"),tvSubpageFrame=$("jfTvSubpageFrame");
   const tvSubpageTitle=$("jfTvSubpageTitle");
-  const tvAdvancedInner=overlay.querySelector(".jf-tv-main-window");
-  const tvAdvancedDetails=document.createElement("section");
-  tvAdvancedDetails.className="jf-tv-advanced-details";
-  const tvAdvancedSummary=document.createElement("button");
-  tvAdvancedSummary.type="button";
-  tvAdvancedSummary.className="jf-tv-advanced-toggle";
-  tvAdvancedSummary.setAttribute("aria-controls","jfTvAdvancedBody");
   const tvAdvancedBody=document.createElement("div");
   tvAdvancedBody.id="jfTvAdvancedBody";
-  tvAdvancedBody.className="jf-tv-advanced-details-content";
-  tvAdvancedBody.hidden=true;
-  const tvAdvancedHint=document.createElement("p");
-  tvAdvancedHint.className="jf-tv-note jf-tv-advanced-hint";
-  tvAdvancedHint.textContent="YouTube e links são sincronizados para a sala. Vídeo local e compartilhamento de tela usam LiveKit. A música continua independente.";
-  tvAdvancedBody.appendChild(tvAdvancedHint);
-  function setTvAdvancedOpen(open){
-    const expanded=Boolean(open);
-    tvAdvancedBody.hidden=!expanded;
-    tvAdvancedDetails.classList?.toggle?.("is-open",expanded);
-    tvAdvancedSummary.setAttribute("aria-expanded",String(expanded));
-    tvAdvancedSummary.textContent=expanded?"Fechar configurações de vídeo":"Configurações de vídeo";
-  }
-  tvAdvancedSummary.addEventListener("click",event=>{event?.preventDefault?.();event?.stopPropagation?.();setTvAdvancedOpen(tvAdvancedBody.hidden);});
-  setTvAdvancedOpen(false);
-  tvAdvancedDetails.appendChild(tvAdvancedSummary);
-  tvAdvancedDetails.appendChild(tvAdvancedBody);
+  tvAdvancedBody.className="jf-tv-settings-content";
+  const tvSettingsModal=document.createElement("section");
+  tvSettingsModal.className="jf-tv-settings-modal";
+  tvSettingsModal.hidden=true;
+  tvSettingsModal.setAttribute("role","presentation");
+  tvSettingsModal.innerHTML='<div class="jf-tv-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="jfTvSettingsTitle" tabindex="-1"><header class="jf-tv-settings-head"><strong id="jfTvSettingsTitle">⚙ Configurações de Vídeo</strong><button type="button" class="jf-tv-settings-close" aria-label="Fechar configurações" title="Fechar">×</button></header><p class="jf-tv-settings-hint">YouTube e links são sincronizados para a sala. Vídeo local e compartilhamento de tela usam LiveKit. A música continua independente.</p><div class="jf-tv-settings-body"></div></div>';
+  overlay.appendChild(tvSettingsModal);
+  const tvSettingsDialog=tvSettingsModal.querySelector(".jf-tv-settings-dialog");
+  const tvSettingsContent=tvSettingsModal.querySelector(".jf-tv-settings-body");
+  const tvSettingsClose=tvSettingsModal.querySelector(".jf-tv-settings-close");
+  const tvSettingsTrigger=$("jfTvSettings");
   const tvAdvancedNodes=["jfTvAdminTools","jfTvViewerTools","jfTvRequests","jfTvStatus"].map(id=>$(id)).filter(Boolean);
   const tvAdvancedAnchors=new Map();
   let tvAdvancedPlaced=false;
+  function setTvAdvancedOpen(open){
+    const expanded=Boolean(open);
+    tvSettingsModal.hidden=!expanded;
+    if(tvSettingsTrigger)tvSettingsTrigger.setAttribute("aria-expanded",String(expanded));
+    if(expanded)requestAnimationFrame(()=>tvSettingsClose?.focus());
+    else tvSettingsTrigger?.focus?.();
+  }
   function placeAdvancedControls(){
-    if(tvAdvancedPlaced||!tvAdvancedInner||typeof tvAdvancedInner.appendChild!=="function")return;
+    if(tvAdvancedPlaced||!tvSettingsContent)return;
     for(const node of tvAdvancedNodes){
       if(!node.parentNode||typeof node.parentNode.insertBefore!=="function")continue;
       const anchor=document.createComment("jf-tv-advanced-control-original-position");
       node.parentNode.insertBefore(anchor,node);
       tvAdvancedAnchors.set(node,anchor);
-      tvAdvancedBody.appendChild(node);
+      tvSettingsContent.appendChild(node);
     }
-    if(tvAdvancedAnchors.size){tvAdvancedInner.appendChild(tvAdvancedDetails);tvAdvancedPlaced=true;}
+    tvAdvancedPlaced=tvAdvancedAnchors.size>0;
   }
   function restoreAdvancedControls(){
+    setTvAdvancedOpen(false);
     if(!tvAdvancedPlaced)return;
     for(const [node,anchor] of tvAdvancedAnchors){
       if(anchor.parentNode&&typeof anchor.parentNode.insertBefore==="function")anchor.parentNode.insertBefore(node,anchor);
       if(anchor.parentNode&&typeof anchor.parentNode.removeChild==="function")anchor.parentNode.removeChild(anchor);
     }
     tvAdvancedAnchors.clear();
-    if(tvAdvancedDetails.parentNode&&typeof tvAdvancedDetails.parentNode.removeChild==="function")tvAdvancedDetails.parentNode.removeChild(tvAdvancedDetails);
     tvAdvancedPlaced=false;
   }
+  tvSettingsTrigger?.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();setTvAdvancedOpen(tvSettingsModal.hidden);});
+  tvSettingsClose?.addEventListener("click",()=>setTvAdvancedOpen(false));
+  tvSettingsModal.addEventListener("click",event=>{if(event.target===tvSettingsModal)setTvAdvancedOpen(false);});
+  tvSettingsDialog?.addEventListener("click",event=>event.stopPropagation());
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&!tvSettingsModal.hidden){event.preventDefault();setTvAdvancedOpen(false);}
+  });
+  const tvSettingsStyle=document.createElement("style");
+  tvSettingsStyle.textContent=`
+    #jfTvOverlay .jf-tv-session-actions #jfTvSettings{width:32px;min-width:32px;flex:0 0 32px;padding:0;font-size:17px;line-height:1}
+    #jfTvOverlay .jf-tv-settings-modal[hidden]{display:none!important}
+    #jfTvOverlay .jf-tv-settings-modal{position:fixed;inset:0;z-index:15000;display:grid;place-items:center;padding:18px;background:#050817c9;backdrop-filter:blur(5px)}
+    #jfTvOverlay .jf-tv-settings-dialog{display:flex;flex-direction:column;gap:14px;width:min(620px,calc(100vw - 32px));max-height:min(82dvh,760px);overflow:hidden;border:2px solid var(--jf-ui-border,var(--jf-secondary,#8da9df));border-radius:7px;background:var(--jf-ui-panel,var(--jf-ui-page,#15182c));color:var(--jf-ui-text,var(--ink,#f6f8ff));box-shadow:0 22px 70px #000b, inset 0 1px #ffffff25}
+    #jfTvOverlay .jf-tv-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;background:var(--jf-ui-button,var(--jf-primary,#304e91));color:var(--jf-ui-button-text,#fff);border-bottom:1px solid var(--jf-ui-border,var(--jf-secondary))}
+    #jfTvOverlay .jf-tv-settings-head strong{font:700 14px Tahoma,Verdana,Arial,sans-serif}
+    #jfTvOverlay .jf-tv-settings-close{width:32px;height:30px;flex:0 0 32px;border:1px solid #ffffff80;border-radius:4px;background:#b83350;color:#fff;font-size:23px;line-height:1;cursor:pointer}
+    #jfTvOverlay .jf-tv-settings-hint{margin:0 15px;color:var(--jf-ui-muted,var(--muted,#aeb8d0));font:11px/1.5 Tahoma,Verdana,Arial,sans-serif}
+    #jfTvOverlay .jf-tv-settings-body{display:grid;gap:12px;overflow:auto;overscroll-behavior:contain;padding:0 15px 16px;min-height:0}
+    #jfTvOverlay .jf-tv-settings-body>.jf-tv-tools{display:grid!important;gap:11px!important;padding:12px!important;border:1px solid var(--jf-ui-border,var(--jf-secondary))!important;border-radius:5px!important;background:var(--jf-ui-soft,var(--jf-ui-page))!important}
+    #jfTvOverlay .jf-tv-settings-body .jf-tv-status{white-space:normal;line-height:1.5}
+    #jfTvOverlay .jf-tv-settings-body input[type=url],#jfTvOverlay .jf-tv-settings-body input[type=file]{max-width:100%;min-width:0}
+    #jfTvOverlay .jf-tv-settings-body .jf-tv-actions{gap:8px}
+    @media(max-width:600px){#jfTvOverlay .jf-tv-settings-modal{padding:9px}#jfTvOverlay .jf-tv-settings-dialog{width:calc(100vw - 18px);max-height:88dvh;gap:11px}#jfTvOverlay .jf-tv-settings-head{padding:10px 12px}#jfTvOverlay .jf-tv-settings-head strong{font-size:13px}#jfTvOverlay .jf-tv-settings-hint{margin:0 12px}#jfTvOverlay .jf-tv-settings-body{padding:0 10px 12px;gap:9px}#jfTvOverlay .jf-tv-settings-body>.jf-tv-tools{padding:9px!important}}
+  `;
+  document.head.appendChild(tvSettingsStyle);
   let tvSubpageHistoryOpen=false;
   function hideTvSubpage(){if(!tvSubpage||!tvWindow)return;tvSubpage.hidden=true;tvWindow.classList?.remove?.("jf-tv-subpage-open");if(tvSubpageFrame)tvSubpageFrame.src="about:blank";}
   function closeTvSubpage({restoreHistory=true}={}){if(!tvSubpage||tvSubpage.hidden)return;hideTvSubpage();if(restoreHistory&&tvSubpageHistoryOpen){tvSubpageHistoryOpen=false;try{history.back();}catch(_){}}else tvSubpageHistoryOpen=false;}
