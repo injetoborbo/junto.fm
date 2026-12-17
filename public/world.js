@@ -201,7 +201,7 @@ function makeArea(id){
   addStreetLife(group);addButterflies(group);for(const [x,z] of [[-9,-1.5],[-7,-1.5],[7,-1.5],[9,-1.5]])addOutdoorTable(group,x,z);
   box(group,-8,.035,3.65,2.25,.07,1.65,0x9c315e);for(const x of [-9.15,-6.85]){cylinder(group,x,0,3.05,.06,.08,.92,0xd5b46d,8);cylinder(group,x,.88,3.05,.16,.16,.12,0xffd36b,8);}for(let i=0;i<5;i++){const cord=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1,5),material(0xd7a7c6));cord.rotation.z=Math.PI/2;cord.position.set(-8.92+i*.46,.66,3.05);group.add(cord);}
   for(const x of [-10,-6]){box(group,x,0,3.15,.52,1.25,.42,0x262b43);for(const y of [.35,.85])cylinder(group,x,y,3.38,.15,.15,.06,0x9a7bd8,12);}for(let i=-2;i<=2;i++){box(group,8+i*.58,.18,-2.75,.42,1.05,.34,[0xf16fae,0x61e2dc,0xf3d46c,0x8b8aff,0x7fc9ff][i+2]);box(group,8+i*.58,.55,-2.94,.28,.38,.035,0x202e4a);}for(const [x,z] of [[-9,-2],[9,-2]]){cylinder(group,x,0,z,.09,.12,2.3,0x384f67,8);cylinder(group,x,2.1,z,.32,.32,.22,0xff9bd8,10);}
-  void addCachedProp(group,"/club/mesinhabalada_otimizada.glb",-10.1,-1.8,1.55);void addCachedProp(group,"/club/mesinhabalada_otimizada.glb",10.1,1.8,1.55);
+  void addCachedProp(group,"/club/mesinhabalada_otimizado.glb",-10.1,-1.8,1.55);void addCachedProp(group,"/club/mesinhabalada_otimizado.glb",10.1,1.8,1.55);
  }else if(id==="cafe"){
   plane(group,24,24,0x8bb78b);building(group,0,-5,8,5,3.8,0xe7c99c,0x9b5e4b,1);box(group,0,1.25,-7.56,2.2,1.1,.08,0x7bc4c1);
   for(const [x,z] of [[-5,0],[5,0],[-7,7],[7,7]])tree(group,x,z,1);
