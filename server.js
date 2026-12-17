@@ -35,7 +35,7 @@ const contentSecurityPolicy = [
   "object-src 'none'",
   "frame-ancestors 'self'",
   "form-action 'self'",
-  // The home page still contains legacy inline bootstraps. Keep inline execution explicit\n  // until those blocks are migrated to versioned same-origin assets; stale hashes\n  // were blocking the room creator and other page initialization scripts.\n  "script-src 'self' https://esm.sh https://cdn.jsdelivr.net https://www.youtube.com 'unsafe-inline'",
+  "script-src 'self' https://esm.sh https://cdn.jsdelivr.net https://www.youtube.com 'unsafe-hashes' 'sha256-DeENkXiqLeZbkUsg1Z0Kf0SnqAfn5UM8gyJzXAfRprw=' 'sha256-ZPFps4ifJCtOpKt3ss3ARXjhx23eD0FKHSGdiBRnBVU=' 'sha256-H1fT8xCoaZi8CWYK2mJEyX5TNwr+IL7I8KFt4fszgPk=' 'sha256-23UOrLrM8nPID6wHlY8QYrANb1+XUSvieT9tzpgWVAU='",
   "style-src 'self' 'unsafe-inline' https:",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https:",
@@ -197,6 +197,7 @@ async function validSpotifyAccessToken(session, req=null, res=null) {
 // Baseline browser hardening for every route, including modules mounted below.
 app.use((req, res, next) => {
   res.setHeader("Content-Security-Policy", contentSecurityPolicy);
+  if (req.method === "GET" && (req.path === "/" || req.path === "/index.html")) res.setHeader("Cache-Control", "no-store, max-age=0");
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "SAMEORIGIN");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
