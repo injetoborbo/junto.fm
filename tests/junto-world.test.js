@@ -53,3 +53,13 @@ test("Junto World page loads Socket.IO and exposes the multiplayer interface", (
   assert.match(css, /\.world-chat-panel/);
   assert.match(css, /\.mobile-pad/);
 });
+
+test("Junto World reuses the saved Junto avatar wardrobe and low-poly house geometry", () => {
+  assert.match(client, /window\.jfDanceBridge\?\.getProfile\?\.\(\)/);
+  assert.match(client, /localStorage\.getItem\("junto_profile"\)/);
+  assert.match(client, /bridge\.wardrobe\|\|saved\.wardrobe/);
+  assert.match(client, /createWardrobeFittedAvatar\(currentWorldProfile\(\)\.wardrobe/);
+  assert.match(client, /function gableRoof\(/);
+  assert.match(client, /new THREE\.Float32BufferAttribute\(vertices,3\)/);
+  assert.match(server, /const wardrobe=cleanWardrobe\(profile\.wardrobe\)/);
+});
