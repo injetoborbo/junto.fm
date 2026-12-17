@@ -1,35 +1,53 @@
-# Junto.fm TV — LiveKit (branch de teste)
+# Junto.TV — LiveKit em produção
 
-Branch: `feature/junto-tv-livekit`, derivada de `feature/junto-fm-tv-prototype`. **Não fazer merge na main nem publicar sem testar.**
+A Junto.TV usa o LiveKit Cloud como SFU para distribuir vídeo local e compartilhamento de tela. O servidor Node.js/Render transporta somente sinalização, estado da sala e emissão de tokens: **não recebe upload do arquivo, não armazena o vídeo e não faz proxy de frames**.
 
-## Integração
+## Fluxo de arquivo local
 
-- **Tela e arquivo local:** capturados no navegador do administrador e publicados pelo LiveKit Cloud (SFU), não enviados para o Render. O arquivo original permanece local.
-- **Vídeo:** até 1920×1080, 30 fps, publicação com teto de 3,5 Mbps e simulcast/adaptação. A resolução real depende da fonte e rede.
-- **Áudio da TV:** enviado junto no LiveKit quando o navegador disponibiliza a faixa.
-- **YouTube:** permanece pelo YouTube IFrame; não passa pelo LiveKit.
-- **Música:** não alterada. Mantém a arquitetura independente com TURN/Metered.ca.
-- **Privacidade:** `LIVEKIT_API_SECRET` fica exclusivamente no backend. Tokens temporários limitam acesso ao nome derivado da sala; só o dono pode publicar, ouvintes autorizados podem receber.
-- **Inatividade:** transmissão encerrada se não houver espectadores após 90 segundos do início ou 60 segundos após o último sair. Limite de 4 espectadores permanece.
+1. O administrador seleciona um arquivo suportado pelo navegador.
+2. O navegador cria um `URL.createObjectURL(file)` local e reproduz o arquivo em um elemento `<video>`. Essa URL `blob:` nunca é enviada aos outros participantes.
+3. `captureStream()` (ou `mozCaptureStream()`) captura a reprodução. O vídeo é publicado como uma track LiveKit; o áudio é enviado como track estéreo separada via Web Audio quando disponível, com fallback para áudio nativo da captura.
+4. O administrador mantém o controle do arquivo original. Play, pause e seek são refletidos no estado Socket.IO da sala; os espectadores continuam inscritos nas mesmas tracks LiveKit.
+5. Ao abrir a Junto.TV como espectador durante uma transmissão local ou de tela, o cliente solicita autorização e assina as tracks automaticamente. O botão Assistir permanece como fallback/reconexão.
 
-## Configuração de teste
+O tamanho do arquivo local não gera upload para Render. A duração, o codec e a capacidade de decodificação do navegador ainda importam: MKV/AVI só funcionam se o navegador conseguir decodificar os codecs internos. Para maior compatibilidade, prefira MP4 H.264/AAC.
 
-1. No LiveKit Cloud, obtenha Project URL WebSocket, API Key e API Secret.
-2. No ambiente do servidor **da versão de testes** (local ou serviço de preview), configure:
-   ```
-   LIVEKIT_URL=wss://SEU-PROJETO.livekit.cloud
-   LIVEKIT_API_KEY=...
-   LIVEKIT_API_SECRET=...
-   ```
-   **Nunca** comitar segredos ou colá-los no chat.
-3. Na pasta local deste branch, execute `npm install` (não `npm ci` antes de atualizar o lockfile) e `npm start`.
-4. Abra a mesma sala em dois navegadores/dispositivos distintos. Entre como dono em um, selecione Compartilhar tela ou Vídeo local e, no outro, clique em Assistir.
-5. Confira áudio, imagem, encerramento pelo botão/fechamento, troca para YouTube, reconexões e encerramento por ausência de espectadores.
-6. Consulte a franquia real de transferência no painel LiveKit: tráfego de saída do SFU cresce conforme espectadores e qualidade. 50 GB não são tráfego ilimitado.
+## Configuração do serviço
 
-## Limites / pendências
+No ambiente Render configure:
 
-- Implementação gravada no GitHub, **ainda não testada ponta a ponta** com credenciais reais nem publicada.
-- `package-lock.json` do projeto estava previamente defasado em relação ao `package.json`. Após `npm install`, revisar o diff do lockfile e versioná-lo antes de usar `npm ci`.
-- A biblioteca cliente é carregada por CDN e exige internet e políticas CSP compatíveis. Confirmar a URL do bundle antes do primeiro teste real.
-- Encerrar a sessão Socket.IO fecha a conexão no cliente. Tokens emitidos têm validade máxima de 10 minutos; revogação imediata no servidor LiveKit após expulsão/encerramento seria uma melhoria futura.
+```
+LIVEKIT_URL=wss://SEU-PROJETO.livekit.cloud
+LIVEKIT_API_KEY=...
+LIVEKIT_API_SECRET=...
+```
+
+- Nunca comite ou compartilhe `LIVEKIT_API_SECRET`.
+- `LIVEKIT_URL` precisa usar `wss://`.
+- O backend valida o dono da sala e emite tokens temporários: somente o administrador publica; espectadores autorizados podem assinar.
+- O nome da sala LiveKit é derivado por hash do identificador da sala Junto.fm.
+
+## Qualidade e áudio
+
+- Vídeo local: teto de publicação configurado em 5 Mbps e até 1080p/30 FPS, conforme fonte e conexão.
+- Publicação de vídeo sem simulcast; a preferência `maintain-framerate` é aplicada ao RTCRtpSender quando suportada.
+- Áudio de arquivo é uma fonte de mídia já decodificada, não um microfone. Por isso não se aplicam filtros de captura de microfone como echo cancellation/noise suppression. A saída Web Audio é configurada em dois canais e publicada com preferência estéreo.
+- O tráfego de saída do SFU cresce conforme quantidade de espectadores e qualidade. Verifique franquia e consumo no painel LiveKit.
+
+## Teste ponta a ponta
+
+1. Confirme no log de inicialização do Render: `[Junto.TV] LiveKit configurado e endpoint WSS válido.`
+2. Abra a mesma sala em dois navegadores/dispositivos e use contas diferentes.
+3. Como administrador, abra Junto.TV e transmita um MP4 H.264/AAC local.
+4. No espectador, abra Junto.TV. A conexão LiveKit deve iniciar automaticamente, sem precisar enviar URL ou arquivo.
+5. Confirme imagem, áudio, pause, play, avanço e encerramento. O espectador pode usar Ativar reprodução/som se o navegador bloquear autoplay.
+6. Repita com um arquivo maior e uma rede de upload limitada. O arquivo não deve aparecer em requisições de upload ao Render; a saída de mídia deve aparecer no painel LiveKit.
+
+## Diagnóstico
+
+- **LiveKit indisponível:** conferir as três variáveis de ambiente e o endpoint WSS.
+- **Conecta, mas não há imagem:** verificar `TrackPublished/TrackSubscribed`, suporte a `captureStream`, permissões e logs do console do navegador.
+- **Imagem sem áudio:** verificar codec/container, faixa de áudio e se Web Audio conseguiu criar a track estéreo.
+- **MKV/AVI não abre:** extensão não garante codec compatível; converter para MP4 H.264/AAC.
+- **Espectador não recebe automaticamente:** abrir a Junto.TV depois de o estado da transmissão aparecer; o botão Assistir continua disponível para reconectar.
+- A conexão LiveKit depende da CDN do cliente `livekit-client` e de acesso à internet.
