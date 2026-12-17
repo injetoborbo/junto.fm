@@ -184,7 +184,7 @@ const animationFiles={
 const gltfLoader=new GLTFLoader(),clipPromises=new Map(),animationClips=new Map();
 let drinkingClipPromise=null;
 function loadDrinkingClip(){
- if(!drinkingClipPromise)drinkingClipPromise=new FBXLoader().loadAsync("/poses/Drinking.fbx").then(source=>{
+ if(!drinkingClipPromise)drinkingClipPromise=new FBXLoader(fbxAssetManager).loadAsync("/poses/Drinking.fbx").then(source=>{
    const clip=(source.animations||[]).filter(c=>c.tracks?.length).sort((a,b)=>b.tracks.filter(t=>t.name.endsWith(".quaternion")).length-a.tracks.filter(t=>t.name.endsWith(".quaternion")).length)[0];
    if(clip)animationClips.set("drinking",{clip,scene:source});
    return clip||null;
@@ -204,7 +204,18 @@ const boneKey=name=>String(name).split("/").pop().replace(/^.*[|:]/,"").replace(
 // Animacao sentadobalanca.fbx (enviada pelo criador).
 // O FBX fica fora do GitHub ate instalar o pacote de teste em public/poses.
 // A pose anterior e mantida como fallback para nao quebrar o deploy.
-const seatedFBXLoader=new FBXLoader();
+const fbxAssetManager=new THREE.LoadingManager();
+const missingFbxTexture="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==";
+fbxAssetManager.setURLModifier(url=>{
+  // sentadobalanca.fbx was exported with this local Windows path. The FBX is
+  // used only as a source rig/animation clip; its mesh texture is never rendered.
+  if(/(?:^|\/)C:\/Users\/mcraf\/Downloads\/textures\/packed\/Meshy_AI_Low_Poly_Monkey_1017212200_texture_png(?:\.png)?(?:[?#].*)?$/i.test(url)){
+    console.warn("The Símios: textura local ausente no FBX; usando placeholder apenas para o rig de animação.");
+    return missingFbxTexture;
+  }
+  return url;
+});
+const seatedFBXLoader=new FBXLoader(fbxAssetManager);
 let sittingPosePromise=null,originalSittingPosePromise=null;
 function sittingPose(requireOriginal=false){
   const previous=requireOriginal?originalSittingPosePromise:sittingPosePromise;
