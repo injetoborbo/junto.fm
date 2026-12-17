@@ -255,8 +255,7 @@ app.get("/",async(req,res,next)=>{
   const roomInvite=typeof req.query.room==="string"&&/^[a-zA-Z0-9_-]{1,40}$/.test(req.query.room);
   const explicitFlow=req.query.action==="create-room"||
     ["login","register"].includes(String(req.query.feed||""))||
-    ["connected","denied"].includes(String(req.query.account||""))||
-    ["connected","denied"].includes(String(req.query.admin||""))||
+    req.query.account==="denied"||req.query.admin==="denied"||
     req.query.email_verified==="1"||Boolean(req.query.spotify);
   if(roomInvite||explicitFlow)return next();
   try{
