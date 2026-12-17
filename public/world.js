@@ -187,8 +187,8 @@ function makeArea(id){
   for(const [x,z] of [[-8,3],[8,3],[-8,9],[8,9]])lamp(group,x,z);
  }else if(id==="food"){
   plane(group,24,24,0xc7a879);building(group,0,-5,10,5,3.8,0xf0d5a7,0xb86f4c);
-  box(group,0,1.05,-7.55,5.8,1.05,.28,0x9b5d42);box(group,0,1.65,-7.38,5.5,.12,.08,0xffe0a5);
-  for(const x of [-3,0,3]){box(group,x,2.05,-7.35,.7,.58,.12,0x6e9d83);box(group,x,2.05,-7.27,.48,.36,.04,0xf7e5bd);}
+  box(group,0,1.05,-3.45,5.8,1.05,.28,0x9b5d42);box(group,0,1.65,-3.28,5.5,.12,.08,0xffe0a5);
+  for(const x of [-3,0,3]){box(group,x,2.05,-3.25,.7,.58,.12,0x6e9d83);box(group,x,2.05,-3.17,.48,.36,.04,0xf7e5bd);}
   for(const [x,z] of [[-4,1],[0,1],[4,1],[-4,6],[0,6],[4,6]]){cylinder(group,x,0,z,.72,.72,.13,0x986b4e,10);cylinder(group,x,.13,z,.12,.12,.72,0x765039,8);}
   makeSign(group,0,3.1,-7.62,5.2,"Junto Lanches",0x9b5d42);
 }else if(id==="beach"){
