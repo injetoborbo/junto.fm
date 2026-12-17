@@ -1,6 +1,19 @@
 "use strict";
 (()=> {
   const $=id=>document.getElementById(id);
+  const menuButton=$("feedMenuButton"),menuPanel=$("feedMenuPanel");
+  if(menuButton&&menuPanel){
+    const closeMenu=()=>{menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");};
+    menuButton.addEventListener("click",event=>{
+      event.stopPropagation();
+      const opening=menuPanel.hidden;
+      menuPanel.hidden=!opening;
+      menuButton.setAttribute("aria-expanded",String(opening));
+    });
+    menuPanel.addEventListener("click",event=>event.stopPropagation());
+    document.addEventListener("click",closeMenu);
+    document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeMenu();menuButton.focus();}});
+  }
   const postsNode=$("feedPosts"),feedStatus=$("feedStatus"),postBody=$("postBody");
   let profile=null,posts=[],clientKey=crypto.randomUUID();
   const returnParams=new URLSearchParams(location.search);
