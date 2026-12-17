@@ -127,7 +127,8 @@ function makeSign(group,x,y,z,width,label,accent){
  const canvas=document.createElement("canvas");canvas.width=512;canvas.height=96;
  const ctx=canvas.getContext("2d");ctx.fillStyle="#17283b";ctx.fillRect(0,0,512,96);ctx.fillStyle="#fff5df";ctx.font="900 42px Trebuchet MS,Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label.toUpperCase(),256,49,480);
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
- const face=new THREE.Mesh(new THREE.PlaneGeometry(width-.12,.36),new THREE.MeshBasicMaterial({map:texture,transparent:false}));face.position.set(x,y,z-.071);group.add(face);return sign;
+ const faceMaterial=new THREE.MeshBasicMaterial({map:texture,transparent:false});faceMaterial.userData.worldSign=true;
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(width-.12,.36),faceMaterial);face.position.set(x,y,z-.071);group.add(face);return sign;
 }
 function establishment(group,x,z,w,d,height,color,roof,label,accent){
  building(group,x,z,w,d,height,color,roof);
@@ -205,7 +206,7 @@ function makeArea(id){
  for(const exit of doors){const marker=new THREE.Group();cylinder(marker,0,0,0,.85,.85,.12,0xf3d77c,10);cylinder(marker,0,.12,0,.05,.05,.05,0xffffff,6);marker.position.set(exit.x,0,exit.z);marker.userData.destination=exit.id;marker.userData.label=exit.label;group.add(marker);}
  return group;
 }
-function disposeGroup(group){if(!group)return;group.traverse(node=>{if(node.geometry)node.geometry.dispose();});scene.remove(group);}
+function disposeGroup(group){if(!group)return;group.traverse(node=>{if(node.geometry)node.geometry.dispose();if(node.material?.userData?.worldSign){node.material.map?.dispose();node.material.dispose();}});scene.remove(group);}
 function resize(){const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width),h=Math.max(1,rect.height),aspect=w/h,view=11.5;camera.left=-view*aspect;camera.right=view*aspect;camera.top=view;camera.bottom=-view;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
 function addAvatar(){
  return createWardrobeFittedAvatar(currentWorldProfile().wardrobe,{local:true}).then(avatar=>{
