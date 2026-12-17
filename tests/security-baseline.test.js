@@ -66,10 +66,20 @@ test("Content Security Policy serves landing scripts externally and denies inlin
 
 
 test("Content Security Policy allows blob URLs used by embedded GLB textures without weakening script policy", () => {
-  assert.match(server, /"connect-src 'self' blob: https: wss:"/);
+  assert.match(server, /"connect-src 'self' blob: data: https: wss:"/);
   assert.match(server, /"img-src 'self' data: blob: https:"/);
   assert.doesNotMatch(server, /connect-src[^\n]*\*/);
   assert.doesNotMatch(server, /script-src[^\n]*unsafe-inline/);
+});
+
+test("dance floor handles the FBX-exported Windows texture path without a broken asset request", () => {
+  const dance = fs.readFileSync(path.join(__dirname, "../public/dance-floor.js"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  assert.match(dance, /new THREE\.LoadingManager\(\)/);
+  assert.match(dance, /Meshy_AI_Low_Poly_Monkey_1017212200_texture_png/);
+  assert.match(dance, /return missingFbxTexture/);
+  assert.match(dance, /new FBXLoader\(fbxAssetManager\)/);
+  assert.match(html, /dance-floor\.js\?v=fbx-texture-csp-fix-20261217/);
 });
 
 test("the site declares a real SVG favicon and serves the legacy favicon.ico request", () => {
