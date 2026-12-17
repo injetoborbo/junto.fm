@@ -33,7 +33,7 @@ function setup({guest=false,provideAudio=true,deferCapture=false,failConnect=fal
     if(n==="tv:local-state")events.get("tv:state")({mode:"local",hostId:"host",updatedAt:Date.now(),...p});
   },timeout(){return{emit(n,p,reply){outbound.push({name:n,payload:p});reply(null,{ok:true,url:"wss://test.example.org",token:"test"});}};}};
   class Room{
-    constructor(options){this.options=options;this.handlers=new Map();this.published=[];rooms.push(this);this.localParticipant={publishTrack:async(t,o)=>this.published.push({track:t,options:o})};}
+    constructor(options){this.options=options;this.handlers=new Map();this.published=[];rooms.push(this);this.localParticipant={publishTrack:async(t,o)=>{this.published.push({track:t,options:o});return{track:{sender:{getParameters:()=>({encodings:[]}),setParameters:async p=>{this.lastSenderParameters=p;}}}};}};}
     on(n,fn){this.handlers.set(n,fn);return this;}
     async connect(url,token,options){if(failConnect)throw new Error("connection failed");this.connection={url,token,options};}
     async disconnect(){this.disconnected=true;this.handlers.get("disconnected")?.();}
@@ -139,4 +139,30 @@ test("Falha de conexão LiveKit encerra também a reprodução local",async()=>{
 test("Compartilhamento de tela usa pista de detalhe para preservar texto e interface",async()=>{
  const app=setup();await app.el("jfTvStartGame").onclick();
  assert.equal(app.stream.getVideoTracks()[0].contentHint,"detail");
+});
+
+test("Espectador com Junto.TV aberta assina a transmissão local automaticamente",async()=>{
+  const app=setup({guest:true});
+  app.events.get("tv:state")({mode:"local",hostId:"host",playing:true,seconds:0,duration:120});
+  // O handler de estado dispara a inscrição automaticamente; aguardar também
+  // pelo botão garante que qualquer tentativa em andamento já terminou.
+  await app.el("jfTvWatch").onclick();
+  assert.equal(app.rooms.length,1);
+  assert.equal(app.rooms[0].connection.options.autoSubscribe,true);
+  assert.equal(app.outbound.filter(x=>x.name==="tv:watch").length,1);
+});
+test("Arquivo local publica vídeo em motion, sem simulcast, e preferência de framerate",async()=>{
+  const app=setup();
+  app.el("jfTvFile").files=[{type:"video/mp4",name:"episode.mp4",size:1024}];
+  await app.el("jfTvStartLocal").onclick();
+  const video=app.rooms[0].published.find(x=>x.track.kind==="video");
+  const audio=app.rooms[0].published.find(x=>x.track.kind==="audio");
+  assert.equal(video.track.contentHint,"motion");
+  assert.equal(video.options.simulcast,false);
+  assert.equal(video.options.degradationPreference,"maintain-framerate");
+  assert.equal(app.rooms[0].lastSenderParameters.degradationPreference,"maintain-framerate");
+  assert.equal(audio.options.forceStereo,true);
+  assert.equal(app.videos[0].src,"blob:test");
+  assert.equal(app.outbound.some(x=>x.name==="tv:set-link"&&String(x.payload?.url||"").startsWith("blob:")),false);
+  assert.match(app.el("jfTvStatus").textContent,/Transmitindo arquivo local ao vivo via LiveKit/);
 });
