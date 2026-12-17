@@ -120,3 +120,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--jf-primary,#1a7ac4)
 .feed-nav .feed-nav-create{display:inline-flex;align-items:center;gap:5px;border-color:var(--feed-button-border);background:var(--feed-surface);color:var(--feed-text);font-weight:900;white-space:nowrap;box-shadow:inset 1px 1px #fff,0 2px 0 #0002}
 .feed-nav .feed-nav-create:hover{filter:brightness(1.06);transform:translateY(-1px)}
 @media(max-width:540px){.feed-nav .feed-nav-create{order:-1;margin-left:auto}}
+
+/* Menu global também disponível no Feed */
+.feed-menu-wrap{position:relative}
+.feed-nav .feed-menu-toggle{border-color:var(--feed-button-border);background:color-mix(in srgb,var(--feed-surface) 18%,transparent);white-space:nowrap}
+.feed-menu-panel{position:absolute;top:calc(100% + 7px);right:0;z-index:40;display:grid;min-width:190px;padding:5px;border:1px solid var(--feed-button-border);border-radius:5px;background:var(--feed-panel);box-shadow:0 7px 22px #0004,inset 1px 1px #fff}
+.feed-menu-panel[hidden]{display:none}
+.feed-nav .feed-menu-panel a{display:block;padding:10px 11px;border:0;border-radius:3px;color:var(--feed-text);text-align:left;text-shadow:none;font-size:12px}
+.feed-nav .feed-menu-panel a:hover{background:var(--feed-soft);border:0;box-shadow:none}
+@media(max-width:540px){
+  .feed-nav{width:auto;flex:1;flex-wrap:wrap;justify-content:flex-end}
+  .feed-menu-panel{right:0}
+}
