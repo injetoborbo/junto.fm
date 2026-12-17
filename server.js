@@ -38,7 +38,7 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline' https:",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https:",
-  "connect-src 'self' blob: https: wss:",
+  "connect-src 'self' blob: data: https: wss:",
   "media-src 'self' data: blob: https:",
   "frame-src https:",
   "worker-src 'self' blob:"
