@@ -7,7 +7,7 @@ if(!canvas)throw new Error("Camada 3D dos quartos não encontrada.");
 let renderer,scene,camera,lastSize={width:0,height:0};
 const avatars=new Map();
 const furnitureRecords=new Map(),modelCache=new Map(),modelLoads=new Map();
-let previewRecord=null,latestPayload=null;
+let previewRecord=null,latestPayload=null,shadowDirty=false,moveRing=null,moveRingStarted=0;
 const ASSET_ROOT="https://raw.githubusercontent.com/Vuena/free-apartment-props-cc0/41b06c6223d847d9de6519dd25a493d40e65992d/GLB/";
 const CITY_ASSET_ROOT="https://raw.githubusercontent.com/kayquer/kit-cidade-lowpoly/d9de7e25d476d8b8572971840b129c28a68e9cf7/models/";
 const FURNITURE_ASSETS={
@@ -179,7 +179,9 @@ function buildFurnitureObject(item,payload,source,ghost=false){
  const shadow=new THREE.Mesh(new THREE.CircleGeometry(Math.max(.25,Math.max(w,h)*.38),12),new THREE.MeshBasicMaterial({color:0x09091d,transparent:true,opacity:ghost?.08:.17,depthWrite:false}));
  shadow.userData={jfDisposeGeometry:true,jfDisposeMaterial:true};
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.004;root.add(shadow);
- root.traverse(obj=>{if(obj.isMesh){obj.frustumCulled=true;obj.castShadow=false;obj.receiveShadow=false;}});
+ const realShadow=new THREE.Mesh(new THREE.PlaneGeometry(Math.max(.5,w*1.25),Math.max(.5,h*1.25)),new THREE.ShadowMaterial({color:0x171322,opacity:ghost?.08:.2}));
+ realShadow.userData={jfDisposeGeometry:true,jfDisposeMaterial:true};realShadow.rotation.x=-Math.PI/2;realShadow.position.y=.006;realShadow.receiveShadow=true;root.add(realShadow);
+ root.traverse(obj=>{if(obj.isMesh){obj.frustumCulled=true;obj.castShadow=!ghost&&obj!==shadow&&obj!==realShadow;obj.receiveShadow=obj===realShadow;}});
  return root;
 }
 function clearFurnitureRecord(record){
@@ -200,21 +202,22 @@ function clearFurnitureRecord(record){
 function syncFurniture(items,payload){
  latestPayload=payload;
  const visible=new Set((items||[]).filter(i=>i.type!=="rug").map(i=>i.id));
- for(const [id,record] of furnitureRecords)if(!visible.has(id)){clearFurnitureRecord(record);furnitureRecords.delete(id);}
+ for(const [id,record] of furnitureRecords)if(!visible.has(id)){clearFurnitureRecord(record);furnitureRecords.delete(id);shadowDirty=true;}
  for(const item of items||[]){
   if(item.type==="rug")continue;
   const signature=[item.type,item.x,item.y,item.rotation,item.parentId||""].join(":");
   let record=furnitureRecords.get(item.id);
   if(record?.signature===signature){
-   if(record.object){const ground=furnitureGround(item,payload);record.object.position.x=ground.x;record.object.position.z=ground.z;record.object.rotation.y=window.RoomRules.rotationRadians(item.rotation);}
+   if(record.object){const ground=furnitureGround(item,payload);if(Math.abs(record.object.position.x-ground.x)>.001||Math.abs(record.object.position.z-ground.z)>.001||Math.abs(record.object.rotation.y-window.RoomRules.rotationRadians(item.rotation))>.001)shadowDirty=true;record.object.position.x=ground.x;record.object.position.z=ground.z;record.object.rotation.y=window.RoomRules.rotationRadians(item.rotation);}
    continue;
   }
   if(record)clearFurnitureRecord(record);
+  shadowDirty=true;
   record={signature,object:null};furnitureRecords.set(item.id,record);
   void loadFurnitureModel(item.type).then(model=>{
    if(!model||furnitureRecords.get(item.id)!==record)return;
    const object=buildFurnitureObject(item,payload,model,false);if(!object)return;
-   record.object=object;scene.add(object);render();
+   record.object=object;scene.add(object);shadowDirty=true;if(latestPayload)syncFurniture(latestPayload.furniture||[],latestPayload);render();
   });
  }
  const preview=payload.preview,previewSignature=preview&&preview.type!=="rug"?[preview.type,preview.parentId||""].join(":"):null;
@@ -236,11 +239,20 @@ function syncFurniture(items,payload){
   previewRecord.object.position.set(ground.x,support?(FURNITURE_ASSETS[support.type]?.surfaceHeight||0):0,ground.z);
   previewRecord.object.rotation.y=window.RoomRules.rotationRadians(preview.rotation);
  }
+ if(shadowDirty&&renderer?.shadowMap){renderer.shadowMap.needsUpdate=true;shadowDirty=false;}
+}
+function showMoveTarget(x,z){
+ if(!scene||!Number.isFinite(x)||!Number.isFinite(z))return;
+ if(moveRing){scene.remove(moveRing);moveRing.geometry.dispose();moveRing.material.dispose();}
+ const material=new THREE.MeshBasicMaterial({color:0x75e7e0,transparent:true,opacity:.82,depthWrite:false,side:THREE.DoubleSide});
+ moveRing=new THREE.Mesh(new THREE.RingGeometry(.11,.19,28),material);
+ moveRing.rotation.x=-Math.PI/2;moveRing.position.set(x,.018,z);moveRing.scale.setScalar(.8);moveRingStarted=performance.now();scene.add(moveRing);scheduleAnimation();
 }
 function animate(now){
  animationFrame=0;
  const dt=Math.min(.065,Math.max(0,(now-(lastFrame||now))/1000));lastFrame=now;
  let keepAnimating=false;
+ if(moveRing){const age=(now-moveRingStarted)/620;if(age>=1){scene.remove(moveRing);moveRing.geometry.dispose();moveRing.material.dispose();moveRing=null;}else{const eased=1-Math.pow(1-age,2);moveRing.scale.setScalar(.8+eased*1.8);moveRing.material.opacity=.82*(1-age);keepAnimating=true;}}
  for(const record of avatars.values()){
   if(!record.root||!record.target||!record.rig)continue;
   const logical=record.logical||(record.logical={x:record.root.position.x,z:record.root.position.z});
@@ -301,10 +313,11 @@ function init(){
  scene=new THREE.Scene();
  camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,1000);
  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:"low-power"});
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.matchMedia("(max-width:760px)").matches?1:1.25));
  renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;
  scene.add(new THREE.HemisphereLight(0xffffff,0x51406b,2.0));
- const key=new THREE.DirectionalLight(0xffffff,2.0);key.position.set(-120,220,300);scene.add(key);
+ const key=new THREE.DirectionalLight(0xffffff,2.0);key.position.set(-120,220,300);key.castShadow=true;key.shadow.mapSize.set(512,512);key.shadow.camera.near=1;key.shadow.camera.far=650;key.shadow.camera.left=-35;key.shadow.camera.right=35;key.shadow.camera.top=35;key.shadow.camera.bottom=-35;key.shadow.bias=-.00025;key.shadow.normalBias=.025;scene.add(key);
  const fill=new THREE.DirectionalLight(0x9deaff,.7);fill.position.set(160,-80,180);scene.add(fill);
 }
 function resize(width,height,scale=1){
@@ -369,6 +382,8 @@ function update(payload){
   const sittingTarget=p.pose==="sitting"&&p.poseTarget&&FURNITURE_ASSETS[p.poseTarget.type]?p.poseTarget:null;
   const calibration=sittingTarget?getSeatCalibration(sittingTarget.type):null;
   const ground=sittingTarget?furnitureGround(sittingTarget,payload):screenToGround(p.x,p.y,payload.width,payload.height,payload.scale||1);
+  const prevTarget=record.target;
+  if(p.local&&prevTarget&&Math.hypot(ground.x-prevTarget.x,ground.z-prevTarget.z)>.08)showMoveTarget(ground.x,ground.z);
   record.target=new THREE.Vector3(ground.x,0,ground.z);
   record.pose=p.pose||"standing";record.poseTarget=Boolean(sittingTarget);
   record.poseHeight=calibration?calibration.seatHeight:0;
