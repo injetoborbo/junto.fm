@@ -664,6 +664,20 @@ function danceLeave(room,id){
   io.to(room).emit("dance-left",{id});
   if(!floor.size)danceFloors.delete(room);
 }
+// Junto World: presença, movimento e conversa por localidade.
+const WORLD_AREAS=new Set(["plaza","cafe","arcade","beach","club"]);
+const worldPlayers=new Map();
+function worldRoom(area){return "junto-world:"+area;}
+function worldPublicPlayer(player){return {id:player.id,name:player.name,wardrobe:player.wardrobe,x:player.x,z:player.z};}
+function leaveWorld(socket){
+  const area=socket.data.worldArea;
+  if(!area)return;
+  const room=worldRoom(area);
+  worldPlayers.delete(socket.id);
+  socket.leave(room);
+  socket.to(room).emit("world-player-left",{id:socket.id});
+  socket.data.worldArea=null;
+}
 const danceAwardTimer=setInterval(()=>{
   const active=new Set();
   for(const floor of danceFloors.values())for(const [id,member] of floor){
@@ -676,6 +690,48 @@ const danceAwardTimer=setInterval(()=>{
 danceAwardTimer.unref();
 io.on("connection", socket => {
   simiosGames.attachSocket(socket);
+  // Junto World uses isolated Socket.IO rooms; it never joins a music room.
+  socket.on("world-join", payload => {
+    if(isRateLimited(socket,"world-join",8,10000))return socket.emit("world-error",{message:"Muitas trocas de local. Aguarde um instante."});
+    const area=String(payload?.area||"");
+    if(!WORLD_AREAS.has(area))return socket.emit("world-error",{message:"Localidade inválida."});
+    leaveWorld(socket);
+    const profile=payload?.profile&&typeof payload.profile==="object"?payload.profile:{};
+    const name=String(profile.name||socket.data.account?.name||socket.data.account?.displayName||"Macaco").trim().replace(/\s+/g," ").slice(0,24)||"Macaco";
+    const wardrobe=cleanWardrobe(profile.wardrobe);
+    const player={id:socket.id,name,wardrobe,x:0,z:area==="plaza"?3:5,updatedAt:Date.now(),area};
+    socket.data.worldArea=area;
+    socket.join(worldRoom(area));
+    worldPlayers.set(socket.id,player);
+    socket.emit("world-state",{area,players:[...worldPlayers.values()].filter(p=>p.area===area).map(worldPublicPlayer)});
+    socket.to(worldRoom(area)).emit("world-player-joined",worldPublicPlayer(player));
+  });
+  socket.on("world-move", payload => {
+    const area=socket.data.worldArea,player=worldPlayers.get(socket.id);
+    if(!area||!player||player.area!==area||!payload||payload.area!==area)return;
+    if(isRateLimited(socket,"world-move",22,1000))return;
+    const x=Number(payload.x),z=Number(payload.z);
+    if(!Number.isFinite(x)||!Number.isFinite(z))return;
+    const nextX=Math.max(-10,Math.min(10,x)),nextZ=Math.max(-10,Math.min(10,z));
+    if(Math.hypot(nextX-player.x,nextZ-player.z)>2.2)return;
+    player.x=nextX;player.z=nextZ;player.updatedAt=Date.now();
+    socket.to(worldRoom(area)).volatile.emit("world-player-moved",{id:socket.id,x:player.x,z:player.z});
+  });
+  socket.on("world-chat", payload => {
+    const area=socket.data.worldArea,player=worldPlayers.get(socket.id);
+    if(!area||!player||player.area!==area||!payload||typeof payload.text!=="string")return;
+    if(isRateLimited(socket,"world-chat",4,5000))return socket.emit("world-chat-error",{message:"Você está falando muito rápido. Espere um pouco."});
+    const message=payload.text.replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,180);
+    if(!message)return;
+    const packet={id:socket.id,name:player.name,text:message,time:Date.now()};
+    socket.emit("world-chat-message",packet);
+    for(const [id,other] of worldPlayers){
+      if(id===socket.id||other.area!==area)continue;
+      if(Math.hypot(other.x-player.x,other.z-player.z)<=7)io.sockets.sockets.get(id)?.emit("world-chat-message",packet);
+    }
+  });
+  socket.on("world-leave",()=>leaveWorld(socket));
+
   const achievement=(method,...args)=>{
     const id=socket.data.account?.id;
     if(id)void achievements[method](id,...args,socket).catch(error=>console.error("Conquista:",error.message));
@@ -1345,6 +1401,7 @@ io.on("connection", socket => {
   });
 
   socket.on("disconnect", () => {
+    leaveWorld(socket);
     const room = socket.data.room;
     if (!room) return;
     socket.data.room=null;
