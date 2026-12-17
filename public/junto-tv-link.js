@@ -166,11 +166,11 @@
         const explicit=action==="seek"||action==="pause";
         if(explicit&&distance>0.05){
           try{video.currentTime=bounded;}catch(_){}
-        }else if(distance>2.5&&bufferedAt(bounded)){
-          // Large corrections are rare; seek only when the destination has
-          // already arrived in the progressive buffer.
+        }else if(distance>2.5){
+          // A single deliberate Range seek is preferable to replaying from the
+          // beginning when a viewer joins far behind the shared room clock.
           try{video.currentTime=bounded;}catch(_){}
-        }else if(s.playing&&distance>0.4){
+        }else if(!isAdmin()&&s.playing&&distance>0.4){
           // Correct latency without resetting the Archive.org Range buffer.
           effectiveRate=baseRate*(drift>0?1.06:0.94);
         }else if(distance<0.15){
