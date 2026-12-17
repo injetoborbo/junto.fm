@@ -868,7 +868,7 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
   let sourceStream=null, localVideo=null, localUrl="", localAudioContext=null, localMonitor=null, viewerRequested=false;
   let streamVolume=1, streamMuted=false, localScrubbing=false, lastLocalStateSignature="";
   let captureRequest=0;
-  let lkRoom=null, lkLoadPromise=null, lkGeneration=0;
+  let lkRoom=null, lkLoadPromise=null, lkGeneration=0, viewerConnectPromise=null;
   const livekitAudio=new Set();
   const mobileLayout=window.JfTvMobile?.create(overlay);
 
@@ -1356,16 +1356,18 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
         if(lkRoom!==roomInstance||generation!==lkGeneration)return;
         if(track.kind===Client.Track.Kind.Video){
           track.attach(stage);
-          stage.muted=false;stage.hidden=false;
+          // A imagem inicia mesmo quando o navegador bloqueia áudio sem gesto.
+          stage.muted=true;stage.hidden=false;
           stage.play().catch(()=>status("Clique em Ativar reprodução/som."));
         }else if(track.kind===Client.Track.Kind.Audio){
           const audio=track.attach();
           audio.autoplay=true;
+          audio.playsInline=true;
           audio.style.display="none";
           overlay.appendChild(audio);
           livekitAudio.add(audio);
           streamAudioUi();
-          audio.play().catch(()=>status("O navegador bloqueou o som. Clique em Ativar reprodução/som."));
+          audio.play().catch(()=>status("Imagem conectada. Toque em Ativar reprodução/som para liberar o áudio."));
         }
       });
       roomInstance.on(Client.RoomEvent.TrackUnsubscribed,track=>{
@@ -1382,26 +1384,54 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
         if(generation!==lkGeneration||sourceStream!==stream){await roomInstance.disconnect();return false;}
         const options=track.kind==="video"?
           {name:"junto-tv-video",source:Client.Track.Source.ScreenShare,
-            videoEncoding:{maxBitrate:state?.mode==="local"?VIDEO_LOCAL_BITRATE:VIDEO_SCREEN_BITRATE,maxFramerate:state?.mode==="local"?VIDEO_LOCAL_MAX_FPS:VIDEO_MAX_FPS},simulcast:false}:
-          {name:"junto-tv-audio",source:Client.Track.Source.ScreenShareAudio};
-        await roomInstance.localParticipant.publishTrack(track,options);
+            videoEncoding:{maxBitrate:state?.mode==="local"?VIDEO_LOCAL_BITRATE:VIDEO_SCREEN_BITRATE,maxFramerate:state?.mode==="local"?VIDEO_LOCAL_MAX_FPS:VIDEO_MAX_FPS},
+            simulcast:false,degradationPreference:"maintain-framerate"}:
+          {name:"junto-tv-audio",source:Client.Track.Source.ScreenShareAudio,forceStereo:true};
+        const publication=await roomInstance.localParticipant.publishTrack(track,options);
+        if(track.kind==="video"){
+          try{
+            const sender=publication?.track?.sender;
+            const parameters=sender?.getParameters?.();
+            if(sender&&parameters){
+              parameters.degradationPreference="maintain-framerate";
+              await sender.setParameters(parameters);
+            }
+          }catch(error){console.debug("[Junto.TV] degradationPreference indisponível:",error?.message||error);}
+        }
       }
-      status("🟢 TV ao vivo pelo LiveKit, com qualidade adaptativa.");
+      status(modeStatus(sourceStream,state?.mode));
     }else status("🟢 Conectado ao vídeo pelo LiveKit.");
     return true;
   }
-  socket.on("tv:viewer-joined",()=>{});
-  socket.on("tv:viewer-left",()=>{});
-  $("jfTvWatch").onclick=async()=>{
-    if(isAdmin()||!joined||!state||["youtube","link"].includes(state.mode)||viewerRequested)return;
+  function modeStatus(stream,mode){
+    if(mode==="local"){
+      const audio=stream?.getAudioTracks?.().some(track=>track.readyState!=="ended");
+      return audio
+        ?"🟢 Transmitindo arquivo local ao vivo via LiveKit (vídeo + áudio). O arquivo permanece no computador do ADM."
+        :"🟡 Transmitindo arquivo local ao vivo via LiveKit (som não detectado).";
+    }
+    return "🟢 Tela ao vivo via LiveKit.";
+  }
+  async function watchLivekit(){
+    if(isAdmin()||!joined||!state||!["local","screen"].includes(state.mode)||viewerRequested)return;
     viewerRequested=true;releasePeers();
     socket.emit("tv:watch");
-    $("jfTvWatch").disabled=true;
-    status("Conectando à transmissão LiveKit...");
+    updateUi();
+    status("Conectando à transmissão LiveKit e assinando vídeo/áudio…");
     const attempt=lkGeneration+1;
-    try{await connectLivekit(false);}
-    catch(error){if(lkGeneration!==attempt)return;socket.emit("tv:unwatch");viewerRequested=false;releasePeers();updateUi();status("Falha ao assistir: "+error.message);}
-  };
+    viewerConnectPromise=(async()=>{
+      try{await connectLivekit(false);}
+      catch(error){
+        if(lkGeneration!==attempt)return;
+        socket.emit("tv:unwatch");viewerRequested=false;releasePeers();updateUi();
+        status("Falha ao receber a transmissão LiveKit: "+(error?.message||String(error)));
+      }finally{viewerConnectPromise=null;}
+    })();
+    await viewerConnectPromise;
+  }
+  socket.on("tv:viewer-joined",()=>{});
+  socket.on("tv:viewer-left",()=>{});
+  $("jfTvWatch").onclick=()=>watchLivekit();
   $("jfTvSound").onclick=()=>{
     if(state?.mode==="youtube"){
       if(!playerReady)return status("Aguarde o player do YouTube carregar.");
@@ -1427,7 +1457,8 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
       $("jfTvLinkUnlock").onclick();
     }else {
       lkRoom?.startAudio?.().catch(()=>status("Não foi possível liberar o áudio. Toque novamente."));
-      stage.play().catch(()=>status("Não foi possível iniciar a reprodução."));
+      stage.muted=true;
+      stage.play().catch(()=>status("Não foi possível iniciar a imagem."));
       for(const audio of livekitAudio)audio.play().catch(()=>status("Não foi possível liberar o áudio."));
     }
   };
@@ -1589,6 +1620,9 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
           localAudioContext=new AudioEngine();
           const sourceNode=localAudioContext.createMediaElementSource(video);
           const destination=localAudioContext.createMediaStreamDestination();
+          destination.channelCount=2;
+          destination.channelCountMode="explicit";
+          destination.channelInterpretation="speakers";
           sourceNode.connect(destination);
           localMonitor=localAudioContext.createGain();
           sourceNode.connect(localMonitor);
@@ -1632,8 +1666,8 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
       localState();
       stage.muted=true;
       status(audioTracks.length
-        ?"🟢 Arquivo transmitido pelo LiveKit com áudio ("+audioMode+"). O arquivo continua no seu PC."
-        :"🟡 Vídeo transmitido pelo LiveKit, mas o navegador não forneceu áudio. Tente outro formato/container.");
+        ?"🟢 Transmitindo arquivo local ao vivo via LiveKit (vídeo + áudio estéreo / "+audioMode+"). O arquivo continua no seu PC."
+        :"🟡 Transmitindo arquivo local ao vivo via LiveKit, mas sem faixa de áudio. Verifique o codec de áudio/container.");
     }catch(error){
       const message=error?.name==="NotAllowedError"
         ?"O navegador bloqueou a reprodução. Clique em transmitir novamente e permita a reprodução de mídia."
@@ -1687,6 +1721,9 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
     else if(state.mode==="youtube"){status("YouTube sincronizado. Apenas o ADM controla o vídeo; tráfego do vídeo fora da Metered.ca.");}
     else status(admin?"Vídeo LiveKit. Fechar a janela encerra a captura.":viewerRequested?"Aguardando conexão LiveKit...":"Clique em Assistir para receber a transmissão.");
     if(admin)showTab(currentTab);
+    // Ao abrir a TV durante uma transmissão, espectadores entram no SFU
+    // automaticamente; não dependem do botão "Assistir ao vídeo".
+    if(opened&&!admin&&state&&["local","screen"].includes(state.mode)&&!viewerRequested)void watchLivekit();
     // O host local já mostra o elemento-fonte; só a captura de tela precisa
     // ser ligada ao preview separado (evita decodificação duplicada no ADM).
     if(admin&&sourceStream&&isStream&&state.hostId===socket.id&&state.mode==="screen"&&stage.srcObject!==sourceStream)stage.srcObject=sourceStream;
@@ -1740,6 +1777,7 @@ html[data-jf-theme]:not([data-jf-theme="classic"]) #jfTvOverlay .jf-tv-window.jf
     if(isAdmin()&&sourceStream && (!state||state.hostId!==socket.id||state.mode==="youtube"))stopLocal();
     if(state?.mode==="youtube"&&prior?.videoId!==state.videoId){loadedId="";if(isAdmin())showTab("youtube");}
     updateUi();
+    if(opened&&!isAdmin()&&state&&["local","screen"].includes(state.mode)&&!viewerRequested)void watchLivekit();
     syncYoutube(true);
     if(state?.mode==="youtube"){
       if(state.playing)retryYoutubePlayback();
