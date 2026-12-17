@@ -225,7 +225,7 @@ function makeArea(id){
  for(const exit of doors){const marker=new THREE.Group();cylinder(marker,0,0,0,.85,.85,.12,0xf3d77c,10);cylinder(marker,0,.12,0,.05,.05,.05,0xffffff,6);marker.position.set(exit.x,0,exit.z);marker.userData.destination=exit.id;marker.userData.label=exit.label;group.add(marker);}
  return group;
 }
-function disposeGroup(group){if(!group)return;group.traverse(node=>{if(node.geometry)node.geometry.dispose();if(node.material?.userData?.worldSign){node.material.map?.dispose();node.material.dispose();}});scene.remove(group);}
+function disposeGroup(group){if(!group)return;if(fountainAnimation){for(const node of [fountainAnimation.water,...fountainAnimation.rings,fountainAnimation.jet,...fountainAnimation.drops]){node.geometry?.dispose();node.material?.dispose();}fountainAnimation=null;}group.traverse(node=>{if(node.geometry)node.geometry.dispose();if(node.material?.userData?.worldSign){node.material.map?.dispose();node.material.dispose();}});scene.remove(group);}
 function resize(){const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width),h=Math.max(1,rect.height),aspect=w/h,view=11.5;camera.left=-view*aspect;camera.right=view*aspect;camera.top=view;camera.bottom=-view;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
 function groundAvatar(root,scale=1.472){
  root.scale.setScalar(scale);root.position.y=0;
