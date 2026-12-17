@@ -22,6 +22,74 @@ scene.add(new THREE.HemisphereLight(0xffffff,0x56745d,2.2));
 const sun=new THREE.DirectionalLight(0xfff0d3,2.1);sun.position.set(-8,18,10);scene.add(sun);
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 const clock=new THREE.Clock();
+const clientIdKey="junto.world.client-id.v1";
+let clientId=localStorage.getItem(clientIdKey);
+if(!clientId){clientId=crypto.randomUUID().replace(/-/g,"");localStorage.setItem(clientIdKey,clientId);}
+const socket=io({auth:{clientId},transports:["websocket","polling"]});
+const remotePlayers=new Map();
+let lastMoveSent=0,lastSentX=Infinity,lastSentZ=Infinity;
+const worldNameInput=document.getElementById("worldNameInput");
+const chatLog=document.getElementById("worldChatLog");
+const chatInput=document.getElementById("worldChatInput");
+const chatStatus=document.getElementById("worldChatStatus");
+function currentWorldProfile(){return {name:(worldNameInput.value||"").trim().slice(0,24)||"Macaco",wardrobe:{hat:"nenhum",glasses:"nenhum",headphones:"nenhum",outfit:"padrao"}};}
+function enterWorldSocket(){if(socket.connected)socket.emit("world-join",{area:currentArea,profile:currentWorldProfile()});}
+function addChatMessage(message){
+ const empty=chatLog.querySelector(".chat-empty");if(empty)empty.remove();
+ const row=document.createElement("div");row.className="world-chat-message";
+ const name=document.createElement("strong");name.textContent=(message.name||"Macaco")+":";
+ const body=document.createElement("span");body.textContent=message.text||"";
+ row.append(name,body);chatLog.append(row);
+ while(chatLog.children.length>40)chatLog.firstElementChild.remove();
+ chatLog.scrollTop=chatLog.scrollHeight;
+}
+function makeNameSprite(name){
+ const canvas=document.createElement("canvas");canvas.width=320;canvas.height=64;
+ const ctx=canvas.getContext("2d");ctx.fillStyle="rgba(20,39,55,.88)";ctx.strokeStyle="#e4f5e9";ctx.lineWidth=3;
+ ctx.beginPath();ctx.roundRect(5,5,310,54,12);ctx.fill();ctx.stroke();
+ ctx.fillStyle="#ffffff";ctx.font="bold 27px Trebuchet MS,Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillText(String(name||"Macaco").slice(0,24),160,33,290);
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
+ sprite.scale.set(2.1,.42,1);sprite.position.y=2.35;return sprite;
+}
+async function addRemotePlayer(data){
+ if(!data||data.id===socket.id||remotePlayers.has(data.id))return;
+ const record={target:new THREE.Vector3(Number(data.x)||0,0,Number(data.z)||0),root:null,dispose:null};
+ remotePlayers.set(data.id,record);
+ try{
+  const avatar=await createWardrobeFittedAvatar(data.wardrobe||{},{local:false});
+  if(remotePlayers.get(data.id)!==record){avatar.dispose();return;}
+  record.root=avatar.group;record.dispose=avatar.dispose;record.root.scale.setScalar(.92);
+  record.root.position.copy(record.target);record.root.add(makeNameSprite(data.name));
+  scene.add(record.root);
+ }catch(error){console.warn("Junto World: não foi possível montar avatar remoto.",error);remotePlayers.delete(data.id);}
+}
+function removeRemotePlayer(id){
+ const record=remotePlayers.get(id);if(!record)return;
+ if(record.root)scene.remove(record.root);record.dispose?.();remotePlayers.delete(id);
+}
+function syncRemotePlayers(players){
+ const present=new Set();
+ for(const p of players||[]){if(p.id===socket.id)continue;present.add(p.id);const old=remotePlayers.get(p.id);if(old){old.target.set(p.x,0,p.z);}else void addRemotePlayer(p);}
+ for(const id of remotePlayers.keys())if(!present.has(id))removeRemotePlayer(id);
+}
+socket.on("connect",enterWorldSocket);
+socket.on("world-state",data=>{syncRemotePlayers(data.players||[]);document.getElementById("nearbyCount").textContent=String((data.players||[]).length);});
+socket.on("world-player-joined",data=>{void addRemotePlayer(data);document.getElementById("nearbyCount").textContent=String(remotePlayers.size+1);});
+socket.on("world-player-left",data=>{removeRemotePlayer(data.id);document.getElementById("nearbyCount").textContent=String(remotePlayers.size+1);});
+socket.on("world-player-moved",data=>{const p=remotePlayers.get(data.id);if(p)p.target.set(data.x,0,data.z);});
+socket.on("world-chat-message",addChatMessage);
+socket.on("world-chat-error",data=>{chatStatus.textContent=data.message||"Não foi possível enviar.";});
+socket.on("world-error",data=>{chatStatus.textContent=data.message||"Falha ao entrar no local.";});
+document.getElementById("worldChatForm").addEventListener("submit",event=>{
+ event.preventDefault();const text=chatInput.value.trim();if(!text)return;
+ if(!socket.connected){chatStatus.textContent="Reconectando ao mundo...";return;}
+ socket.emit("world-chat",{text});chatInput.value="";chatStatus.textContent="";
+});
+worldNameInput.addEventListener("change",()=>{if(socket.connected){socket.emit("world-join",{area:currentArea,profile:currentWorldProfile()});document.getElementById("playerName").textContent=currentWorldProfile().name;}});
+window.addEventListener("pagehide",()=>socket.emit("world-leave"));
+
 const shared={};
 function material(color,roughness=1){const key=String(color);if(!shared[key])shared[key]=new THREE.MeshStandardMaterial({color,roughness,flatShading:true});return shared[key];}
 function box(group,x,y,z,w,h,d,color){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(color));mesh.position.set(x,y+h/2,z);group.add(mesh);return mesh;}
@@ -98,13 +166,20 @@ async function travel(id){
  currentArea=id;areaGroup=makeArea(id);scene.add(areaGroup);
  playerTarget.set(0,0,id==="plaza"?3:5);if(player)player.position.copy(playerTarget);
  const spec=areaSpec(id);areaName.textContent=spec.title.toUpperCase();locationTitle.textContent=spec.title;locationDescription.textContent=spec.description;
- updateExitHint();worldMap.hidden=true;
+ updateExitHint();worldMap.hidden=true;socket.emit("world-join",{area:currentArea,profile:currentWorldProfile()});
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  loading.hidden=true;transitioning=false;
 }
 function moveBy(dx,dz){playerTarget.x=THREE.MathUtils.clamp(playerTarget.x+dx,-10,10);playerTarget.z=THREE.MathUtils.clamp(playerTarget.z+dz,-10,10);updateExitHint();}
 function onPointer(event){if(transitioning||worldMap.hidden===false)return;const rect=canvas.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const ground=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();if(raycaster.ray.intersectPlane(ground,hit)){playerTarget.set(THREE.MathUtils.clamp(hit.x,-10,10),0,THREE.MathUtils.clamp(hit.z,-10,10));updateExitHint();}}
-function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);if(!transitioning&&worldMap.hidden){let dx=0,dz=0;if(keys.has("w")||keys.has("arrowup"))dz-=1;if(keys.has("s")||keys.has("arrowdown"))dz+=1;if(keys.has("a")||keys.has("arrowleft"))dx-=1;if(keys.has("d")||keys.has("arrowright"))dx+=1;if(dx||dz){const length=Math.hypot(dx,dz);playerTarget.x=THREE.MathUtils.clamp(playerTarget.x+dx/length*dt*4.2,-10,10);playerTarget.z=THREE.MathUtils.clamp(playerTarget.z+dz/length*dt*4.2,-10,10);updateExitHint();}if(player){const delta=playerTarget.clone().sub(player.position);if(delta.length()>.035){const step=Math.min(delta.length(),dt*4.2);player.position.add(delta.normalize().multiplyScalar(step));player.rotation.y=Math.atan2(dx||playerTarget.x-player.position.x,dz||playerTarget.z-player.position.z);}}}if(playerMixer)playerMixer.update(dt);renderer.render(scene,camera);}
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);if(!transitioning&&worldMap.hidden){let dx=0,dz=0;if(keys.has("w")||keys.has("arrowup"))dz-=1;if(keys.has("s")||keys.has("arrowdown"))dz+=1;if(keys.has("a")||keys.has("arrowleft"))dx-=1;if(keys.has("d")||keys.has("arrowright"))dx+=1;if(dx||dz){const length=Math.hypot(dx,dz);playerTarget.x=THREE.MathUtils.clamp(playerTarget.x+dx/length*dt*4.2,-10,10);playerTarget.z=THREE.MathUtils.clamp(playerTarget.z+dz/length*dt*4.2,-10,10);updateExitHint();}if(player){const delta=playerTarget.clone().sub(player.position);if(delta.length()>.035){const step=Math.min(delta.length(),dt*4.2);player.position.add(delta.normalize().multiplyScalar(step));player.rotation.y=Math.atan2(dx||playerTarget.x-player.position.x,dz||playerTarget.z-player.position.z);}}}if(playerMixer)playerMixer.update(dt);
+ if(player&&socket.connected&&Date.now()-lastMoveSent>100&&(Math.abs(player.position.x-lastSentX)>.08||Math.abs(player.position.z-lastSentZ)>.08)){
+  lastMoveSent=Date.now();lastSentX=player.position.x;lastSentZ=player.position.z;
+  socket.emit("world-move",{area:currentArea,x:player.position.x,z:player.position.z});
+ }
+ for(const remote of remotePlayers.values())if(remote.root){const delta=remote.target.clone().sub(remote.root.position);if(delta.length()>.015){const step=Math.min(delta.length(),dt*7);remote.root.position.add(delta.normalize().multiplyScalar(step));}}
+ document.getElementById("nearbyCount").textContent=String(remotePlayers.size+1);
+ renderer.render(scene,camera);}
 document.addEventListener("keydown",event=>{const key=event.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(key)){keys.add(key);event.preventDefault();}if(key==="e"&&nearExit)travel(nearExit.id);if(key==="escape")worldMap.hidden=true;});
 document.addEventListener("keyup",event=>keys.delete(event.key.toLowerCase()));
 window.addEventListener("blur",()=>keys.clear());
@@ -119,6 +194,6 @@ async function start(){
  resize();areaGroup=makeArea("plaza");scene.add(areaGroup);
  try{await addAvatar();document.getElementById("playerName").textContent="Seu macaco";}catch(error){console.warn("Junto World: avatar 3D indisponível.",error);document.getElementById("playerName").textContent="Explorador";}
  playerTarget.set(0,0,3);if(player)player.position.copy(playerTarget);
- loading.hidden=true;updateExitHint();loop();
+ loading.hidden=true;updateExitHint();if(socket.connected)enterWorldSocket();loop();
 }
 start();
