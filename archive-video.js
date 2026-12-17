@@ -40,7 +40,8 @@ function candidateScore(file, duration, requestedName, preference) {
   if (width && width > 1920) score += 2;
   if (bytes > 2 * 1024 * 1024 * 1024) score += 8;
   if (derivative) score -= preference === "original" ? .1 : 1.1;
-  if (exact) score -= .35;
+  else if (preference === "original") score -= 4;
+  if (exact) score -= preference === "original" ? 20 : .35;
   if (preference === "original") score -= Math.min(height || 0, 2160) / 2000;
   return { score, bytes, width, height, bitrate, derivative };
 }
@@ -56,9 +57,14 @@ async function resolveArchiveVideo(request, fetchImpl = globalThis.fetch, prefer
   if (metadata.is_dark || !Array.isArray(metadata.files)) throw new Error("Essa coleção do Archive.org não está disponível.");
   const duration = numeric(metadata.metadata?.runtime || metadata.metadata?.length);
   const requestedNames = new Set([request.filename, request.filename.replace(/\+/g, " ")].filter(Boolean));
+  const requestedBase = request.filename ? request.filename.split("/").pop().replace(/\+/g, " ").replace(/(?:\.ia)?\.[^.]+$/i, "").toLowerCase() : "";
   const candidates = metadata.files.filter(file => {
     if (!file || file.private === true || file.private === "true" || typeof file.name !== "string") return false;
     if (!/\.mp4$/i.test(file.name) || /\.ia\.mp4\.(xml|sqlite|torrent)$/i.test(file.name)) return false;
+    if (requestedBase) {
+      const candidateBase = file.name.split("/").pop().replace(/\.ia\.mp4$/i, "").replace(/\.mp4$/i, "").replace(/\+/g, " ").toLowerCase();
+      if (candidateBase !== requestedBase) return false;
+    }
     const format = String(file.format || "").toLowerCase();
     if (format && !/(mpeg4|mpeg-4|h\.264|h264|mp4)/i.test(format)) return false;
     const videoCodec = String(file.video_codec || file.video || "").toLowerCase();
