@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#172b43">
+  <title>Junto World • Junto.fm</title>
+  <link rel="stylesheet" href="/world.css?v=world-foundation-1">
+  <script src="/theme-bridge.js?v=3"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Voltar ao Junto.fm"><span class="brand-mark">J!</span><span>junto.fm <small>WORLD</small></span></a>
+    <div class="area-label"><span class="online-dot"></span><span id="areaName">JUNTO PLAZA</span></div>
+    <button class="map-toggle" id="mapToggle" type="button">☷ MAPA</button>
+  </header>
+  <main class="world-shell">
+    <section class="world-frame" aria-label="Mundo virtual Junto">
+      <canvas id="worldCanvas" aria-label="Mundo 3D. Use WASD ou as setas para andar."></canvas>
+      <div class="world-vignette"></div>
+      <div class="scene-loading" id="loading" role="status"><span class="loading-orb"></span><strong>Preparando o lugar...</strong></div>
+      <div class="world-hud">
+        <div class="location-card"><span class="eyebrow">VOCÊ ESTÁ EM</span><strong id="locationTitle">Junto Plaza</strong><small id="locationDescription">O ponto de encontro da cidade.</small></div>
+        <div class="hud-actions"><button id="homeButton" type="button" title="Voltar à praça">⌂</button><button id="soundButton" type="button" title="Som ambiente desligado" aria-pressed="false">♫</button></div>
+      </div>
+      <div class="world-map" id="worldMap" hidden>
+        <div class="map-heading"><div><span class="eyebrow">EXPLORE A CIDADE</span><h2>Mapa do Junto World</h2></div><button id="closeMap" type="button" aria-label="Fechar mapa">×</button></div>
+        <div class="map-grid">
+          <button data-destination="plaza" class="map-place current"><span>🏛️</span><strong>Junto Plaza</strong><small>Centro da cidade</small></button>
+          <button data-destination="cafe" class="map-place"><span>☕</span><strong>Junto Café</strong><small>Um lugar pra conversar</small></button>
+          <button data-destination="arcade" class="map-place"><span>🕹️</span><strong>Junto Arcade</strong><small>Jogos e desafios</small></button>
+          <button data-destination="beach" class="map-place"><span>🏖️</span><strong>Junto Beach</strong><small>Sol, mar e encontros</small></button>
+          <button data-destination="club" class="map-place"><span>🎵</span><strong>The Simios</strong><small>A pista da comunidade</small></button>
+        </div>
+        <p class="map-note">Cada localidade é carregada separadamente para manter o mundo leve.</p>
+      </div>
+      <div class="exit-hint" id="exitHint" hidden>Entre em <strong id="exitName"></strong> <span>· aperte E</span></div>
+      <div class="controls-hint"><span>W A S D</span> ou <span>↑ ↓ ← →</span> para andar <i>·</i> clique no chão para caminhar</div>
+      <div class="mobile-pad" aria-label="Controles de movimento">
+        <button data-move="up" aria-label="Andar para frente">▲</button>
+        <div><button data-move="left" aria-label="Andar para esquerda">◀</button><button data-move="down" aria-label="Andar para trás">▼</button><button data-move="right" aria-label="Andar para direita">▶</button></div>
+      </div>
+    </section>
+    <aside class="side-panel">
+      <div class="profile-card"><div class="avatar-icon">🐒</div><div><span class="eyebrow">SEU PERSONAGEM</span><strong id="playerName">Visitante</strong><small>Explorador do Junto World</small></div></div>
+      <div class="friends-panel"><div class="panel-title"><strong>Por aqui</strong><span class="count-pill" id="nearbyCount">1</span></div><div class="nearby-person"><span class="presence-dot"></span><span id="nearbyText">Você está explorando</span></div><p class="feature-note">A presença multiplayer e o chat entre jogadores entram na próxima etapa da fundação.</p></div>
+      <div class="quick-map"><span class="eyebrow">DESTINOS</span><button data-destination="plaza">⌂ <span>Junto Plaza</span><b>›</b></button><button data-destination="cafe">☕ <span>Junto Café</span><b>›</b></button><button data-destination="arcade">🕹️ <span>Junto Arcade</span><b>›</b></button><button data-destination="beach">🏖️ <span>Junto Beach</span><b>›</b></button><button data-destination="club">♫ <span>The Simios</span><b>›</b></button></div>
+      <a class="back-link" href="/">← Voltar para a Junto.fm</a>
+    </aside>
+  </main>
+  <script type="module" src="/world.js?v=world-foundation-1"></script>
+</body>
+</html>
