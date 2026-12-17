@@ -18,7 +18,7 @@ test("Preserva + literal, aceita download e não inventa derivado ausente",async
 });
 test("Não troca silenciosamente de episódio nem aceita coleção sem arquivo",async()=>{
  assert.deepEqual(archiveRequest("https://archive.org/details/series"),{item:"series",filename:""});
- await assert.rejects(resolveArchiveVideo({item:"series",filename:"missing.mp4"},mock(["other.ia.mp4"])),/não foi encontrado/);
+ await assert.rejects(resolveArchiveVideo({item:"series",filename:"missing.mp4"},mock(["other.ia.mp4"])),/MP4 compatível/);
  assert.equal(archiveRequest("https://other.example/video.mp4"),null);
 });
 
@@ -35,4 +35,25 @@ test("Permite priorizar o derivado compatível quando o original trava ou não d
  const request=archiveRequest("https://archive.org/details/series/Episode.mp4");
  const result=await resolveArchiveVideo(request,mock(["Episode.mp4","Episode.ia.mp4"]), "balanced");
  assert.equal(result.url,"https://archive.org/download/series/Episode.ia.mp4");
+});
+
+test("Escolhe derivado 720p com bitrate moderado em vez de master pesado",async()=>{
+ const request=archiveRequest("https://archive.org/details/series");
+ const fetcher=async()=>({ok:true,text:async()=>JSON.stringify({metadata:{runtime:"1200"},files:[
+  {name:"master.mp4",format:"MPEG4",video_codec:"h264",audio_codec:"AAC",width:"1920",height:"1080",length:"1500000000"},
+  {name:"episode.ia.mp4",format:"MPEG4",video_codec:"h264",audio_codec:"AAC",width:"1280",height:"720",length:"300000000"}
+ ]})});
+ const result=await resolveArchiveVideo(request,fetcher);
+ assert.match(result.url,/episode\.ia\.mp4$/);
+ assert.equal(result.quality.height,720);
+ assert.equal(result.options.length,2);
+});
+test("Ignora arquivos com codec incompatível quando há MP4 H.264/AAC",async()=>{
+ const request=archiveRequest("https://archive.org/details/series");
+ const fetcher=async()=>({ok:true,text:async()=>JSON.stringify({files:[
+  {name:"broken.mp4",format:"MPEG4",video_codec:"mpeg2",audio_codec:"ac3",height:"720",length:"100000000"},
+  {name:"compatible.ia.mp4",format:"MPEG4",video_codec:"h264",audio_codec:"AAC",height:"720",length:"100000000"}
+ ]})});
+ const result=await resolveArchiveVideo(request,fetcher);
+ assert.match(result.url,/compatible\.ia\.mp4$/);
 });
