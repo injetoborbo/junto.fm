@@ -141,7 +141,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--jf-primary,#1a7ac4)
 @media(max-width:760px){
  body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
  .feed-header{min-height:52px;padding:7px 12px;align-items:center;gap:8px}.feed-brand{font-size:17px}
- .feed-nav{width:auto;flex:0 0 auto;margin-left:auto;justify-content:flex-end}.feed-nav .feed-nav-create,.feed-nav>#feedProfileLink,.feed-nav #feedLogout{display:none!important}
+ .feed-nav{width:auto;flex:0 0 auto;margin-left:auto;justify-content:flex-end}.feed-nav .feed-nav-create,.feed-nav>#feedProfileLink{display:none!important}
  .feed-nav .feed-menu-toggle{min-height:36px;padding:9px 14px;font-size:12px}
  .feed-main{width:calc(100% - 20px);margin:12px auto 22px;gap:10px}.feed-welcome{padding:13px}.feed-welcome:before{margin:-13px -13px 11px}
  .room-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.feed-action{padding:9px;gap:7px}.feed-action>span:first-child{flex-basis:30px;height:30px;font-size:18px}.feed-action strong{font-size:11px}.feed-action small{font-size:9px}
@@ -154,3 +154,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--jf-primary,#1a7ac4)
  .feed-footer{padding:10px 14px 16px}
 }
 @media(max-width:380px){.feed-brand small{display:none}.feed-auth-copy span{font-size:9px}.feed-auth-actions a{font-size:8px}.feed-bottom-nav a small{font-size:8px}}
+
+.feed-nav .feed-menu-panel button{display:block;width:100%;padding:10px 11px;border:0;border-radius:3px;background:transparent;color:var(--feed-text);font:700 12px Tahoma;text-align:left;cursor:pointer}
+.feed-nav .feed-menu-panel button:hover{background:var(--feed-soft)}
