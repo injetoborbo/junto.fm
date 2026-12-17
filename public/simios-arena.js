@@ -383,6 +383,10 @@ if(socket&&modal&&viewport){
     modal.querySelector(".jf-arena-preview>div")?.appendChild(previewButton);
   }
   $("jfOpenArena")?.addEventListener("click",openArena);
+  if(new URLSearchParams(location.search).get("openArena")==="1"){
+    history.replaceState(history.state,"",location.pathname+location.hash);
+    setTimeout(openArena,280);
+  }
   $("jfArenaClose")?.addEventListener("click",closeArena);
   $("jfArenaResultBack")?.addEventListener("click",()=>{
     const wasPreview=Boolean(previewOutcome);resetOutcome();
