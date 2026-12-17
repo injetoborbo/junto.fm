@@ -33,7 +33,7 @@ const chatLog=document.getElementById("worldChatLog");
 const chatInput=document.getElementById("worldChatInput");
 const chatStatus=document.getElementById("worldChatStatus");
 function currentWorldProfile(){return {name:(worldNameInput.value||"").trim().slice(0,24)||"Macaco",wardrobe:{hat:"nenhum",glasses:"nenhum",headphones:"nenhum",outfit:"padrao"}};}
-function enterWorldSocket(){if(socket.connected)socket.emit("world-join",{area:currentArea,profile:currentWorldProfile()});}
+function enterWorldSocket(){if(!socket.connected)return;playerTarget.set(0,0,currentArea==="plaza"?3:5);if(player)player.position.copy(playerTarget);lastSentX=Infinity;lastSentZ=Infinity;socket.emit("world-join",{area:currentArea,profile:currentWorldProfile()});}
 function addChatMessage(message){
  const empty=chatLog.querySelector(".chat-empty");if(empty)empty.remove();
  const row=document.createElement("div");row.className="world-chat-message";
