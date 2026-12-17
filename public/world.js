@@ -74,7 +74,7 @@ function makeArea(id){
   for(let x=-5;x<=5;x+=2.5)box(group,x,.14,5,1.2,.12,1.2,0xe47ab6);
  }
  const doors=exits[id]||[];
- for(const exit of doors){const marker=new THREE.Group();cylinder(marker,exit.x,0,exit.z,.85,.85,.12,0xf3d77c,10);cylinder(marker,.0,.12,.0,.05,.05,.05,0xffffff,6);marker.position.set(0,0,0);marker.userData.destination=exit.id;marker.userData.label=exit.label;group.add(marker);}
+ for(const exit of doors){const marker=new THREE.Group();cylinder(marker,0,0,0,.85,.85,.12,0xf3d77c,10);cylinder(marker,0,.12,0,.05,.05,.05,0xffffff,6);marker.position.set(exit.x,0,exit.z);marker.userData.destination=exit.id;marker.userData.label=exit.label;group.add(marker);}
  return group;
 }
 function disposeGroup(group){if(!group)return;group.traverse(node=>{if(node.geometry)node.geometry.dispose();});scene.remove(group);}
