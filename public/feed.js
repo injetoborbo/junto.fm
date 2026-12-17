@@ -1,6 +1,7 @@
 "use strict";
 (()=> {
   const $=id=>document.getElementById(id);
+  const setHidden=(id,value)=>{const element=$(id);if(element)element.hidden=Boolean(value);return element;};
   const menuButton=$("feedMenuButton"),menuPanel=$("feedMenuPanel");
   if(menuButton&&menuPanel){
     const closeMenu=()=>{menuPanel.hidden=true;menuButton.setAttribute("aria-expanded","false");};
@@ -138,16 +139,17 @@
     actions.append(like,commentButton);article.append(author,body,counts,actions,comments);return article;
   }
   function renderFeed(){
+    if(!postsNode)return;
     postsNode.replaceChildren();
     if(!posts.length){renderEmpty();return;}
     for(const post of posts)postsNode.append(renderPost(post));
   }
   async function loadFeed(){
-    feedStatus.textContent="Buscando as novidades…";
-    try{const data=await request("/api/feed/posts");posts=Array.isArray(data.posts)?data.posts:[];renderFeed();feedStatus.textContent=posts.length?"":"Ainda não apareceu nenhuma publicação.";}
-    catch(error){feedStatus.textContent=error.message;}
+    if(feedStatus)feedStatus.textContent="Buscando as novidades…";
+    try{const data=await request("/api/feed/posts");posts=Array.isArray(data.posts)?data.posts:[];renderFeed();if(feedStatus)feedStatus.textContent=posts.length?"":"Ainda não apareceu nenhuma publicação.";}
+    catch(error){if(feedStatus)feedStatus.textContent=error.message;}
   }
-  postBody.addEventListener("input",()=>{$("postCounter").textContent=postBody.value.length+" / 1200";});
+  if(postBody)postBody.addEventListener("input",()=>{$("postCounter").textContent=postBody.value.length+" / 1200";});
   $("postForm").addEventListener("submit",async event=>{
     event.preventDefault();const body=postBody.value.trim();if(!body)return;
     const button=$("publishButton");button.disabled=true;button.textContent="Publicando…";$("composerStatus").textContent="";
@@ -161,39 +163,55 @@
     try{await request("/api/account/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});location.replace("/");}
     catch(error){button.disabled=false;feedStatus.textContent=error.message;}
   });
-  request("/api/account/status").then(data=>{
+  request("/api/account/status").then(async data=>{
+    // A sessão é resolvida antes de qualquer atualização visual opcional.
     isLoggedIn=Boolean(data.loggedIn);
-    $("feedAuthBanner").hidden=isLoggedIn;
-    $("composer").hidden=!isLoggedIn;
-    $("feedLogout").hidden=!isLoggedIn;
-    const bottomProfile=$("feedBottomProfile");
-    const profileHref=profileLink(data.profile?.username);
-    if(isLoggedIn&&profileHref){
-      $("feedProfileLink").href=profileHref;$("feedProfileLink").textContent="Meu perfil";$("feedProfileLink").hidden=false;
-      bottomProfile.href=profileHref;bottomProfile.querySelector("small").textContent="Perfil";
-    }else{
-      $("feedProfileLink").href="/?feed=login";$("feedProfileLink").textContent="Entrar";$("feedProfileLink").hidden=false;
-      bottomProfile.href="/?feed=login";bottomProfile.querySelector("small").textContent="Entrar";
-    }
-    $("feedGoogleLogin").hidden=!data.googleConfigured;
     profile=data.profile||{};
-    $("composerName").textContent=profile.name||"Você";
+    setHidden("feedAuthBanner",isLoggedIn);
+    setHidden("composer",!isLoggedIn);
+    setHidden("feedLogout",!isLoggedIn);
+    const bottomProfile=$("feedBottomProfile");
+    const bottomLabel=bottomProfile?.querySelector("small");
+    const profileLinkEl=$("feedProfileLink");
+    const profileHref=profileLink(data.profile?.username);
+    if(profileLinkEl){
+      profileLinkEl.href=isLoggedIn&&profileHref?profileHref:"/?feed=login";
+      profileLinkEl.textContent=isLoggedIn&&profileHref?"Meu perfil":"Entrar";
+      setHidden("feedProfileLink",false);
+    }
+    if(bottomProfile){
+      bottomProfile.href=isLoggedIn&&profileHref?profileHref:"/?feed=login";
+      if(bottomLabel)bottomLabel.textContent=isLoggedIn&&profileHref?"Perfil":"Entrar";
+    }
+    setHidden("feedGoogleLogin",!data.googleConfigured);
+    const composerName=$("composerName");
+    if(composerName)composerName.textContent=profile.name||"Você";
+    const composerAvatar=$("composerAvatar");
+    const composerFallback=$("composerFallback");
     const src=avatarSource(profile.avatar);
-    if(src){$("composerAvatar").src=src;$("composerAvatar").hidden=false;$("composerFallback").hidden=true;}
-    const href=profileLink(profile.username);
-    if(href){$("feedProfileLink").href=href;$("feedProfileLink").hidden=false;}
-    return loadFeed().then(()=>{
+    if(src&&composerAvatar){composerAvatar.src=src;setHidden("composerAvatar",false);setHidden("composerFallback",true);}
+    else{setHidden("composerAvatar",true);setHidden("composerFallback",false);}
+    if(profileHref&&profileLinkEl)profileLinkEl.href=profileHref;
+    await loadFeed();
+    if(feedStatus){
       if(emailVerified)feedStatus.textContent="E-mail confirmado! Sua conta está pronta para usar.";
       else if(accountConnected)feedStatus.textContent="Conta conectada. Boas-vindas à galera!";
       else if(accountDenied)feedStatus.textContent="Conexão com a conta Google cancelada.";
       else if(adminConnected)feedStatus.textContent="Acesso administrativo confirmado.";
       else if(adminDenied)feedStatus.textContent="Acesso administrativo não autorizado ou cancelado.";
-    });
+    }
   }).catch(error=>{
-    $("feedAuthBanner").hidden=false;$("composer").hidden=true;$("feedLogout").hidden=true;
-    $("feedProfileLink").hidden=false;$("feedProfileLink").href="/?feed=login";
-    $("feedBottomProfile").href="/?feed=login";
-    feedStatus.textContent=error.message;
+    // Uma falha visual não deve impedir a consulta pública das publicações.
+    isLoggedIn=false;
+    setHidden("feedAuthBanner",false);
+    setHidden("composer",true);
+    setHidden("feedLogout",true);
+    setHidden("feedProfileLink",false);
+    const profileLinkEl=$("feedProfileLink");
+    if(profileLinkEl)profileLinkEl.href="/?feed=login";
+    const bottomProfile=$("feedBottomProfile");
+    if(bottomProfile){bottomProfile.href="/?feed=login";const label=bottomProfile.querySelector("small");if(label)label.textContent="Entrar";}
+    if(feedStatus)feedStatus.textContent=error.message;
     void loadFeed();
   });
 })();

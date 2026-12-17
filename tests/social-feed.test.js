@@ -21,12 +21,13 @@ test("feed keeps persistent posts and exposes only read-only browsing to guests"
   assert.match(source,/if\(!current&&!options\.optionalAuth\)/);
 });
 
-test("mobile Feed is a public entry while room and account flows remain available",()=>{
+test("mobile Feed is a public entry while desktop landing and room flows remain available",()=>{
   const server=read("server.js");
   assert.match(server,/social-feed"\)\(app,accountAuth\)/);
-  assert.ok(server.includes("accountAuth.accountFromRequest(req)"));
-  assert.ok(server.includes('return res.redirect(302,"/feed"+(query?"?"+query:""));'));
-  assert.match(server,/Android\|iPhone\|iPad\|iPod\|Mobile/);
+  assert.match(server,/Android|iPhone|iPad|iPod|Mobile/);
+  assert.match(server,/if\(roomInvite\|\|explicitFlow\)return next\(\)/);
+  assert.match(server,/return res.redirect\(302,"\/feed"\)/);
+  assert.doesNotMatch(server,/accountAuth\.accountFromRequest\(req\)/);
   assert.match(server,/req\.query\.room/);
   assert.ok(fs.existsSync(path.join(root,"public","feed.html")));
   assert.ok(fs.existsSync(path.join(root,"public","feed.css")));
@@ -41,14 +42,29 @@ test("mobile Feed is a public entry while room and account flows remain availabl
   assert.match(page,/href="\/world\.html"/);
   assert.match(page,/href="\/quartos"/);
   assert.match(page,/href="\/mural"/);
-  assert.match(page,/feed\.css\?v=mobile-feed-nav-/);
-  assert.match(page,/feed\.js\?v=mobile-feed-nav-/);
+  assert.match(page,/feed\.css\?v=feed-session-fix-/);
+  assert.match(page,/feed\.js\?v=feed-session-fix-/);
   const landing=read("public/index.html");
   assert.match(landing,/matchMedia\("\(max-width: 760px\)"\)/);
   assert.match(landing,/roomQueryInvite/);
   assert.match(landing,/get\("action"\) === "create-room"/);
   assert.match(landing,/openCreateRoomModal\(\)/);
   assert.match(landing,/jf-mobile-entry-viewport-fix/);
+});
+
+test("authenticated Feed session matches HTML IDs and safely updates optional UI",()=>{
+  const client=read("public/feed.js");
+  const page=read("public/feed.html");
+  const htmlIds=new Set([...page.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]));
+  const referencedIds=[...client.matchAll(/\$\("([^"]+)"\)/g)].map(match=>match[1]);
+  const missing=[...new Set(referencedIds)].filter(id=>!htmlIds.has(id));
+  assert.deepEqual(missing,[]);
+  assert.match(page,/<section id="composer" class="composer"/);
+  assert.match(client,/const setHidden=\(id,value\)=>\{const element=\$\(id\);if\(element\)element\.hidden=Boolean\(value\)/);
+  assert.match(client,/request\("\/api\/account\/status"\)\.then\(async data=>/);
+  assert.match(client,/await loadFeed\(\)/);
+  assert.match(client,/setHidden\("composer",!isLoggedIn\)/);
+  assert.match(client,/setHidden\("composer",true\)/);
 });
 
 test("guest Feed is read-only and account actions use the existing account modal",()=>{
