@@ -211,10 +211,17 @@ async def embed(texts: list[str], task_type: str = "RETRIEVAL_DOCUMENT") -> list
 
         if response is None or response.is_error:
             status = response.status_code if response is not None else 503
-            raise HTTPException(
-                status_code=status,
-                detail=f"Gemini embeddings request failed after retry ({status})",
-            )
+            message = ""
+            if response is not None:
+                try:
+                    payload = response.json()
+                    message = str((payload.get("error") or {}).get("message") or "")
+                except (ValueError, TypeError):
+                    message = ""
+            detail = f"Gemini embeddings request failed after retry ({status})"
+            if message:
+                detail += f": {message[:300]}"
+            raise HTTPException(status_code=status, detail=detail)
         values = response.json().get("embeddings", [])
 
     vectors = [item.get("values", []) for item in values]
