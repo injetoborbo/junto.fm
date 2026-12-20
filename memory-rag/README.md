@@ -21,7 +21,7 @@ Serviço de recuperação de contexto técnico e memória episódica da Junto.fm
 6. Para execução local: `docker compose up --build -d`.
 7. Para hospedagem, crie o Blueprint usando `render-memory.yaml` e selecione o plano Free. Não habilite discos ou instâncias pagas.
 
-O plano gratuito do Render suspende serviços ociosos e não oferece disco persistente. Por isso, nenhum dado persistente é guardado no filesystem da API. O Supabase Free possui limites e pode pausar projetos inativos; monitore o uso no painel. A disponibilidade e os limites da Gemini Free Tier são definidos pelo Google e podem mudar.
+O plano gratuito do Render suspende serviços ociosos e não oferece disco persistente. Por isso, nenhum dado persistente é guardado no filesystem da API. O Supabase Free possui limites e pode pausar projetos inativos; monitore o uso no painel. A disponibilidade e os limites da Gemini Free Tier são definidos pelo Google e podem mudar. O texto indexado é enviado ao Google para gerar embeddings; não indexe segredos, credenciais, dados pessoais privados ou conteúdo que você não esteja autorizado a compartilhar. O tratamento de dados da camada gratuita pode diferir do plano pago.
 
 ## Indexação
 
