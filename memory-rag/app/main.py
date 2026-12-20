@@ -172,10 +172,11 @@ def ensure_schema() -> None:
                 kind text NOT NULL DEFAULT 'repository_file',
                 category text,
                 tags text[] NOT NULL DEFAULT '{}',
-                embedding extensions.vector(768) NOT NULL,
+                embedding extensions.vector(768),
                 updated_at timestamptz NOT NULL DEFAULT now()
             )
         """)
+        conn.execute("ALTER TABLE junto_documents ALTER COLUMN embedding DROP NOT NULL")
         conn.execute("""
             CREATE INDEX IF NOT EXISTS junto_documents_source_idx
             ON junto_documents(source)
@@ -370,7 +371,14 @@ def read_memories(limit: int = 100) -> list[dict[str, Any]]:
 
 async def save_memory(content: str, category: str, source: str, tags: list[str]) -> str:
     memory_id = hashlib.sha256(f"{category}:{source}:{content}".encode()).hexdigest()
-    vector = (await embed([content], "RETRIEVAL_DOCUMENT"))[0]
+    vector_value = None
+    try:
+        vector = (await embed([content], "RETRIEVAL_DOCUMENT"))[0]
+        vector_value = vector_literal(vector)
+    except HTTPException as exc:
+        if exc.status_code != 429:
+            raise
+        # The fact is still valuable: save it for lexical retrieval while Gemini is out of quota.
     ensure_schema()
     with connection() as conn:
         conn.execute(
@@ -384,8 +392,9 @@ async def save_memory(content: str, category: str, source: str, tags: list[str])
             """INSERT INTO junto_documents(id,source,chunk,text,kind,category,tags,embedding)
                VALUES(%s,%s,0,%s,'episodic_memory',%s,%s,%s::extensions.vector)
                ON CONFLICT(id) DO UPDATE SET text=excluded.text, category=excluded.category,
-               tags=excluded.tags, embedding=excluded.embedding, updated_at=now()""",
-            (memory_id, source, content, category, tags, vector_literal(vector)),
+               tags=excluded.tags, embedding=COALESCE(excluded.embedding, junto_documents.embedding),
+               updated_at=now()""",
+            (memory_id, source, content, category, tags, vector_value),
         )
     return memory_id
 
@@ -393,27 +402,47 @@ async def save_memory(content: str, category: str, source: str, tags: list[str])
 async def replace_source_chunks(source: str, content: str | None) -> int:
     chunks = split_text(content or "")
     prepared = []
-    # Small batches and a pause between Gemini calls keep the free-tier RPM/TPM
-    # limits from being hit when indexing a large repository.
+    embeddings_available = True
+
+    # Keep indexing text even after Gemini free quota is exhausted. Existing
+    # vectors are preserved on upsert; new chunks remain searchable lexically.
     for offset in range(0, len(chunks), 4):
         if offset:
             await asyncio.sleep(4)
         batch = chunks[offset:offset + 4]
-        vectors = await embed(batch, "RETRIEVAL_DOCUMENT")
-        for index, (chunk, vector) in enumerate(zip(batch, vectors), start=offset):
+        vectors = None
+        if embeddings_available:
+            try:
+                vectors = await embed(batch, "RETRIEVAL_DOCUMENT")
+            except HTTPException as exc:
+                if exc.status_code != 429:
+                    raise
+                embeddings_available = False
+        for index, chunk in enumerate(batch, start=offset):
+            vector_value = vector_literal(vectors[index - offset]) if vectors else None
             digest = hashlib.sha256(f"{source}:{index}:{chunk}".encode()).hexdigest()
-            prepared.append((
-                digest, source, index, chunk, vector_literal(vector)
-            ))
+            prepared.append((digest, source, index, chunk, vector_value))
+
     with connection() as conn:
-        conn.execute("DELETE FROM junto_documents WHERE source=%s AND kind='repository_file'", (source,))
         if prepared:
             execute_many(conn,
                 """INSERT INTO junto_documents(id,source,chunk,text,kind,embedding)
                    VALUES(%s,%s,%s,%s,'repository_file',%s::extensions.vector)
                    ON CONFLICT(id) DO UPDATE SET text=excluded.text,
-                   embedding=excluded.embedding, updated_at=now()""",
+                   embedding=COALESCE(excluded.embedding, junto_documents.embedding),
+                   updated_at=now()""",
                 prepared,
+            )
+            keep_ids = [row[0] for row in prepared]
+            conn.execute(
+                """DELETE FROM junto_documents
+                   WHERE source=%s AND kind='repository_file' AND NOT (id = ANY(%s))""",
+                (source, keep_ids),
+            )
+        else:
+            conn.execute(
+                "DELETE FROM junto_documents WHERE source=%s AND kind='repository_file'",
+                (source,),
             )
     return len(prepared)
 
@@ -609,28 +638,50 @@ async def run_github_sync_job(job_id: str, ref: str, max_files: int) -> None:
 
 async def retrieve(question: str, limit: int) -> dict[str, Any]:
     ensure_schema()
-    query_vector = (await embed([question], "RETRIEVAL_QUERY"))[0]
+    query_vector = None
+    retrieval_mode = "lexical"
+    try:
+        query_vector = (await embed([question], "RETRIEVAL_QUERY"))[0]
+        retrieval_mode = "hybrid"
+    except HTTPException as exc:
+        if exc.status_code != 429:
+            raise
+
     with connection() as conn:
         rows = conn.execute(
-            """SELECT source,chunk,text,kind,category,
-                      1 - (embedding <=> %s::extensions.vector) AS score_dense
-               FROM junto_documents
-               ORDER BY embedding <=> %s::extensions.vector
-               LIMIT %s""",
-            (vector_literal(query_vector), vector_literal(query_vector), min(60, max(24, limit * 5))),
+            """SELECT id,source,chunk,text,kind,category
+               FROM junto_documents"""
         ).fetchall()
+        dense_scores: dict[str, float] = {}
+        if query_vector is not None:
+            dense_rows = conn.execute(
+                """SELECT id, 1 - (embedding <=> %s::extensions.vector) AS score
+                   FROM junto_documents
+                   WHERE embedding IS NOT NULL
+                   ORDER BY embedding <=> %s::extensions.vector
+                   LIMIT %s""",
+                (vector_literal(query_vector), vector_literal(query_vector), min(80, max(30, limit * 8))),
+            ).fetchall()
+            dense_scores = {row[0]: float(row[1] or 0) for row in dense_rows}
+
     candidates = [{
-        "score_dense": float(row[5] or 0), "source": row[0], "chunk": row[1],
-        "text": row[2], "kind": row[3], "category": row[4],
+        "id": row[0], "source": row[1], "chunk": row[2],
+        "text": row[3], "kind": row[4], "category": row[5],
+        "score_dense": dense_scores.get(row[0], 0.0),
     } for row in rows]
     bm25 = lexical_scores(question, [item["text"] for item in candidates])
     max_bm25 = max(bm25, default=0) or 1
     for item, lexical in zip(candidates, bm25):
         item["score_bm25"] = lexical
-        item["score"] = 0.72 * item["score_dense"] + 0.28 * (lexical / max_bm25)
+        normalized_lexical = lexical / max_bm25
+        item["score"] = (
+            0.72 * item["score_dense"] + 0.28 * normalized_lexical
+            if retrieval_mode == "hybrid" else normalized_lexical
+        )
     candidates.sort(key=lambda item: item["score"], reverse=True)
     return {
         "question": question,
+        "retrieval_mode": retrieval_mode,
         "results": candidates[:limit],
         "memories": [item for item in candidates if item["kind"] == "episodic_memory"][:limit],
     }
@@ -669,8 +720,10 @@ async def sync_github(
 ) -> dict[str, Any]:
     """Queue repository indexing and return immediately with a progress URL."""
     ensure_schema()
-    # Fail fast on credentials and database connectivity before accepting a job.
-    await embed(["Junto.fm repository indexing connectivity check"], "RETRIEVAL_DOCUMENT")
+    # Check database connectivity; Gemini is optional because lexical-only indexing
+    # and retrieval remain available when the free embedding quota is exhausted.
+    with connection() as conn:
+        conn.execute("SELECT 1")
     job_id = str(uuid4())
     with connection() as conn:
         conn.execute(
