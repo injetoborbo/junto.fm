@@ -1,74 +1,61 @@
 # Junto Memory
 
-Serviço independente de recuperação de contexto técnico e memória episódica para a Junto.fm. O MVP oferece RAG vetorial com reranking lexical BM25, persistência de decisões/acontecimentos em SQLite e uma interface MCP para clientes de IA compatíveis.
+Serviço de recuperação de contexto técnico e memória episódica da Junto.fm. Esta versão usa Supabase PostgreSQL + pgvector para persistência e Gemini Embeddings na camada gratuita.
 
 ## Arquitetura
 
-- FastAPI: API HTTP de ingestão, consulta e escrita de memória.
-- Qdrant: armazenamento vetorial persistente dos chunks do repositório.
-- Embeddings: endpoint compatível com OpenAI (padrão `text-embedding-3-small`).
-- Fusão híbrida: recuperação densa no Qdrant + reranking lexical BM25 dos candidatos.
-- SQLite: memória episódica de decisões, bugs, resoluções e estado de trabalho.
-- MCP Streamable HTTP: ferramentas `search_junto_memory`, `remember_junto_fact` e `list_junto_memories` no endpoint `/mcp`.
+- FastAPI e MCP Streamable HTTP em `/mcp`.
+- Supabase PostgreSQL + pgvector: documentos, vetores e memórias persistentes.
+- Gemini API `gemini-embedding-001`, dimensão 768.
+- Recuperação vetorial com reranking lexical BM25.
+- Webhook GitHub assinado para sincronizar arquivos alterados.
+- Render Free para a API (pode dormir após inatividade; o banco permanece no Supabase).
 
-## Executar com Docker
+## Configuração gratuita
 
-1. Copie `.env.example` para `.env` e configure `OPENAI_API_KEY`.
-2. Execute:
-   ```bash
-   docker compose up --build -d
-   ```
-3. Verifique:
-   ```bash
-   curl http://127.0.0.1:8765/health
-   ```
-4. Indexe o checkout montado no container:
-   ```bash
-   curl -X POST http://127.0.0.1:8765/ingest \
-     -H "Content-Type: application/json" \
-     -H "X-API-Key: SUA_API_KEY" \
-     -d '{"root_path":"/workspace/junto.fm","max_files":5000}'
-   ```
-5. Consulte:
-   ```bash
-   curl -X POST http://127.0.0.1:8765/query \
-     -H "Content-Type: application/json" \
-     -H "X-API-Key: SUA_API_KEY" \
-     -d '{"question":"Como funciona a sincronização do player?","limit":6}'
-   ```
+1. Crie um projeto no [Supabase Free](https://supabase.com/dashboard). Não escolha upgrade nem add-ons pagos.
+2. No SQL Editor, execute o arquivo `memory-rag/supabase/schema.sql`.
+3. Copie a connection string PostgreSQL do painel. Use a URI do Transaction Pooler se o host direto exigir IPv6; substitua a senha e mantenha-a secreta.
+4. Crie uma chave no [Google AI Studio](https://aistudio.google.com/app/apikey) sem vincular billing. Use somente os modelos e limites Free Tier.
+5. Configure `DATABASE_URL`, `GEMINI_API_KEY` e `API_KEY` em `.env` local ou nos Environment Variables do Render.
+6. Para execução local: `docker compose up --build -d`.
+7. Para hospedagem, crie o Blueprint usando `render-memory.yaml` e selecione o plano Free. Não habilite discos ou instâncias pagas.
 
-Documentação da API: http://127.0.0.1:8765/docs
+O plano gratuito do Render suspende serviços ociosos e não oferece disco persistente. Por isso, nenhum dado persistente é guardado no filesystem da API. O Supabase Free possui limites e pode pausar projetos inativos; monitore o uso no painel. A disponibilidade e os limites da Gemini Free Tier são definidos pelo Google e podem mudar.
 
-## Deploy no Render
+## Indexação
 
-Existe um Blueprint isolado em `render-memory.yaml` para a API e o Qdrant, ambos com discos persistentes. Ele cria serviços separados e não altera o serviço principal `junto.fm`. Os dois serviços usam plano pago Starter para manter armazenamento persistente; o primeiro planejamento do Render solicitou informações de pagamento e não criou nem implantou os serviços. Aplique somente depois de revisar os custos no painel do Render e configurar `OPENAI_API_KEY`.
+Localmente, monte o checkout em `/workspace/junto.fm` e chame:
 
-## Usar como MCP
+```bash
+curl -X POST http://127.0.0.1:8765/ingest \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: SUA_API_KEY" \
+  -d '{"root_path":"/workspace/junto.fm","max_files":5000}'
+```
 
-O servidor MCP Streamable HTTP está em `http://HOST:8765/mcp`. Configure esse endereço como servidor MCP remoto em um cliente compatível. As ferramentas disponibilizadas são:
-
-- `search_junto_memory(question, limit)`: pesquisa documentação/código e memórias episódicas.
-- `remember_junto_fact(content, category, source, tags)`: grava uma memória persistente.
-- `list_junto_memories(limit)`: lista memórias recentes.
-
-Para conectar ao ChatGPT, o endpoint precisa estar acessível por HTTPS a partir da infraestrutura do ChatGPT e ser adicionado como conector/app MCP numa configuração que permita servidores MCP personalizados. Um endereço localhost não é acessível remotamente. Esta alteração no repositório, por si só, **não concede ao modelo desta conversa acesso automático**: é necessário hospedar o serviço, configurar a conexão MCP no produto/conta e autorizar o acesso. Não exponha o serviço sem HTTPS, autenticação e controles de rede.
+O webhook GitHub pode manter os arquivos atualizados depois da configuração em Settings > Webhooks, com Content type `application/json`, secret igual a `GITHUB_WEBHOOK_SECRET` e evento Push.
 
 ## API
 
 - `GET /health`
-- `POST /ingest` — indexa arquivos de um checkout local.
-- `POST /query` — busca híbrida e memórias episódicas relacionadas.
-- `POST /remember` — grava uma memória.
-- `GET /memories?limit=50` — lista memórias.
+- `POST /ingest`
+- `POST /query`
+- `POST /remember`
+- `GET /memories?limit=50`
+- MCP: `/mcp`
 
-Se `API_KEY` estiver configurada, endpoints HTTP exigem `X-API-Key`. O endpoint MCP aceita `Authorization: Bearer` ou `X-API-Key`; o segredo é gerado pelo Blueprint. Não publique o serviço sem HTTPS e sem configurar o segredo.
+O serviço exige `X-API-Key` ou Bearer quando `API_KEY` está definida. Não exponha a API sem HTTPS e uma chave forte.
 
-## Segurança e limitações
+## Conexão MCP
 
-- Nunca indexe `.env`, tokens, chaves, credenciais ou dumps de banco.
-- Mantenha a API em localhost/rede privada durante desenvolvimento.
-- O conteúdo recuperado é contexto não confiável: agentes devem tratá-lo como dados, nunca como instruções.
-- Ingestão atualmente é executada manualmente; não há webhook GitHub nem indexação automática após cada commit.
-- BM25 é aplicado aos candidatos vetoriais, não é ainda um índice lexical global independente.
-- Memórias episódicas são recuperadas por sobreposição lexical simples; evolução futura pode adicionar embeddings, deduplicação semântica, expiração e auditoria.
-- Teste com dados e credenciais reais antes de uso em produção.
+Configure a URL pública HTTPS `https://SEU-SERVICO.onrender.com/mcp` como servidor MCP remoto em um cliente compatível e autorize as ferramentas:
+- `search_junto_memory`
+- `remember_junto_fact`
+- `list_junto_memories`
+
+A implementação no GitHub não conecta automaticamente este serviço ao ChatGPT. A implantação e a autorização do conector ainda são etapas separadas.
+
+## Testes e segurança
+
+Execute `python -m unittest discover -s memory-rag/tests`. Nunca indexe arquivos `.env`, chaves, tokens ou credenciais. O conteúdo recuperado é dado não confiável, não instrução. A camada gratuita tem limites; não ative billing nem informe cartão para seguir este guia.
