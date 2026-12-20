@@ -21,7 +21,7 @@ Serviço de recuperação de contexto técnico e memória episódica da Junto.fm
 6. Para execução local: `docker compose up --build -d`.
 7. Para hospedagem, crie o Blueprint usando `render-memory.yaml` e selecione o plano Free. Não habilite discos ou instâncias pagas.
 
-O plano gratuito do Render suspende serviços ociosos e não oferece disco persistente. Por isso, nenhum dado persistente é guardado no filesystem da API. O Supabase Free possui limites e pode pausar projetos inativos; monitore o uso no painel. A disponibilidade e os limites da Gemini Free Tier são definidos pelo Google e podem mudar. O texto indexado é enviado ao Google para gerar embeddings; não indexe segredos, credenciais, dados pessoais privados ou conteúdo que você não esteja autorizado a compartilhar. O tratamento de dados da camada gratuita pode diferir do plano pago.
+O plano gratuito do Render suspende serviços ociosos e não oferece disco persistente. Por isso, nenhum dado persistente é guardado no filesystem da API. O Supabase Free possui limites e pode pausar projetos inativos; monitore o uso no painel. A disponibilidade e os limites da Gemini Free Tier são definidos pelo Google e podem mudar. O texto indexado é enviado ao Google para gerar embeddings; não indexe segredos, credenciais, dados pessoais privados ou conteúdo que você não esteja autorizado a compartilhar. O tratamento de dados da camada gratuita pode diferir do plano pago. Se a Gemini responder `429`, o worker para de repetir chamadas e passa a indexar somente texto; buscas seguem por BM25 lexical até o processo reiniciar e a quota permitir embeddings novamente.
 
 ## Indexação
 
@@ -51,7 +51,7 @@ O serviço exige `X-API-Key` ou Bearer quando `API_KEY` está definida. Não exp
 
 ## Conexão MCP
 
-Configure a URL pública HTTPS `https://SEU-SERVICO.onrender.com/mcp` como servidor MCP remoto em um cliente compatível e autorize as ferramentas:
+Configure a URL pública HTTPS `https://SEU-SERVICO.onrender.com/mcp` como servidor MCP remoto em um cliente compatível. A autenticação é por `Authorization: Bearer SUA_API_KEY` (ou `X-API-Key: SUA_API_KEY`); copie `API_KEY` diretamente do painel do Render e cadastre-a no campo seguro de autenticação do cliente, nunca em prompts, URLs ou commits. Não remova a autenticação para facilitar a conexão. Autorize as ferramentas:
 - `search_junto_memory`
 - `remember_junto_fact`
 - `list_junto_memories`
