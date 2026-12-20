@@ -1,6 +1,6 @@
 import unittest
 
-from app.main import lexical_scores, split_text, tokens, vector_literal
+from app.main import execute_many, lexical_scores, split_text, tokens, vector_literal
 
 
 class RetrievalTests(unittest.TestCase):
@@ -23,6 +23,36 @@ class RetrievalTests(unittest.TestCase):
 
     def test_vector_literal(self):
         self.assertEqual(vector_literal([0.25, -0.5, 1.0]), "[0.25000000,-0.50000000,1.00000000]")
+
+
+    def test_execute_many_uses_psycopg_cursor(self):
+        class FakeCursor:
+            def __init__(self):
+                self.calls = []
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc, tb):
+                return False
+
+            def executemany(self, query, rows):
+                self.calls.append((query, rows))
+
+        class FakeConnection:
+            def __init__(self):
+                self.fake_cursor = FakeCursor()
+
+            def cursor(self):
+                return self.fake_cursor
+
+        conn = FakeConnection()
+        rows = [("a", 1), ("b", 2)]
+        execute_many(conn, "INSERT INTO sample VALUES (%s, %s)", rows)
+        self.assertEqual(
+            conn.fake_cursor.calls,
+            [("INSERT INTO sample VALUES (%s, %s)", rows)],
+        )
 
     def test_tokenizer(self):
         self.assertIn("junto.tv", tokens("Junto.TV player"))
