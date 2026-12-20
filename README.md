@@ -110,7 +110,7 @@ Os testes cobrem comportamentos específicos do código. A validação completa 
 - [Documentação do mural](MURAL.md)
 - [Otimização de tráfego no Render](RENDER_BANDWIDTH.md)
 
-## Implantação
+## Memória técnica (Junto Memory)\n\nO serviço experimental de memória RAG está em [`memory-rag/`](memory-rag/README.md). Ele indexa código e documentação, recupera contexto com busca vetorial + reranking lexical e expõe ferramentas MCP para clientes de IA compatíveis. Consulte a documentação do serviço para instalação e configuração; não está implantado nem conectado automaticamente ao ChatGPT.\n\n## Implantação
 
 A configuração de implantação está definida em [`render.yaml`](render.yaml). Variáveis de ambiente e credenciais de serviços externos devem ser configuradas no ambiente de produção, não no código-fonte.
 
