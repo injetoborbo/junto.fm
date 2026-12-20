@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 from contextlib import asynccontextmanager
 import math
 import os
@@ -9,9 +10,10 @@ import sqlite3
 from collections import Counter
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 import httpx
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from qdrant_client import QdrantClient, models
@@ -32,6 +34,9 @@ class Settings(BaseSettings):
     max_file_bytes: int = 500_000
     chunk_size: int = 1200
     chunk_overlap: int = 180
+    github_token: str = ""
+    github_repository: str = "injetoborbo/junto.fm"
+    github_webhook_secret: str = ""
 
 
 settings = Settings()
@@ -271,7 +276,120 @@ async def retrieve(question: str, limit: int) -> dict[str, Any]:
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "service": "junto-memory", "version": "0.2.0"}
+    return {"status": "ok", "service": "junto-memory", "version": "0.2.1"}
+
+
+async def replace_source_chunks(source: str, content: str | None) -> int:
+    """Replace one indexed file atomically at the source level; None removes it."""
+    ensure_collection()
+    selector = models.FilterSelector(filter=models.Filter(
+        must=[models.FieldCondition(key="source", match=models.MatchValue(value=source))]
+    ))
+    qdrant.delete(collection_name=settings.qdrant_collection, points_selector=selector)
+    if content is None:
+        return 0
+    chunks = split_text(content)
+    indexed = 0
+    for offset in range(0, len(chunks), 64):
+        batch = chunks[offset:offset + 64]
+        vectors = await embed(batch)
+        points = []
+        for index, (chunk, vector) in enumerate(zip(batch, vectors), start=offset):
+            digest = hashlib.sha256(f"{source}:{index}:{chunk}".encode()).hexdigest()
+            points.append(models.PointStruct(
+                id=digest[:32], vector=vector,
+                payload={"source": source, "chunk": index, "text": chunk,
+                         "kind": "repository_file"},
+            ))
+        qdrant.upsert(collection_name=settings.qdrant_collection, points=points)
+        indexed += len(points)
+    return indexed
+
+
+async def fetch_github_file(path: str, ref: str) -> str | None:
+    url = (
+        "https://api.github.com/repos/"
+        f"{settings.github_repository}/contents/{quote(path, safe='/')}?ref={quote(ref)}"
+    )
+    headers = {
+        "Accept": "application/vnd.github.raw+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    if settings.github_token:
+        headers["Authorization"] = f"Bearer {settings.github_token}"
+    async with httpx.AsyncClient(timeout=45, follow_redirects=True) as client:
+        response = await client.get(url, headers=headers)
+    if response.status_code == 404:
+        return None
+    response.raise_for_status()
+    content = response.text
+    if len(content.encode("utf-8")) > settings.max_file_bytes:
+        return None
+    return content
+
+
+@app.post("/webhooks/github")
+async def github_webhook(request: Request) -> dict[str, Any]:
+    if not settings.github_webhook_secret:
+        raise HTTPException(status_code=503, detail="GITHUB_WEBHOOK_SECRET is not configured")
+    body = await request.body()
+    signature = request.headers.get("x-hub-signature-256", "")
+    expected = "sha256=" + hmac.new(
+        settings.github_webhook_secret.encode(), body, hashlib.sha256
+    ).hexdigest()
+    if not hmac.compare_digest(signature, expected):
+        raise HTTPException(status_code=401, detail="Invalid GitHub webhook signature")
+    if request.headers.get("x-github-event") != "push":
+        return {"status": "ignored", "reason": "only push events are indexed"}
+
+    payload = await request.json()
+    repository = (payload.get("repository") or {}).get("full_name")
+    if repository != settings.github_repository:
+        raise HTTPException(status_code=400, detail="Webhook repository does not match configuration")
+    after = payload.get("after")
+    if not after or after == "0" * 40:
+        return {"status": "ignored", "reason": "push has no target commit"}
+
+    changed: dict[str, str] = {}
+    for commit in payload.get("commits", []):
+        for path in commit.get("added", []):
+            changed[path] = "upsert"
+        for path in commit.get("modified", []):
+            changed[path] = "upsert"
+        for path in commit.get("removed", []):
+            changed[path] = "delete"
+
+    indexed_files = deleted_files = indexed_chunks = skipped_files = 0
+    for path, action in changed.items():
+        suffix = Path(path).suffix.lower()
+        if Path(path).name.lower() in SENSITIVE_NAMES or suffix not in ALLOWED_SUFFIXES:
+            skipped_files += 1
+            continue
+        if any(part in IGNORED_PARTS for part in Path(path).parts):
+            skipped_files += 1
+            continue
+        if action == "delete":
+            await replace_source_chunks(path, None)
+            deleted_files += 1
+            continue
+        content = await fetch_github_file(path, after)
+        if content is None:
+            await replace_source_chunks(path, None)
+            deleted_files += 1
+            continue
+        indexed_chunks += await replace_source_chunks(path, content)
+        indexed_files += 1
+
+    save_memory(
+        f"GitHub push {after[:12]} indexed: {indexed_files} files, "
+        f"{deleted_files} deleted, {skipped_files} skipped.",
+        "repository_sync", f"github:{repository}@{after}", ["github", "sync"]
+    )
+    return {
+        "status": "processed", "commit": after,
+        "indexed_files": indexed_files, "deleted_files": deleted_files,
+        "indexed_chunks": indexed_chunks, "skipped_files": skipped_files,
+    }
 
 
 @app.post("/ingest", dependencies=[Depends(require_api_key)])
