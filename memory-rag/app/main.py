@@ -420,7 +420,7 @@ async def replace_source_chunks(source: str, content: str | None) -> int:
     # Keep indexing text even after Gemini free quota is exhausted. Existing
     # vectors are preserved on upsert; new chunks remain searchable lexically.
     for offset in range(0, len(chunks), 4):
-        if offset:
+        if offset and not _gemini_quota_exhausted:
             await asyncio.sleep(4)
         batch = chunks[offset:offset + 4]
         vectors = None
@@ -612,8 +612,9 @@ async def run_github_sync_job(job_id: str, ref: str, max_files: int) -> None:
                     skipped_files += 1
                     continue
 
-                # Spread requests across files as well as chunks within a file.
-                if indexed_files:
+                # Spread paid/free-tier embedding requests across files. In
+                # lexical-only fallback there is no external request to throttle.
+                if indexed_files and not _gemini_quota_exhausted:
                     await asyncio.sleep(3)
                 chunks_for_file = await replace_source_chunks(relative_path, text_content)
                 indexed_files += 1
