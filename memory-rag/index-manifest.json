@@ -1,0 +1,407 @@
+{
+  "repository": "injetoborbo/junto.fm",
+  "ref": "main",
+  "tree_sha": "d4fab8b8fc6c4c0aba2539840b090b1e2797a9e6",
+  "files": [
+    {
+      "path": ".github/workflows/dependency-security.yml",
+      "size": 3529
+    },
+    {
+      "path": ".github/workflows/personal-rooms.yml",
+      "size": 2811
+    },
+    {
+      "path": "account-auth.js",
+      "size": 22217
+    },
+    {
+      "path": "achievements.js",
+      "size": 11455
+    },
+    {
+      "path": "ADMIN-AUTH-SETUP.md",
+      "size": 1399
+    },
+    {
+      "path": "admin-auth.js",
+      "size": 5981
+    },
+    {
+      "path": "APURACAO-TSE-2026.md",
+      "size": 7762
+    },
+    {
+      "path": "archive-video.js",
+      "size": 5572
+    },
+    {
+      "path": "chat-bandwidth.js",
+      "size": 1082
+    },
+    {
+      "path": "community-classics.js",
+      "size": 20662
+    },
+    {
+      "path": "community-profiles.js",
+      "size": 1926
+    },
+    {
+      "path": "DANCE_FLOOR_TESTING.md",
+      "size": 4775
+    },
+    {
+      "path": "direct-messages.js",
+      "size": 7607
+    },
+    {
+      "path": "GOOGLE_ACCOUNTS_SETUP.md",
+      "size": 2726
+    },
+    {
+      "path": "JUNTO_TV_TESTING.md",
+      "size": 10959
+    },
+    {
+      "path": "junto-tv-server.js",
+      "size": 16531
+    },
+    {
+      "path": "listening-leaderboard.js",
+      "size": 3774
+    },
+    {
+      "path": "LIVEKIT_TV_SETUP.md",
+      "size": 4056
+    },
+    {
+      "path": "MACACO2-TESTES.md",
+      "size": 5064
+    },
+    {
+      "path": "mural.js",
+      "size": 7586
+    },
+    {
+      "path": "MURAL.md",
+      "size": 4173
+    },
+    {
+      "path": "oauth-return.js",
+      "size": 2087
+    },
+    {
+      "path": "oauth-state-cookie.js",
+      "size": 1856
+    },
+    {
+      "path": "official-election-results-2026.js",
+      "size": 12692
+    },
+    {
+      "path": "package-lock.json",
+      "size": 45727
+    },
+    {
+      "path": "package.json",
+      "size": 940
+    },
+    {
+      "path": "personal-rooms.js",
+      "size": 12376
+    },
+    {
+      "path": "PLAYER_REFINEMENTS.md",
+      "size": 5618
+    },
+    {
+      "path": "public/arena-audience.mjs",
+      "size": 4313
+    },
+    {
+      "path": "public/asset-cache.js",
+      "size": 760
+    },
+    {
+      "path": "public/avatar-setup.css",
+      "size": 22081
+    },
+    {
+      "path": "public/avatar-setup.js",
+      "size": 26753
+    },
+    {
+      "path": "public/banana-barrel.js",
+      "size": 11174
+    },
+    {
+      "path": "public/chat-resize.js",
+      "size": 5375
+    },
+    {
+      "path": "public/club-drink-bones.mjs",
+      "size": 2385
+    },
+    {
+      "path": "public/communities.html",
+      "size": 1417
+    },
+    {
+      "path": "public/community-classics-profile.css",
+      "size": 2399
+    },
+    {
+      "path": "public/community-classics-profile.js",
+      "size": 5616
+    },
+    {
+      "path": "public/community-classics.css",
+      "size": 6411
+    },
+    {
+      "path": "public/community-classics.js",
+      "size": 4832
+    },
+    {
+      "path": "public/community-social.css",
+      "size": 8113
+    },
+    {
+      "path": "public/community-social.js",
+      "size": 16994
+    },
+    {
+      "path": "public/dance-floor.js",
+      "size": 80189
+    },
+    {
+      "path": "public/dramatic-finish.js",
+      "size": 9262
+    },
+    {
+      "path": "public/election-2026/README.md",
+      "size": 1215
+    },
+    {
+      "path": "public/feed.css",
+      "size": 17303
+    },
+    {
+      "path": "public/feed.html",
+      "size": 4380
+    },
+    {
+      "path": "public/feed.js",
+      "size": 14493
+    },
+    {
+      "path": "public/glb-loader.js",
+      "size": 521
+    },
+    {
+      "path": "public/home-admin.js",
+      "size": 3355
+    },
+    {
+      "path": "public/home-bootstrap.js",
+      "size": 725
+    },
+    {
+      "path": "public/home-dj.js",
+      "size": 11161
+    },
+    {
+      "path": "public/home-entry.css",
+      "size": 22264
+    },
+    {
+      "path": "public/home-entry.js",
+      "size": 11086
+    },
+    {
+      "path": "public/home-main.js",
+      "size": 103362
+    },
+    {
+      "path": "public/index.html",
+      "size": 185581
+    },
+    {
+      "path": "public/junto-tv-icons.js",
+      "size": 6466
+    },
+    {
+      "path": "public/junto-tv-link.css",
+      "size": 5705
+    },
+    {
+      "path": "public/junto-tv-link.js",
+      "size": 23597
+    },
+    {
+      "path": "public/junto-tv-mobile.css",
+      "size": 8213
+    },
+    {
+      "path": "public/junto-tv-mobile.js",
+      "size": 1506
+    },
+    {
+      "path": "public/junto-tv.js",
+      "size": 146700
+    },
+    {
+      "path": "public/kodoku-skip.js",
+      "size": 2782
+    },
+    {
+      "path": "public/kodoku.css",
+      "size": 12534
+    },
+    {
+      "path": "public/kodoku.js",
+      "size": 1365
+    },
+    {
+      "path": "public/mural-client.js",
+      "size": 11042
+    },
+    {
+      "path": "public/mural.css",
+      "size": 23225
+    },
+    {
+      "path": "public/mural.html",
+      "size": 3814
+    },
+    {
+      "path": "public/official-election-results.js",
+      "size": 7318
+    },
+    {
+      "path": "public/quartos-3d.js",
+      "size": 26361
+    },
+    {
+      "path": "public/quartos.css",
+      "size": 34094
+    },
+    {
+      "path": "public/quartos.html",
+      "size": 9608
+    },
+    {
+      "path": "public/quartos.js",
+      "size": 29003
+    },
+    {
+      "path": "public/room-rules.js",
+      "size": 6704
+    },
+    {
+      "path": "public/simios-arena.js",
+      "size": 24287
+    },
+    {
+      "path": "public/simios-fight-pose.mjs",
+      "size": 6230
+    },
+    {
+      "path": "public/simios-outcome-animation.js",
+      "size": 3742
+    },
+    {
+      "path": "public/site-menu.js",
+      "size": 939
+    },
+    {
+      "path": "public/skin-wardrobe-shirt.mjs",
+      "size": 3522
+    },
+    {
+      "path": "public/social-account-ui.js",
+      "size": 17919
+    },
+    {
+      "path": "public/theme-bridge.js",
+      "size": 9441
+    },
+    {
+      "path": "public/tomato-throw.js",
+      "size": 6805
+    },
+    {
+      "path": "public/tsimiomi.css",
+      "size": 3493
+    },
+    {
+      "path": "public/wardrobe.js",
+      "size": 83897
+    },
+    {
+      "path": "public/windows-xp-shell.css",
+      "size": 44406
+    },
+    {
+      "path": "public/world.css",
+      "size": 10355
+    },
+    {
+      "path": "public/world.html",
+      "size": 6679
+    },
+    {
+      "path": "public/world.js",
+      "size": 42208
+    },
+    {
+      "path": "QUARTOS.md",
+      "size": 5594
+    },
+    {
+      "path": "README.md",
+      "size": 4801
+    },
+    {
+      "path": "RENDER_BANDWIDTH.md",
+      "size": 3901
+    },
+    {
+      "path": "render.yaml",
+      "size": 157
+    },
+    {
+      "path": "scripts/check-mural-client.mjs",
+      "size": 2498
+    },
+    {
+      "path": "scripts/precompress-assets.js",
+      "size": 827
+    },
+    {
+      "path": "server.js",
+      "size": 74931
+    },
+    {
+      "path": "SIMIOS-ARENA-PLUDOGOS.md",
+      "size": 12304
+    },
+    {
+      "path": "simios-games.js",
+      "size": 9994
+    },
+    {
+      "path": "social-feed.js",
+      "size": 6721
+    },
+    {
+      "path": "spotify-oauth-return.js",
+      "size": 356
+    },
+    {
+      "path": "static-bandwidth.js",
+      "size": 2160
+    }
+  ]
+}
