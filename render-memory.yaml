@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: junto-memory-api
+    runtime: docker
+    plan: free
+    region: ohio
+    dockerfilePath: ./memory-rag/Dockerfile
+    dockerContext: ./memory-rag
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: API_KEY
+        generateValue: true
+      - key: GITHUB_REPOSITORY
+        value: injetoborbo/junto.fm
+      - key: GITHUB_WEBHOOK_SECRET
+        sync: false
