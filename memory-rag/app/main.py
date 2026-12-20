@@ -114,13 +114,23 @@ def db() -> sqlite3.Connection:
 @app.middleware("http")
 async def protect_mcp_endpoint(request: Request, call_next):
     if request.url.path.startswith("/mcp") and settings.api_key:
-        if request.headers.get("x-api-key") != settings.api_key:
+        bearer = request.headers.get("authorization", "")
+        supplied = request.headers.get("x-api-key", "")
+        if bearer.lower().startswith("bearer "):
+            supplied = bearer[7:].strip()
+        if not hmac.compare_digest(supplied, settings.api_key):
             return JSONResponse({"detail": "Invalid API key"}, status_code=401)
     return await call_next(request)
 
 
-def require_api_key(x_api_key: str | None = Header(default=None)) -> None:
-    if settings.api_key and x_api_key != settings.api_key:
+def require_api_key(
+    x_api_key: str | None = Header(default=None),
+    authorization: str | None = Header(default=None),
+) -> None:
+    supplied = x_api_key or ""
+    if authorization and authorization.lower().startswith("bearer "):
+        supplied = authorization[7:].strip()
+    if settings.api_key and not hmac.compare_digest(supplied, settings.api_key):
         raise HTTPException(status_code=401, detail="Invalid API key")
 
 
