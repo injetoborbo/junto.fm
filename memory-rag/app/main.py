@@ -68,7 +68,7 @@ def queue_startup_sync_if_needed(_app: FastAPI) -> None:
                SET status='failed', error='Previous worker stopped before completion',
                    updated_at=now()
                WHERE status IN ('queued','downloading','indexing')
-                 AND updated_at < now() - interval '2 hours'"""
+                 AND updated_at < now() - interval '5 minutes'"""
         )
         active = conn.execute(
             """SELECT 1 FROM junto_sync_jobs
@@ -412,7 +412,19 @@ async def save_memory(content: str, category: str, source: str, tags: list[str])
     return memory_id
 
 
-async def replace_source_chunks(source: str, content: str | None) -> int:
+def touch_sync_job(job_id: str) -> None:
+    """Update a sync-job heartbeat while a large source file is being chunked."""
+    with connection() as conn:
+        conn.execute(
+            """UPDATE junto_sync_jobs SET updated_at=now()
+               WHERE id=%s AND status IN ('queued','downloading','indexing')""",
+            (job_id,),
+        )
+
+
+async def replace_source_chunks(
+    source: str, content: str | None, job_id: str | None = None
+) -> int:
     chunks = split_text(content or "")
     prepared = []
     embeddings_available = True
@@ -435,6 +447,8 @@ async def replace_source_chunks(source: str, content: str | None) -> int:
             vector_value = vector_literal(vectors[index - offset]) if vectors else None
             digest = hashlib.sha256(f"{source}:{index}:{chunk}".encode()).hexdigest()
             prepared.append((digest, source, index, chunk, vector_value))
+        if job_id:
+            touch_sync_job(job_id)
 
     with connection() as conn:
         if prepared:
@@ -649,7 +663,9 @@ async def run_github_sync_job(job_id: str, ref: str, max_files: int) -> None:
                 # has no external embedding calls to spread across files.
                 if indexed_files and not _gemini_quota_exhausted:
                     await asyncio.sleep(3)
-                chunks_for_file = await replace_source_chunks(relative_path, text_content)
+                chunks_for_file = await replace_source_chunks(
+                    relative_path, text_content, job_id=job_id
+                )
                 indexed_files += 1
                 indexed_chunks += chunks_for_file
                 total_source_bytes += file_size
