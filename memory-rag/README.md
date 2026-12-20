@@ -22,12 +22,12 @@ Serviço independente de recuperação de contexto técnico e memória episódic
    ```bash
    curl http://127.0.0.1:8765/health
    ```
-4. Indexe o checkout local. Se estiver usando Docker, monte o repositório como volume no serviço ou execute a API localmente e informe o caminho local:
+4. Indexe o checkout montado no container:
    ```bash
    curl -X POST http://127.0.0.1:8765/ingest \
      -H "Content-Type: application/json" \
      -H "X-API-Key: SUA_API_KEY" \
-     -d '{"root_path":"/caminho/para/junto.fm","max_files":5000}'
+     -d '{"root_path":"/workspace/junto.fm","max_files":5000}'
    ```
 5. Consulte:
    ```bash
