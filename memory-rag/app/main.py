@@ -7,6 +7,7 @@ import io
 import math
 import re
 import tarfile
+from uuid import uuid4
 from collections import Counter
 from contextlib import asynccontextmanager
 from pathlib import Path, PurePosixPath
@@ -15,7 +16,7 @@ from urllib.parse import quote
 
 import httpx
 import psycopg
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request
 from mcp.server.fastmcp import FastMCP
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -130,6 +131,21 @@ def ensure_schema() -> None:
                 source text NOT NULL,
                 tags text[] NOT NULL DEFAULT '{}',
                 created_at timestamptz NOT NULL DEFAULT now()
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS junto_sync_jobs (
+                id text PRIMARY KEY,
+                repository text NOT NULL,
+                ref text NOT NULL,
+                status text NOT NULL DEFAULT 'queued',
+                files_total integer NOT NULL DEFAULT 0,
+                files_processed integer NOT NULL DEFAULT 0,
+                chunks_indexed integer NOT NULL DEFAULT 0,
+                skipped_files integer NOT NULL DEFAULT 0,
+                error text,
+                created_at timestamptz NOT NULL DEFAULT now(),
+                updated_at timestamptz NOT NULL DEFAULT now()
             )
         """)
 
@@ -362,42 +378,134 @@ async def fetch_github_file(path: str, ref: str) -> str | None:
     return content
 
 
-async def replace_many_source_chunks(sources: dict[str, str]) -> tuple[int, int]:
-    source_names = list(sources)
-    all_chunks: list[tuple[str, int, str]] = []
-    for source, content in sources.items():
-        all_chunks.extend(
-            (source, index, chunk)
-            for index, chunk in enumerate(split_text(content))
+async def update_sync_job(job_id: str, **fields: Any) -> None:
+    allowed = {
+        "status", "files_total", "files_processed", "chunks_indexed",
+        "skipped_files", "error",
+    }
+    updates = {key: value for key, value in fields.items() if key in allowed}
+    if not updates:
+        return
+    assignments = ", ".join(f"{key}=%s" for key in updates)
+    values = list(updates.values())
+    with connection() as conn:
+        conn.execute(
+            f"UPDATE junto_sync_jobs SET {assignments}, updated_at=now() WHERE id=%s",
+            (*values, job_id),
         )
 
-    prepared = []
-    chunk_texts = [item[2] for item in all_chunks]
-    for offset in range(0, len(all_chunks), 8):
-        batch = all_chunks[offset:offset + 8]
-        if offset:
-            await asyncio.sleep(1)
-        vectors = await embed(chunk_texts[offset:offset + 8], "RETRIEVAL_DOCUMENT")
-        for (source, index, chunk), vector in zip(batch, vectors):
-            digest = hashlib.sha256(f"{source}:{index}:{chunk}".encode()).hexdigest()
-            prepared.append((digest, source, index, chunk, vector_literal(vector)))
 
-    # Only replace existing data after all embeddings have been generated successfully.
-    with connection() as conn:
-        if source_names:
+async def replace_many_source_chunks(sources: dict[str, str], job_id: str) -> tuple[int, int]:
+    indexed_files = indexed_chunks = 0
+
+    # Persist each completed file independently. A later Gemini quota error won't
+    # discard work already embedded and stored, and retries can safely upsert it.
+    for source, source_content in sources.items():
+        chunks = split_text(source_content)
+        prepared = []
+        for offset in range(0, len(chunks), 4):
+            if offset:
+                await asyncio.sleep(3)
+            batch = chunks[offset:offset + 4]
+            vectors = await embed(batch, "RETRIEVAL_DOCUMENT")
+            for index, (chunk, vector) in enumerate(zip(batch, vectors), start=offset):
+                digest = hashlib.sha256(f"{source}:{index}:{chunk}".encode()).hexdigest()
+                prepared.append((digest, source, index, chunk, vector_literal(vector)))
+
+        with connection() as conn:
             conn.execute(
-                "DELETE FROM junto_documents WHERE source = ANY(%s) AND kind='repository_file'",
-                (source_names,),
+                "DELETE FROM junto_documents WHERE source=%s AND kind='repository_file'",
+                (source,),
             )
-        if prepared:
-            conn.executemany(
-                """INSERT INTO junto_documents(id,source,chunk,text,kind,embedding)
-                   VALUES(%s,%s,%s,%s,'repository_file',%s::extensions.vector)
-                   ON CONFLICT(id) DO UPDATE SET text=excluded.text,
-                   embedding=excluded.embedding, updated_at=now()""",
-                prepared,
-            )
-    return len(source_names), len(prepared)
+            if prepared:
+                conn.executemany(
+                    """INSERT INTO junto_documents(id,source,chunk,text,kind,embedding)
+                       VALUES(%s,%s,%s,%s,'repository_file',%s::extensions.vector)
+                       ON CONFLICT(id) DO UPDATE SET text=excluded.text,
+                       embedding=excluded.embedding, updated_at=now()""",
+                    prepared,
+                )
+
+        indexed_files += 1
+        indexed_chunks += len(prepared)
+        await update_sync_job(
+            job_id,
+            files_processed=indexed_files,
+            chunks_indexed=indexed_chunks,
+        )
+    return indexed_files, indexed_chunks
+
+
+async def run_github_sync_job(job_id: str, ref: str, max_files: int) -> None:
+    try:
+        await update_sync_job(job_id, status="downloading", error=None)
+        archive_url = (
+            f"https://codeload.github.com/{settings.github_repository}/tar.gz/"
+            f"{quote(ref, safe='')}"
+        )
+        async with httpx.AsyncClient(timeout=180, follow_redirects=True) as client:
+            response = await client.get(archive_url)
+        if response.is_error:
+            raise RuntimeError(f"GitHub archive download failed ({response.status_code})")
+
+        sources: dict[str, str] = {}
+        skipped_files = 0
+        total_source_bytes = 0
+        max_total_source_bytes = 40 * 1024 * 1024
+        try:
+            with tarfile.open(fileobj=io.BytesIO(response.content), mode="r:gz") as archive:
+                for member in archive:
+                    if not member.isfile():
+                        continue
+                    parts = PurePosixPath(member.name).parts
+                    if len(parts) < 2:
+                        continue
+                    relative_path = str(PurePosixPath(*parts[1:]))
+                    if not is_indexable_repo_path(relative_path):
+                        continue
+                    if member.size > settings.max_file_bytes:
+                        skipped_files += 1
+                        continue
+                    if len(sources) >= max_files:
+                        break
+                    if total_source_bytes + member.size > max_total_source_bytes:
+                        skipped_files += 1
+                        continue
+                    stream = archive.extractfile(member)
+                    if stream is None:
+                        skipped_files += 1
+                        continue
+                    try:
+                        text_content = stream.read().decode("utf-8")
+                    except UnicodeDecodeError:
+                        skipped_files += 1
+                        continue
+                    sources[relative_path] = text_content
+                    total_source_bytes += member.size
+        except (tarfile.TarError, OSError, EOFError) as exc:
+            raise RuntimeError("GitHub repository archive could not be read") from exc
+
+        if not sources:
+            raise RuntimeError("GitHub archive contained no indexable source files")
+
+        await update_sync_job(
+            job_id, status="indexing", files_total=len(sources),
+            skipped_files=skipped_files,
+        )
+        indexed_files, indexed_chunks = await replace_many_source_chunks(sources, job_id)
+        await update_sync_job(
+            job_id, status="completed", files_total=len(sources),
+            files_processed=indexed_files, chunks_indexed=indexed_chunks,
+            skipped_files=skipped_files,
+        )
+    except Exception as exc:
+        # Keep the persisted progress and store a short actionable error without secrets.
+        detail = exc.detail if isinstance(exc, HTTPException) else str(exc)
+        await update_sync_job(
+            job_id, status="failed", error=str(detail)[:500],
+        )
+
+
 
 
 async def retrieve(question: str, limit: int) -> dict[str, Any]:
@@ -455,73 +563,53 @@ async def ingest(request: IngestRequest) -> dict[str, Any]:
             "storage": "supabase-pgvector"}
 
 
-@app.post("/sync/github", dependencies=[Depends(require_api_key)])
-async def sync_github(request: GitHubSyncRequest) -> dict[str, Any]:
-    """Index a public GitHub repository from its archive, avoiding REST API rate limits."""
+@app.post("/sync/github", status_code=202, dependencies=[Depends(require_api_key)])
+async def sync_github(
+    request: GitHubSyncRequest,
+    background_tasks: BackgroundTasks,
+) -> dict[str, Any]:
+    """Queue repository indexing and return immediately with a progress URL."""
     ensure_schema()
-    # Validate both external dependencies before downloading/indexing the repository.
+    # Fail fast on credentials and database connectivity before accepting a job.
     await embed(["Junto.fm repository indexing connectivity check"], "RETRIEVAL_DOCUMENT")
-
-    archive_url = (
-        f"https://codeload.github.com/{settings.github_repository}/tar.gz/"
-        f"{quote(request.ref, safe='')}"
-    )
-    async with httpx.AsyncClient(timeout=180, follow_redirects=True) as client:
-        response = await client.get(archive_url)
-    if response.is_error:
-        raise HTTPException(
-            status_code=502,
-            detail=f"GitHub archive download failed ({response.status_code})",
+    job_id = str(uuid4())
+    with connection() as conn:
+        conn.execute(
+            """INSERT INTO junto_sync_jobs(id,repository,ref,status)
+               VALUES(%s,%s,%s,'queued')""",
+            (job_id, settings.github_repository, request.ref),
         )
-
-    sources: dict[str, str] = {}
-    skipped_files = 0
-    total_source_bytes = 0
-    max_total_source_bytes = 40 * 1024 * 1024
-    try:
-        with tarfile.open(fileobj=io.BytesIO(response.content), mode="r:gz") as archive:
-            for member in archive:
-                if not member.isfile():
-                    continue
-                parts = PurePosixPath(member.name).parts
-                # GitHub archives have one leading root directory.
-                if len(parts) < 2:
-                    continue
-                relative_path = str(PurePosixPath(*parts[1:]))
-                if not is_indexable_repo_path(relative_path):
-                    continue
-                if member.size > settings.max_file_bytes:
-                    skipped_files += 1
-                    continue
-                if len(sources) >= request.max_files:
-                    break
-                if total_source_bytes + member.size > max_total_source_bytes:
-                    skipped_files += 1
-                    continue
-                stream = archive.extractfile(member)
-                if stream is None:
-                    skipped_files += 1
-                    continue
-                try:
-                    text_content = stream.read().decode("utf-8")
-                except UnicodeDecodeError:
-                    skipped_files += 1
-                    continue
-                sources[relative_path] = text_content
-                total_source_bytes += member.size
-    except (tarfile.TarError, OSError, EOFError) as exc:
-        raise HTTPException(status_code=502, detail="GitHub repository archive could not be read") from exc
-
-    if not sources:
-        raise HTTPException(status_code=502, detail="GitHub archive contained no indexable source files")
-
-    indexed_files, indexed_chunks = await replace_many_source_chunks(sources)
+    background_tasks.add_task(
+        run_github_sync_job, job_id, request.ref, request.max_files
+    )
     return {
-        "status": "indexed", "repository": settings.github_repository,
-        "ref": request.ref, "files_indexed": indexed_files,
-        "chunks_indexed": indexed_chunks, "skipped_files": skipped_files,
-        "source_bytes": total_source_bytes, "storage": "supabase-pgvector",
-        "source": "github-archive",
+        "status": "queued",
+        "job_id": job_id,
+        "status_url": f"/sync/github/jobs/{job_id}",
+        "poll_interval_seconds": 5,
+        "repository": settings.github_repository,
+        "ref": request.ref,
+        "max_files": request.max_files,
+    }
+
+
+@app.get("/sync/github/jobs/{job_id}", dependencies=[Depends(require_api_key)])
+def get_github_sync_job(job_id: str) -> dict[str, Any]:
+    ensure_schema()
+    with connection() as conn:
+        row = conn.execute(
+            """SELECT id,repository,ref,status,files_total,files_processed,
+                      chunks_indexed,skipped_files,error,created_at,updated_at
+               FROM junto_sync_jobs WHERE id=%s""",
+            (job_id,),
+        ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Sync job not found")
+    return {
+        "job_id": row[0], "repository": row[1], "ref": row[2], "status": row[3],
+        "files_total": row[4], "files_processed": row[5],
+        "chunks_indexed": row[6], "skipped_files": row[7], "error": row[8],
+        "created_at": row[9].isoformat(), "updated_at": row[10].isoformat(),
     }
 
 
