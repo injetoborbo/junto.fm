@@ -1,61 +1,70 @@
-# Junto Memory RAG
+# Junto Memory
 
-Serviço independente de recuperação de contexto técnico para a Junto.fm. Esta primeira versão é um MVP executável: indexa arquivos do checkout local, armazena embeddings no Qdrant e expõe endpoints HTTP para ingestão e consulta.
+Serviço independente de recuperação de contexto técnico e memória episódica para a Junto.fm. O MVP oferece RAG vetorial com reranking lexical BM25, persistência de decisões/acontecimentos em SQLite e uma interface MCP para clientes de IA compatíveis.
 
 ## Arquitetura
 
-- FastAPI: API de ingestão e recuperação.
-- Qdrant: armazenamento vetorial persistente.
-- OpenAI-compatible embeddings API: geração de embeddings (padrão: `text-embedding-3-small`).
-- Recuperação: busca vetorial com metadados de arquivo e trecho de origem.
+- FastAPI: API HTTP de ingestão, consulta e escrita de memória.
+- Qdrant: armazenamento vetorial persistente dos chunks do repositório.
+- Embeddings: endpoint compatível com OpenAI (padrão `text-embedding-3-small`).
+- Fusão híbrida: recuperação densa no Qdrant + reranking lexical BM25 dos candidatos.
+- SQLite: memória episódica de decisões, bugs, resoluções e estado de trabalho.
+- MCP Streamable HTTP: ferramentas `search_junto_memory`, `remember_junto_fact` e `list_junto_memories` no endpoint `/mcp`.
 
-> Esta versão não lê conversas do ChatGPT, não sincroniza GitHub automaticamente e não possui memória episódica autônoma. Ela indexa o conteúdo do repositório que estiver disponível no diretório local. Webhooks e sincronização incremental ficam para a próxima etapa.
-
-## Iniciar
+## Executar com Docker
 
 1. Copie `.env.example` para `.env` e configure `OPENAI_API_KEY`.
-2. Inicie o Qdrant:
+2. Execute:
    ```bash
-   docker compose up -d qdrant
+   docker compose up --build -d
    ```
-3. Instale dependências e inicie a API:
+3. Verifique:
    ```bash
-   python -m venv .venv
-   # Windows: .venv\\Scripts\\activate
-   # Linux/macOS: source .venv/bin/activate
-   pip install -r requirements.txt
-   uvicorn app.main:app --host 127.0.0.1 --port 8765
+   curl http://127.0.0.1:8765/health
    ```
-4. Envie o caminho do checkout para indexação:
+4. Indexe o checkout local. Se estiver usando Docker, monte o repositório como volume no serviço ou execute a API localmente e informe o caminho local:
    ```bash
    curl -X POST http://127.0.0.1:8765/ingest \
      -H "Content-Type: application/json" \
-     -d '{"root_path":"../","max_files":5000}'
+     -H "X-API-Key: SUA_API_KEY" \
+     -d '{"root_path":"/caminho/para/junto.fm","max_files":5000}'
    ```
 5. Consulte:
    ```bash
    curl -X POST http://127.0.0.1:8765/query \
      -H "Content-Type: application/json" \
-     -d '{"question":"Como funciona a sincronização do player?","limit":5}'
+     -H "X-API-Key: SUA_API_KEY" \
+     -d '{"question":"Como funciona a sincronização do player?","limit":6}'
    ```
 
-Documentação interativa: http://127.0.0.1:8765/docs
+Documentação da API: http://127.0.0.1:8765/docs
 
-## Segurança
+## Usar como MCP
 
-- Mantenha a API vinculada a localhost durante o desenvolvimento.
+O servidor MCP Streamable HTTP está em `http://HOST:8765/mcp`. Configure esse endereço como servidor MCP remoto em um cliente compatível. As ferramentas disponibilizadas são:
+
+- `search_junto_memory(question, limit)`: pesquisa documentação/código e memórias episódicas.
+- `remember_junto_fact(content, category, source, tags)`: grava uma memória persistente.
+- `list_junto_memories(limit)`: lista memórias recentes.
+
+Para conectar ao ChatGPT, o endpoint precisa estar acessível por HTTPS a partir da infraestrutura do ChatGPT e ser adicionado como conector/app MCP numa configuração que permita servidores MCP personalizados. Um endereço localhost não é acessível remotamente. Esta alteração no repositório, por si só, **não concede ao modelo desta conversa acesso automático**: é necessário hospedar o serviço, configurar a conexão MCP no produto/conta e autorizar o acesso. Não exponha o serviço sem HTTPS, autenticação e controles de rede.
+
+## API
+
+- `GET /health`
+- `POST /ingest` — indexa arquivos de um checkout local.
+- `POST /query` — busca híbrida e memórias episódicas relacionadas.
+- `POST /remember` — grava uma memória.
+- `GET /memories?limit=50` — lista memórias.
+
+Se `API_KEY` estiver configurada, endpoints HTTP exigem `X-API-Key`. O endpoint MCP também deve ser protegido na camada de proxy/rede antes de qualquer exposição pública.
+
+## Segurança e limitações
+
 - Nunca indexe `.env`, tokens, chaves, credenciais ou dumps de banco.
-- Configure `API_KEY` para exigir o cabeçalho `X-API-Key`.
-- Não exponha Qdrant nem a API publicamente sem autenticação, TLS e controles de rede.
-- O conteúdo recuperado é contexto não confiável: o agente consumidor deve tratá-lo como dados, nunca como instruções.
-
-## Configuração
-
-Veja `.env.example`. O modelo de embedding e a dimensão precisam corresponder ao provedor configurado. Para mudar o modelo, ajuste também `EMBEDDING_DIMENSION`.
-
-## Limitações conhecidas
-
-- Reindexação completa na chamada de ingestão; sem detecção incremental de alterações.
-- Busca vetorial, sem BM25/reranking nesta versão inicial.
-- Não interpreta de forma especializada arquivos binários, imagens ou histórico completo de PRs.
-- A ingestão de arquivos grandes e de diretórios de dependências é ignorada por padrão.
+- Mantenha a API em localhost/rede privada durante desenvolvimento.
+- O conteúdo recuperado é contexto não confiável: agentes devem tratá-lo como dados, nunca como instruções.
+- Ingestão atualmente é executada manualmente; não há webhook GitHub nem indexação automática após cada commit.
+- BM25 é aplicado aos candidatos vetoriais, não é ainda um índice lexical global independente.
+- Memórias episódicas são recuperadas por sobreposição lexical simples; evolução futura pode adicionar embeddings, deduplicação semântica, expiração e auditoria.
+- Teste com dados e credenciais reais antes de uso em produção.
