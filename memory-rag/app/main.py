@@ -7,6 +7,7 @@ import math
 import os
 import re
 import sqlite3
+import uuid
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -217,89 +218,26 @@ def lexical_scores(question: str, documents: list[str]) -> list[float]:
     return scores
 
 
-def save_memory(content: str, category: str, source: str, tags: list[str]) -> str:
+async def save_memory(content: str, category: str, source: str, tags: list[str]) -> str:
     memory_id = hashlib.sha256(f"{category}:{source}:{content}".encode()).hexdigest()
+    vector = (await embed([content]))[0]
+    ensure_collection()
     with db() as conn:
         conn.execute(
             "INSERT OR REPLACE INTO memories(id,content,category,source,tags) VALUES(?,?,?,?,?)",
             (memory_id, content, category, source, ",".join(tags)),
         )
+    qdrant.upsert(
+        collection_name=settings.qdrant_collection,
+        points=[models.PointStruct(
+            id=str(uuid.UUID(hex=memory_id[:32])),
+            vector=vector,
+            payload={
+                "source": source, "chunk": 0, "text": content,
+                "kind": "episodic_memory", "category": category,
+                "memory_id": memory_id, "tags": tags,
+            },
+        )],
+    )
     return memory_id
-
-
-def read_memories(limit: int = 100) -> list[dict[str, Any]]:
-    with db() as conn:
-        rows = conn.execute(
-            "SELECT id,content,category,source,tags,created_at FROM memories "
-            "ORDER BY created_at DESC LIMIT ?", (limit,)
-        ).fetchall()
-    return [dict(row) for row in rows]
-
-
-async def retrieve(question: str, limit: int) -> dict[str, Any]:
-    ensure_collection()
-    query_vector = (await embed([question]))[0]
-    dense = qdrant.query_points(
-        collection_name=settings.qdrant_collection, query=query_vector,
-        limit=min(40, max(20, limit * 4)), with_payload=True,
-    ).points
-    candidates = [{
-        "score_dense": float(point.score or 0),
-        "source": (point.payload or {}).get("source", "unknown"),
-        "chunk": (point.payload or {}).get("chunk"),
-        "text": (point.payload or {}).get("text", ""),
-        "kind": (point.payload or {}).get("kind", "repository_file"),
-    } for point in dense]
-    bm25 = lexical_scores(question, [item["text"] for item in candidates])
-    for item, lexical in zip(candidates, bm25):
-        item["score_bm25"] = lexical
-    max_bm25 = max(bm25, default=0) or 1
-    for item in candidates:
-        # Reciprocal-style normalized fusion; robust when BM25 scores are all zero.
-        item["score"] = 0.72 * item["score_dense"] + 0.28 * (item["score_bm25"] / max_bm25)
-    candidates.sort(key=lambda item: item["score"], reverse=True)
-
-    terms = set(tokens(question))
-    episodic = []
-    for memory in read_memories(300):
-        mt = set(tokens(memory["content"] + " " + memory["category"] + " " + memory["tags"]))
-        overlap = len(terms & mt) / max(1, len(terms))
-        if overlap:
-            episodic.append({
-                "score": overlap, "source": memory["source"], "kind": "episodic_memory",
-                "category": memory["category"], "text": memory["content"],
-                "created_at": memory["created_at"], "id": memory["id"],
-            })
-    episodic.sort(key=lambda item: item["score"], reverse=True)
-    return {"question": question, "results": candidates[:limit], "memories": episodic[:limit]}
-
-
-@app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok", "service": "junto-memory", "version": "0.2.1"}
-
-
-async def replace_source_chunks(source: str, content: str | None) -> int:
-    """Replace one indexed file; embed new chunks before deleting the old revision."""
-    ensure_collection()
-    chunks = split_text(content or "")
-    prepared: list[models.PointStruct] = []
-    for offset in range(0, len(chunks), 64):
-        batch = chunks[offset:offset + 64]
-        vectors = await embed(batch)
-        for index, (chunk, vector) in enumerate(zip(batch, vectors), start=offset):
-            digest = hashlib.sha256(f"{source}:{index}:{chunk}".encode()).hexdigest()
-            prepared.append(models.PointStruct(
-                id=digest[:32], vector=vector,
-                payload={"source": source, "chunk": index, "text": chunk,
-                         "kind": "repository_file"},
-            ))
-
-    selector = models.FilterSelector(filter=models.Filter(
-        must=[models.FieldCondition(key="source", match=models.MatchValue(value=source))]
-    ))
-    qdrant.delete(collection_name=settings.qdrant_collection, points_selector=selector)
-    if prepared:
-        qdrant.upsert(collection_name=settings.qdrant_collection, points=prepared)
-    return len(prepared)
 
