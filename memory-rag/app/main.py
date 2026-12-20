@@ -449,7 +449,7 @@ def memories(limit: int = 50) -> dict[str, Any]:
     return {"memories": read_memories(max(1, min(limit, 300)))}
 
 
-@app.post("/webhooks/github", dependencies=[Depends(require_api_key)])
+@app.post("/webhooks/github")
 async def github_webhook(request: Request) -> dict[str, Any]:
     if not settings.github_webhook_secret:
         raise HTTPException(status_code=503, detail="GITHUB_WEBHOOK_SECRET is not configured")
