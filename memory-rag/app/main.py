@@ -393,8 +393,12 @@ async def save_memory(content: str, category: str, source: str, tags: list[str])
 async def replace_source_chunks(source: str, content: str | None) -> int:
     chunks = split_text(content or "")
     prepared = []
-    for offset in range(0, len(chunks), 32):
-        batch = chunks[offset:offset + 32]
+    # Small batches and a pause between Gemini calls keep the free-tier RPM/TPM
+    # limits from being hit when indexing a large repository.
+    for offset in range(0, len(chunks), 4):
+        if offset:
+            await asyncio.sleep(4)
+        batch = chunks[offset:offset + 4]
         vectors = await embed(batch, "RETRIEVAL_DOCUMENT")
         for index, (chunk, vector) in enumerate(zip(batch, vectors), start=offset):
             digest = hashlib.sha256(f"{source}:{index}:{chunk}".encode()).hexdigest()
@@ -566,6 +570,9 @@ async def run_github_sync_job(job_id: str, ref: str, max_files: int) -> None:
                     skipped_files += 1
                     continue
 
+                # Spread requests across files as well as chunks within a file.
+                if indexed_files:
+                    await asyncio.sleep(3)
                 chunks_for_file = await replace_source_chunks(relative_path, text_content)
                 indexed_files += 1
                 indexed_chunks += chunks_for_file
