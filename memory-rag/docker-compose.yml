@@ -19,6 +19,7 @@ services:
       - "127.0.0.1:8765:8765"
     volumes:
       - memory_data:/srv/junto-memory/data
+      - ..:/workspace/junto.fm:ro
     depends_on:
       - qdrant
 
