@@ -74,6 +74,11 @@ class IngestRequest(BaseModel):
     max_files: int = Field(default=5000, ge=1, le=20000)
 
 
+class GitHubSyncRequest(BaseModel):
+    ref: str = Field(default="main", min_length=1, max_length=100)
+    max_files: int = Field(default=5000, ge=1, le=20000)
+
+
 class QueryRequest(BaseModel):
     question: str = Field(..., min_length=3, max_length=4000)
     limit: int = Field(default=6, ge=1, le=20)
@@ -385,6 +390,47 @@ async def ingest(request: IngestRequest) -> dict[str, Any]:
     return {"status": "indexed", "files_indexed": files_seen,
             "chunks_indexed": chunks_seen, "skipped_files": skipped,
             "storage": "supabase-pgvector"}
+
+
+@app.post("/sync/github", dependencies=[Depends(require_api_key)])
+async def sync_github(request: GitHubSyncRequest) -> dict[str, Any]:
+    """Index the current GitHub repository tree without requiring a local checkout."""
+    url = (
+        "https://api.github.com/repos/"
+        f"{settings.github_repository}/git/trees/{quote(request.ref, safe='')}?recursive=1"
+    )
+    headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+    if settings.github_token:
+        headers["Authorization"] = f"Bearer {settings.github_token}"
+    async with httpx.AsyncClient(timeout=60) as client:
+        response = await client.get(url, headers=headers)
+    if response.is_error:
+        raise HTTPException(status_code=502, detail=f"GitHub tree request failed ({response.status_code})")
+    tree = response.json().get("tree", [])
+    files = [
+        item["path"] for item in tree
+        if item.get("type") == "blob"
+        and Path(item["path"]).suffix.lower() in ALLOWED_SUFFIXES
+        and Path(item["path"]).name.lower() not in SENSITIVE_NAMES
+        and not any(part in IGNORED_PARTS for part in Path(item["path"]).parts)
+    ][:request.max_files]
+    indexed_files = indexed_chunks = skipped_files = 0
+    for path in files:
+        try:
+            content = await fetch_github_file(path, request.ref)
+            if content is None:
+                skipped_files += 1
+                continue
+            indexed_chunks += await replace_source_chunks(path, content)
+            indexed_files += 1
+        except (httpx.HTTPError, UnicodeDecodeError):
+            skipped_files += 1
+    return {
+        "status": "indexed", "repository": settings.github_repository,
+        "ref": request.ref, "files_indexed": indexed_files,
+        "chunks_indexed": indexed_chunks, "skipped_files": skipped_files,
+        "storage": "supabase-pgvector",
+    }
 
 
 @app.post("/query", dependencies=[Depends(require_api_key)])
