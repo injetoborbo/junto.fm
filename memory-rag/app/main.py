@@ -104,6 +104,12 @@ def connection():
         raise HTTPException(status_code=503, detail="Supabase database is unavailable") from exc
 
 
+def execute_many(conn: psycopg.Connection, query: str, parameters: list[tuple[Any, ...]]) -> None:
+    """Psycopg 3 exposes executemany on cursors, not on Connection."""
+    with conn.cursor() as cursor:
+        cursor.executemany(query, parameters)
+
+
 def ensure_schema() -> None:
     with connection() as conn:
         conn.execute("""
@@ -347,7 +353,7 @@ async def replace_source_chunks(source: str, content: str | None) -> int:
     with connection() as conn:
         conn.execute("DELETE FROM junto_documents WHERE source=%s AND kind='repository_file'", (source,))
         if prepared:
-            conn.executemany(
+            execute_many(conn,
                 """INSERT INTO junto_documents(id,source,chunk,text,kind,embedding)
                    VALUES(%s,%s,%s,%s,'repository_file',%s::extensions.vector)
                    ON CONFLICT(id) DO UPDATE SET text=excluded.text,
@@ -425,7 +431,7 @@ async def replace_many_source_chunks(sources: dict[str, str], job_id: str) -> tu
                 (source,),
             )
             if prepared:
-                conn.executemany(
+                execute_many(conn,
                     """INSERT INTO junto_documents(id,source,chunk,text,kind,embedding)
                        VALUES(%s,%s,%s,%s,'repository_file',%s::extensions.vector)
                        ON CONFLICT(id) DO UPDATE SET text=excluded.text,
