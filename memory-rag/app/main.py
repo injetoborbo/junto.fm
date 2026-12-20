@@ -280,199 +280,26 @@ def health() -> dict[str, str]:
 
 
 async def replace_source_chunks(source: str, content: str | None) -> int:
-    """Replace one indexed file atomically at the source level; None removes it."""
+    """Replace one indexed file; embed new chunks before deleting the old revision."""
     ensure_collection()
-    selector = models.FilterSelector(filter=models.Filter(
-        must=[models.FieldCondition(key="source", match=models.MatchValue(value=source))]
-    ))
-    qdrant.delete(collection_name=settings.qdrant_collection, points_selector=selector)
-    if content is None:
-        return 0
-    chunks = split_text(content)
-    indexed = 0
+    chunks = split_text(content or "")
+    prepared: list[models.PointStruct] = []
     for offset in range(0, len(chunks), 64):
         batch = chunks[offset:offset + 64]
         vectors = await embed(batch)
-        points = []
         for index, (chunk, vector) in enumerate(zip(batch, vectors), start=offset):
             digest = hashlib.sha256(f"{source}:{index}:{chunk}".encode()).hexdigest()
-            points.append(models.PointStruct(
+            prepared.append(models.PointStruct(
                 id=digest[:32], vector=vector,
                 payload={"source": source, "chunk": index, "text": chunk,
                          "kind": "repository_file"},
             ))
-        qdrant.upsert(collection_name=settings.qdrant_collection, points=points)
-        indexed += len(points)
-    return indexed
 
+    selector = models.FilterSelector(filter=models.Filter(
+        must=[models.FieldCondition(key="source", match=models.MatchValue(value=source))]
+    ))
+    qdrant.delete(collection_name=settings.qdrant_collection, points_selector=selector)
+    if prepared:
+        qdrant.upsert(collection_name=settings.qdrant_collection, points=prepared)
+    return len(prepared)
 
-async def fetch_github_file(path: str, ref: str) -> str | None:
-    url = (
-        "https://api.github.com/repos/"
-        f"{settings.github_repository}/contents/{quote(path, safe='/')}?ref={quote(ref)}"
-    )
-    headers = {
-        "Accept": "application/vnd.github.raw+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-    }
-    if settings.github_token:
-        headers["Authorization"] = f"Bearer {settings.github_token}"
-    async with httpx.AsyncClient(timeout=45, follow_redirects=True) as client:
-        response = await client.get(url, headers=headers)
-    if response.status_code == 404:
-        return None
-    response.raise_for_status()
-    content = response.text
-    if len(content.encode("utf-8")) > settings.max_file_bytes:
-        return None
-    return content
-
-
-@app.post("/webhooks/github")
-async def github_webhook(request: Request) -> dict[str, Any]:
-    if not settings.github_webhook_secret:
-        raise HTTPException(status_code=503, detail="GITHUB_WEBHOOK_SECRET is not configured")
-    body = await request.body()
-    signature = request.headers.get("x-hub-signature-256", "")
-    expected = "sha256=" + hmac.new(
-        settings.github_webhook_secret.encode(), body, hashlib.sha256
-    ).hexdigest()
-    if not hmac.compare_digest(signature, expected):
-        raise HTTPException(status_code=401, detail="Invalid GitHub webhook signature")
-    if request.headers.get("x-github-event") != "push":
-        return {"status": "ignored", "reason": "only push events are indexed"}
-
-    payload = await request.json()
-    repository = (payload.get("repository") or {}).get("full_name")
-    if repository != settings.github_repository:
-        raise HTTPException(status_code=400, detail="Webhook repository does not match configuration")
-    after = payload.get("after")
-    if not after or after == "0" * 40:
-        return {"status": "ignored", "reason": "push has no target commit"}
-
-    changed: dict[str, str] = {}
-    for commit in payload.get("commits", []):
-        for path in commit.get("added", []):
-            changed[path] = "upsert"
-        for path in commit.get("modified", []):
-            changed[path] = "upsert"
-        for path in commit.get("removed", []):
-            changed[path] = "delete"
-
-    indexed_files = deleted_files = indexed_chunks = skipped_files = 0
-    for path, action in changed.items():
-        suffix = Path(path).suffix.lower()
-        if Path(path).name.lower() in SENSITIVE_NAMES or suffix not in ALLOWED_SUFFIXES:
-            skipped_files += 1
-            continue
-        if any(part in IGNORED_PARTS for part in Path(path).parts):
-            skipped_files += 1
-            continue
-        if action == "delete":
-            await replace_source_chunks(path, None)
-            deleted_files += 1
-            continue
-        content = await fetch_github_file(path, after)
-        if content is None:
-            await replace_source_chunks(path, None)
-            deleted_files += 1
-            continue
-        indexed_chunks += await replace_source_chunks(path, content)
-        indexed_files += 1
-
-    save_memory(
-        f"GitHub push {after[:12]} indexed: {indexed_files} files, "
-        f"{deleted_files} deleted, {skipped_files} skipped.",
-        "repository_sync", f"github:{repository}@{after}", ["github", "sync"]
-    )
-    return {
-        "status": "processed", "commit": after,
-        "indexed_files": indexed_files, "deleted_files": deleted_files,
-        "indexed_chunks": indexed_chunks, "skipped_files": skipped_files,
-    }
-
-
-@app.post("/ingest", dependencies=[Depends(require_api_key)])
-async def ingest(request: IngestRequest) -> dict[str, Any]:
-    root = Path(request.root_path).expanduser().resolve()
-    if not root.exists() or not root.is_dir():
-        raise HTTPException(status_code=400, detail="root_path must be an existing directory")
-    ensure_collection()
-    files_seen = chunks_seen = 0
-    for path in iter_source_files(root, request.max_files):
-        try:
-            content = path.read_text(encoding="utf-8")
-        except (UnicodeDecodeError, OSError):
-            continue
-        relative = str(path.relative_to(root)).replace("\\", "/")
-        chunks = split_text(content)
-        if not chunks:
-            continue
-        # Remove previous chunks for this source before inserting the current revision.
-        qdrant.delete(
-            collection_name=settings.qdrant_collection,
-            points_selector=models.FilterSelector(filter=models.Filter(
-                must=[models.FieldCondition(key="source", match=models.MatchValue(value=relative))]
-            )),
-        )
-        for offset in range(0, len(chunks), 64):
-            batch = chunks[offset:offset + 64]
-            vectors = await embed(batch)
-            points = []
-            for index, (chunk, vector) in enumerate(zip(batch, vectors), start=offset):
-                digest = hashlib.sha256(f"{relative}:{index}:{chunk}".encode()).hexdigest()
-                points.append(models.PointStruct(
-                    id=digest[:32], vector=vector,
-                    payload={"source": relative, "chunk": index, "text": chunk,
-                             "kind": "repository_file"},
-                ))
-            qdrant.upsert(collection_name=settings.qdrant_collection, points=points)
-            chunks_seen += len(points)
-        files_seen += 1
-    return {"status": "indexed", "files_indexed": files_seen,
-            "chunks_indexed": chunks_seen, "collection": settings.qdrant_collection}
-
-
-@app.post("/query", dependencies=[Depends(require_api_key)])
-async def query(request: QueryRequest) -> dict[str, Any]:
-    return await retrieve(request.question, request.limit)
-
-
-@app.post("/remember", dependencies=[Depends(require_api_key)])
-def remember(request: RememberRequest) -> dict[str, str]:
-    memory_id = save_memory(request.content, request.category, request.source, request.tags)
-    return {"status": "saved", "id": memory_id}
-
-
-@app.get("/memories", dependencies=[Depends(require_api_key)])
-def memories(limit: int = 50) -> dict[str, Any]:
-    return {"memories": read_memories(max(1, min(limit, 300)))}
-
-
-@mcp.tool()
-async def search_junto_memory(question: str, limit: int = 6) -> dict[str, Any]:
-    """Search Junto.fm source code, documentation and saved project memories."""
-    return await retrieve(question, max(1, min(limit, 20)))
-
-
-@mcp.tool()
-def remember_junto_fact(content: str, category: str = "decision",
-                        source: str = "assistant", tags: list[str] | None = None) -> dict[str, str]:
-    """Persist a project decision, bug resolution, implementation note or working state."""
-    memory_id = save_memory(content, category, source, tags or [])
-    return {"status": "saved", "id": memory_id}
-
-
-@mcp.tool()
-def list_junto_memories(limit: int = 50) -> list[dict[str, Any]]:
-    """List recent persistent Junto.fm episodic memories."""
-    return read_memories(max(1, min(limit, 300)))
-
-
-# Expose a standard MCP Streamable HTTP endpoint at /mcp for compatible AI clients.
-app.mount("/mcp", mcp.streamable_http_app())
-
-
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run("app.main:app", host="127.0.0.1", port=8765, reload=True)
