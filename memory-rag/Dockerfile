@@ -6,4 +6,4 @@ COPY app ./app
 RUN useradd --create-home appuser && mkdir -p /srv/junto-memory/data && chown -R appuser:appuser /srv/junto-memory
 USER appuser
 EXPOSE 8765
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8765"]
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8765}"]
