@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import io
 import math
 import re
+import tarfile
 from collections import Counter
 from contextlib import asynccontextmanager
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 from urllib.parse import quote
 
@@ -315,19 +317,25 @@ async def replace_source_chunks(source: str, content: str | None) -> int:
     return len(prepared)
 
 
-async def fetch_github_file(path: str, ref: str) -> str | None:
-    url = (
-        "https://api.github.com/repos/"
-        f"{settings.github_repository}/contents/{quote(path, safe='/')}?ref={quote(ref)}"
+def is_indexable_repo_path(path: str) -> bool:
+    candidate = PurePosixPath(path)
+    return (
+        not candidate.is_absolute()
+        and ".." not in candidate.parts
+        and candidate.suffix.lower() in ALLOWED_SUFFIXES
+        and candidate.name.lower() not in SENSITIVE_NAMES
+        and not any(part in IGNORED_PARTS for part in candidate.parts)
     )
-    headers = {
-        "Accept": "application/vnd.github.raw+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-    }
-    if settings.github_token:
-        headers["Authorization"] = f"Bearer {settings.github_token}"
+
+
+async def fetch_github_file(path: str, ref: str) -> str | None:
+    # raw.githubusercontent.com avoids GitHub REST API rate limits for webhook updates.
+    url = (
+        "https://raw.githubusercontent.com/"
+        f"{settings.github_repository}/{quote(ref, safe='')}/{quote(path, safe='/')}"
+    )
     async with httpx.AsyncClient(timeout=45, follow_redirects=True) as client:
-        response = await client.get(url, headers=headers)
+        response = await client.get(url)
     if response.status_code == 404:
         return None
     response.raise_for_status()
@@ -335,6 +343,42 @@ async def fetch_github_file(path: str, ref: str) -> str | None:
     if len(content.encode("utf-8")) > settings.max_file_bytes:
         return None
     return content
+
+
+async def replace_many_source_chunks(sources: dict[str, str]) -> tuple[int, int]:
+    source_names = list(sources)
+    all_chunks: list[tuple[str, int, str]] = []
+    for source, content in sources.items():
+        all_chunks.extend(
+            (source, index, chunk)
+            for index, chunk in enumerate(split_text(content))
+        )
+
+    prepared = []
+    chunk_texts = [item[2] for item in all_chunks]
+    for offset in range(0, len(all_chunks), 32):
+        batch = all_chunks[offset:offset + 32]
+        vectors = await embed(chunk_texts[offset:offset + 32], "RETRIEVAL_DOCUMENT")
+        for (source, index, chunk), vector in zip(batch, vectors):
+            digest = hashlib.sha256(f"{source}:{index}:{chunk}".encode()).hexdigest()
+            prepared.append((digest, source, index, chunk, vector_literal(vector)))
+
+    # Only replace existing data after all embeddings have been generated successfully.
+    with connection() as conn:
+        if source_names:
+            conn.execute(
+                "DELETE FROM junto_documents WHERE source = ANY(%s) AND kind='repository_file'",
+                (source_names,),
+            )
+        if prepared:
+            conn.executemany(
+                """INSERT INTO junto_documents(id,source,chunk,text,kind,embedding)
+                   VALUES(%s,%s,%s,%s,'repository_file',%s::extensions.vector)
+                   ON CONFLICT(id) DO UPDATE SET text=excluded.text,
+                   embedding=excluded.embedding, updated_at=now()""",
+                prepared,
+            )
+    return len(source_names), len(prepared)
 
 
 async def retrieve(question: str, limit: int) -> dict[str, Any]:
@@ -394,42 +438,71 @@ async def ingest(request: IngestRequest) -> dict[str, Any]:
 
 @app.post("/sync/github", dependencies=[Depends(require_api_key)])
 async def sync_github(request: GitHubSyncRequest) -> dict[str, Any]:
-    """Index the current GitHub repository tree without requiring a local checkout."""
-    url = (
-        "https://api.github.com/repos/"
-        f"{settings.github_repository}/git/trees/{quote(request.ref, safe='')}?recursive=1"
+    """Index a public GitHub repository from its archive, avoiding REST API rate limits."""
+    ensure_schema()
+    # Validate both external dependencies before downloading/indexing the repository.
+    await embed(["Junto.fm repository indexing connectivity check"], "RETRIEVAL_DOCUMENT")
+
+    archive_url = (
+        f"https://codeload.github.com/{settings.github_repository}/tar.gz/"
+        f"{quote(request.ref, safe='')}"
     )
-    headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
-    if settings.github_token:
-        headers["Authorization"] = f"Bearer {settings.github_token}"
-    async with httpx.AsyncClient(timeout=60) as client:
-        response = await client.get(url, headers=headers)
+    async with httpx.AsyncClient(timeout=180, follow_redirects=True) as client:
+        response = await client.get(archive_url)
     if response.is_error:
-        raise HTTPException(status_code=502, detail=f"GitHub tree request failed ({response.status_code})")
-    tree = response.json().get("tree", [])
-    files = [
-        item["path"] for item in tree
-        if item.get("type") == "blob"
-        and Path(item["path"]).suffix.lower() in ALLOWED_SUFFIXES
-        and Path(item["path"]).name.lower() not in SENSITIVE_NAMES
-        and not any(part in IGNORED_PARTS for part in Path(item["path"]).parts)
-    ][:request.max_files]
-    indexed_files = indexed_chunks = skipped_files = 0
-    for path in files:
-        try:
-            content = await fetch_github_file(path, request.ref)
-            if content is None:
-                skipped_files += 1
-                continue
-            indexed_chunks += await replace_source_chunks(path, content)
-            indexed_files += 1
-        except (httpx.HTTPError, UnicodeDecodeError):
-            skipped_files += 1
+        raise HTTPException(
+            status_code=502,
+            detail=f"GitHub archive download failed ({response.status_code})",
+        )
+
+    sources: dict[str, str] = {}
+    skipped_files = 0
+    total_source_bytes = 0
+    max_total_source_bytes = 40 * 1024 * 1024
+    try:
+        with tarfile.open(fileobj=io.BytesIO(response.content), mode="r:gz") as archive:
+            for member in archive:
+                if not member.isfile():
+                    continue
+                parts = PurePosixPath(member.name).parts
+                # GitHub archives have one leading root directory.
+                if len(parts) < 2:
+                    continue
+                relative_path = str(PurePosixPath(*parts[1:]))
+                if not is_indexable_repo_path(relative_path):
+                    continue
+                if member.size > settings.max_file_bytes:
+                    skipped_files += 1
+                    continue
+                if len(sources) >= request.max_files:
+                    break
+                if total_source_bytes + member.size > max_total_source_bytes:
+                    skipped_files += 1
+                    continue
+                stream = archive.extractfile(member)
+                if stream is None:
+                    skipped_files += 1
+                    continue
+                try:
+                    text_content = stream.read().decode("utf-8")
+                except UnicodeDecodeError:
+                    skipped_files += 1
+                    continue
+                sources[relative_path] = text_content
+                total_source_bytes += member.size
+    except (tarfile.TarError, OSError, EOFError) as exc:
+        raise HTTPException(status_code=502, detail="GitHub repository archive could not be read") from exc
+
+    if not sources:
+        raise HTTPException(status_code=502, detail="GitHub archive contained no indexable source files")
+
+    indexed_files, indexed_chunks = await replace_many_source_chunks(sources)
     return {
         "status": "indexed", "repository": settings.github_repository,
         "ref": request.ref, "files_indexed": indexed_files,
         "chunks_indexed": indexed_chunks, "skipped_files": skipped_files,
-        "storage": "supabase-pgvector",
+        "source_bytes": total_source_bytes, "storage": "supabase-pgvector",
+        "source": "github-archive",
     }
 
 
