@@ -34,7 +34,7 @@ curl -X POST http://127.0.0.1:8765/ingest \
   -d '{"root_path":"/workspace/junto.fm","max_files":5000}'
 ```
 
-O primeiro índice remoto é criado por `POST /sync/github` com corpo `{"ref":"main","max_files":100}`. A rota retorna imediatamente um `job_id`; acompanhe com `GET /sync/github/jobs/{job_id}` até `completed` ou `failed`. Os documentos são persistidos arquivo por arquivo para preservar o progresso se a camada gratuita do Gemini limitar as requisições. Em caso de `429`, confira o texto de erro no status do job antes de tentar novamente. O webhook GitHub mantém arquivos alterados atualizados depois da configuração em Settings > Webhooks, com Content type `application/json`, secret igual a `GITHUB_WEBHOOK_SECRET` e evento Push.
+O bootstrap único de hospedagem pode ser ativado com `STARTUP_SYNC_MAX_FILES=100` no Render Environment; a API agenda a indexação de `main` na inicialização e não repete se já houver um job concluído com pelo menos esse total. O valor padrão `0` mantém o bootstrap automático desativado. Alternativamente, o primeiro índice remoto é criado por `POST /sync/github` com corpo `{"ref":"main","max_files":100}`. A rota retorna imediatamente um `job_id`; acompanhe com `GET /sync/github/jobs/{job_id}` até `completed` ou `failed`. Os documentos são persistidos arquivo por arquivo para preservar o progresso se a camada gratuita do Gemini limitar as requisições. Em caso de `429`, confira o texto de erro no status do job antes de tentar novamente. O webhook GitHub mantém arquivos alterados atualizados depois da configuração em Settings > Webhooks, com Content type `application/json`, secret igual a `GITHUB_WEBHOOK_SECRET` e evento Push.
 
 ## API
 
