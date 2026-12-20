@@ -547,89 +547,100 @@ async def replace_many_source_chunks(sources: dict[str, str], job_id: str) -> tu
 
 
 async def run_github_sync_job(job_id: str, ref: str, max_files: int) -> None:
-    archive_path: str | None = None
     try:
         await update_sync_job(job_id, status="downloading", error=None)
-        archive_url = (
-            f"https://codeload.github.com/{settings.github_repository}/tar.gz/"
-            f"{quote(ref, safe='')}"
+        # Fetch the repository tree once, then request only allow-listed text/code
+        # files from raw.githubusercontent.com. This avoids downloading the full
+        # source archive and its large binary assets (models, images, audio, etc.).
+        tree_url = (
+            "https://api.github.com/repos/"
+            f"{settings.github_repository}/git/trees/{quote(ref, safe='')}?recursive=1"
         )
-
-        # Stream the compressed archive to ephemeral disk instead of keeping the
-        # whole response and all extracted source files in RAM on Render Free.
-        with tempfile.NamedTemporaryFile(
-            prefix="junto-memory-", suffix=".tar.gz", delete=False
-        ) as temp_archive:
-            archive_path = temp_archive.name
-            async with httpx.AsyncClient(timeout=180, follow_redirects=True) as client:
-                async with client.stream("GET", archive_url) as response:
-                    if response.is_error:
-                        raise RuntimeError(
-                            f"GitHub archive download failed ({response.status_code})"
-                        )
-                    async for data in response.aiter_bytes():
-                        temp_archive.write(data)
+        headers = {
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+        }
+        if settings.github_token:
+            headers["Authorization"] = f"Bearer {settings.github_token}"
 
         indexed_files = indexed_chunks = skipped_files = 0
         total_source_bytes = 0
         max_total_source_bytes = 40 * 1024 * 1024
-        await update_sync_job(
-            job_id, status="indexing", files_total=max_files,
-            files_processed=0, chunks_indexed=0, skipped_files=0,
-        )
 
-        # Streaming tar mode processes one member at a time, avoiding a large
-        # in-memory dict of repository files.
-        with tarfile.open(archive_path, mode="r|gz") as archive:
-            for member in archive:
-                if not member.isfile():
+        async with httpx.AsyncClient(timeout=60, follow_redirects=True, headers=headers) as client:
+            tree_response = await client.get(tree_url)
+            tree_response.raise_for_status()
+            tree_payload = tree_response.json()
+            if tree_payload.get("truncated"):
+                raise RuntimeError("GitHub tree response was truncated; refusing a partial sync")
+
+            eligible: list[dict[str, Any]] = []
+            for item in tree_payload.get("tree", []):
+                if item.get("type") != "blob":
                     continue
-                parts = PurePosixPath(member.name).parts
-                if len(parts) < 2:
-                    continue
-                relative_path = str(PurePosixPath(*parts[1:]))
+                relative_path = str(item.get("path") or "")
                 if not is_indexable_repo_path(relative_path):
                     continue
-                if member.size > settings.max_file_bytes:
+                size = int(item.get("size") or 0)
+                if size <= 0 or size > settings.max_file_bytes:
                     skipped_files += 1
                     continue
-                if indexed_files + skipped_files >= max_files:
-                    break
-                if total_source_bytes + member.size > max_total_source_bytes:
+                eligible.append({"path": relative_path, "size": size})
+
+            selected = eligible[:max_files]
+            files_total = len(selected) + skipped_files
+            await update_sync_job(
+                job_id, status="indexing", files_total=files_total,
+                files_processed=0, chunks_indexed=0, skipped_files=skipped_files,
+            )
+
+            for item in selected:
+                relative_path = item["path"]
+                file_size = item["size"]
+                if total_source_bytes + file_size > max_total_source_bytes:
                     skipped_files += 1
                     await update_sync_job(
                         job_id, files_processed=indexed_files,
                         chunks_indexed=indexed_chunks, skipped_files=skipped_files,
                     )
                     continue
-                stream = archive.extractfile(member)
-                if stream is None:
+
+                raw_url = (
+                    "https://raw.githubusercontent.com/"
+                    f"{settings.github_repository}/{quote(ref, safe='')}/"
+                    f"{quote(relative_path, safe='/')}"
+                )
+                response = await client.get(raw_url)
+                if response.status_code == 404:
                     skipped_files += 1
+                    await update_sync_job(
+                        job_id, files_processed=indexed_files,
+                        chunks_indexed=indexed_chunks, skipped_files=skipped_files,
+                    )
                     continue
-                try:
-                    text_content = stream.read().decode("utf-8")
-                except UnicodeDecodeError:
+                response.raise_for_status()
+                text_content = response.text
+                if len(text_content.encode("utf-8")) > settings.max_file_bytes:
                     skipped_files += 1
                     continue
 
-                # Spread paid/free-tier embedding requests across files. In
-                # lexical-only fallback there is no external request to throttle.
+                # Only throttle when embeddings are available. Lexical-only mode
+                # has no external embedding calls to spread across files.
                 if indexed_files and not _gemini_quota_exhausted:
                     await asyncio.sleep(3)
                 chunks_for_file = await replace_source_chunks(relative_path, text_content)
                 indexed_files += 1
                 indexed_chunks += chunks_for_file
-                total_source_bytes += member.size
+                total_source_bytes += file_size
                 await update_sync_job(
-                    job_id,
-                    files_total=max_files,
+                    job_id, files_total=files_total,
                     files_processed=indexed_files,
                     chunks_indexed=indexed_chunks,
                     skipped_files=skipped_files,
                 )
 
         if indexed_files == 0:
-            raise RuntimeError("GitHub archive contained no indexable source files")
+            raise RuntimeError("GitHub tree contained no indexable source files")
 
         await update_sync_job(
             job_id,
@@ -644,10 +655,6 @@ async def run_github_sync_job(job_id: str, ref: str, max_files: int) -> None:
         await update_sync_job(
             job_id, status="failed", error=str(detail)[:500],
         )
-    finally:
-        if archive_path:
-            Path(archive_path).unlink(missing_ok=True)
-
 
 
 async def retrieve(question: str, limit: int) -> dict[str, Any]:
