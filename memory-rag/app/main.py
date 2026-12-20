@@ -569,23 +569,44 @@ async def run_github_sync_job(job_id: str, ref: str, max_files: int) -> None:
 
         async with httpx.AsyncClient(timeout=60, follow_redirects=True, headers=headers) as client:
             tree_response = await client.get(tree_url)
-            tree_response.raise_for_status()
-            tree_payload = tree_response.json()
-            if tree_payload.get("truncated"):
-                raise RuntimeError("GitHub tree response was truncated; refusing a partial sync")
-
             eligible: list[dict[str, Any]] = []
-            for item in tree_payload.get("tree", []):
-                if item.get("type") != "blob":
-                    continue
-                relative_path = str(item.get("path") or "")
-                if not is_indexable_repo_path(relative_path):
-                    continue
-                size = int(item.get("size") or 0)
-                if size <= 0 or size > settings.max_file_bytes:
-                    skipped_files += 1
-                    continue
-                eligible.append({"path": relative_path, "size": size})
+            if tree_response.status_code == 403 and "rate limit" in tree_response.text.lower():
+                # Render's shared outbound IP can exhaust GitHub's unauthenticated
+                # REST quota. A filtered, versioned manifest generated via the
+                # authenticated GitHub integration provides a safe public fallback.
+                manifest_url = (
+                    "https://raw.githubusercontent.com/"
+                    f"{settings.github_repository}/feature/junto-memory-rag/"
+                    "memory-rag/index-manifest.json"
+                )
+                manifest_response = await client.get(manifest_url)
+                manifest_response.raise_for_status()
+                manifest = manifest_response.json()
+                if manifest.get("repository") != settings.github_repository or manifest.get("ref") != ref:
+                    raise RuntimeError("GitHub source manifest does not match repository/ref")
+                for item in manifest.get("files", []):
+                    relative_path = str(item.get("path") or "")
+                    size = int(item.get("size") or 0)
+                    if not is_indexable_repo_path(relative_path) or size <= 0 or size > settings.max_file_bytes:
+                        skipped_files += 1
+                        continue
+                    eligible.append({"path": relative_path, "size": size})
+            else:
+                tree_response.raise_for_status()
+                tree_payload = tree_response.json()
+                if tree_payload.get("truncated"):
+                    raise RuntimeError("GitHub tree response was truncated; refusing a partial sync")
+                for item in tree_payload.get("tree", []):
+                    if item.get("type") != "blob":
+                        continue
+                    relative_path = str(item.get("path") or "")
+                    if not is_indexable_repo_path(relative_path):
+                        continue
+                    size = int(item.get("size") or 0)
+                    if size <= 0 or size > settings.max_file_bytes:
+                        skipped_files += 1
+                        continue
+                    eligible.append({"path": relative_path, "size": size})
 
             selected = eligible[:max_files]
             files_total = len(selected) + skipped_files
