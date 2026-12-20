@@ -1,42 +1,20 @@
 services:
-  - type: pserv
-    name: junto-memory-qdrant
-    runtime: docker
-    plan: starter
-    region: ohio
-    dockerfilePath: ./memory-rag/qdrant/Dockerfile
-    dockerContext: ./memory-rag/qdrant
-    disk:
-      name: junto-memory-qdrant-data
-      mountPath: /qdrant/storage
-      sizeGB: 1
-
   - type: web
     name: junto-memory-api
     runtime: docker
-    plan: starter
+    plan: free
     region: ohio
     dockerfilePath: ./memory-rag/Dockerfile
     dockerContext: ./memory-rag
     healthCheckPath: /health
     envVars:
-      - key: QDRANT_URL
-        value: http://junto-memory-qdrant:6333
-      - key: SQLITE_PATH
-        value: /var/data/memory.sqlite3
-      - key: GITHUB_REPOSITORY
-        value: injetoborbo/junto.fm
-      - key: EMBEDDING_MODEL
-        value: text-embedding-3-small
-      - key: EMBEDDING_DIMENSION
-        value: "1536"
-      - key: OPENAI_API_KEY
+      - key: DATABASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
         sync: false
       - key: API_KEY
         generateValue: true
+      - key: GITHUB_REPOSITORY
+        value: injetoborbo/junto.fm
       - key: GITHUB_WEBHOOK_SECRET
-        generateValue: true
-    disk:
-      name: junto-memory-sqlite-data
-      mountPath: /var/data
-      sizeGB: 1
+        sync: false
