@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import hmac
 import io
@@ -173,17 +174,33 @@ async def embed(texts: list[str], task_type: str = "RETRIEVAL_DOCUMENT") -> list
         "taskType": task_type,
         "outputDimensionality": settings.embedding_dimension,
     } for value in texts]
+
+    # Send the key in a header, never in the URL where HTTP client logs can expose it.
+    headers = {"x-goog-api-key": settings.gemini_api_key}
     async with httpx.AsyncClient(timeout=90) as client:
-        response = await client.post(
-            url, params={"key": settings.gemini_api_key},
-            json={"requests": requests},
-        )
-        if response.is_error:
+        response = None
+        for attempt in range(6):
+            response = await client.post(url, headers=headers, json={"requests": requests})
+            if response.status_code not in (429, 500, 502, 503, 504):
+                break
+            if attempt == 5:
+                break
+
+            retry_after = response.headers.get("retry-after")
+            try:
+                delay = float(retry_after) if retry_after else min(60, 2 ** (attempt + 1))
+            except ValueError:
+                delay = min(60, 2 ** (attempt + 1))
+            await asyncio.sleep(max(1, min(90, delay)))
+
+        if response is None or response.is_error:
+            status = response.status_code if response is not None else 503
             raise HTTPException(
-                status_code=502,
-                detail=f"Gemini embeddings request failed ({response.status_code})",
+                status_code=status,
+                detail=f"Gemini embeddings request failed after retry ({status})",
             )
         values = response.json().get("embeddings", [])
+
     vectors = [item.get("values", []) for item in values]
     if len(vectors) != len(texts) or any(len(v) != settings.embedding_dimension for v in vectors):
         raise HTTPException(status_code=502, detail="Gemini embedding dimension or response mismatch")
@@ -356,9 +373,11 @@ async def replace_many_source_chunks(sources: dict[str, str]) -> tuple[int, int]
 
     prepared = []
     chunk_texts = [item[2] for item in all_chunks]
-    for offset in range(0, len(all_chunks), 32):
-        batch = all_chunks[offset:offset + 32]
-        vectors = await embed(chunk_texts[offset:offset + 32], "RETRIEVAL_DOCUMENT")
+    for offset in range(0, len(all_chunks), 8):
+        batch = all_chunks[offset:offset + 8]
+        if offset:
+            await asyncio.sleep(1)
+        vectors = await embed(chunk_texts[offset:offset + 8], "RETRIEVAL_DOCUMENT")
         for (source, index, chunk), vector in zip(batch, vectors):
             digest = hashlib.sha256(f"{source}:{index}:{chunk}".encode()).hexdigest()
             prepared.append((digest, source, index, chunk, vector_literal(vector)))
