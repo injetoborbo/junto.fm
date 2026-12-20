@@ -90,7 +90,7 @@ def connection():
     if not settings.database_url:
         raise HTTPException(status_code=503, detail="DATABASE_URL is not configured")
     try:
-        return psycopg.connect(settings.database_url, connect_timeout=10)
+        return psycopg.connect(settings.database_url, connect_timeout=10, prepare_threshold=None)
     except psycopg.Error as exc:
         raise HTTPException(status_code=503, detail="Supabase database is unavailable") from exc
 
