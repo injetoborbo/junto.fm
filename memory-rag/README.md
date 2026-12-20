@@ -39,6 +39,10 @@ Serviço independente de recuperação de contexto técnico e memória episódic
 
 Documentação da API: http://127.0.0.1:8765/docs
 
+## Deploy no Render
+
+Existe um Blueprint isolado em `render-memory.yaml` para a API e o Qdrant, ambos com discos persistentes. Ele cria serviços separados e não altera o serviço principal `junto.fm`. Os dois serviços usam plano pago Starter para manter armazenamento persistente; o primeiro planejamento do Render solicitou informações de pagamento e não criou nem implantou os serviços. Aplique somente depois de revisar os custos no painel do Render e configurar `OPENAI_API_KEY`.
+
 ## Usar como MCP
 
 O servidor MCP Streamable HTTP está em `http://HOST:8765/mcp`. Configure esse endereço como servidor MCP remoto em um cliente compatível. As ferramentas disponibilizadas são:
@@ -57,7 +61,7 @@ Para conectar ao ChatGPT, o endpoint precisa estar acessível por HTTPS a partir
 - `POST /remember` — grava uma memória.
 - `GET /memories?limit=50` — lista memórias.
 
-Se `API_KEY` estiver configurada, endpoints HTTP exigem `X-API-Key`. O endpoint MCP também deve ser protegido na camada de proxy/rede antes de qualquer exposição pública.
+Se `API_KEY` estiver configurada, endpoints HTTP exigem `X-API-Key`. O endpoint MCP aceita `Authorization: Bearer` ou `X-API-Key`; o segredo é gerado pelo Blueprint. Não publique o serviço sem HTTPS e sem configurar o segredo.
 
 ## Segurança e limitações
 
