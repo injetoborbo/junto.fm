@@ -34,12 +34,13 @@ curl -X POST http://127.0.0.1:8765/ingest \
   -d '{"root_path":"/workspace/junto.fm","max_files":5000}'
 ```
 
-O webhook GitHub pode manter os arquivos atualizados depois da configuração em Settings > Webhooks, com Content type `application/json`, secret igual a `GITHUB_WEBHOOK_SECRET` e evento Push.
+O primeiro índice remoto pode ser criado com `POST /sync/github` e corpo `{"ref":"main","max_files":5000}`. O webhook GitHub mantém os arquivos atualizados depois da configuração em Settings > Webhooks, com Content type `application/json`, secret igual a `GITHUB_WEBHOOK_SECRET` e evento Push.
 
 ## API
 
 - `GET /health`
-- `POST /ingest`
+- `POST /ingest` — indexa um checkout local.
+- `POST /sync/github` — indexa o repositório diretamente pela API do GitHub (útil no Render, sem checkout local).
 - `POST /query`
 - `POST /remember`
 - `GET /memories?limit=50`
