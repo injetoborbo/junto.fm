@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     github_token: str = ""
     github_repository: str = "injetoborbo/junto.fm"
     github_webhook_secret: str = ""
+    startup_sync_max_files: int = 0
 
 
 settings = Settings()
@@ -45,9 +46,58 @@ mcp = FastMCP("junto-memory", instructions=(
 ))
 
 
+def startup_sync_needed(max_files: int, has_active_job: bool, completed_files: int) -> bool:
+    return max_files > 0 and not has_active_job and completed_files < max_files
+
+
+def queue_startup_sync_if_needed(_app: FastAPI) -> None:
+    target = settings.startup_sync_max_files
+    if target <= 0:
+        return
+    ensure_schema()
+    with connection() as conn:
+        # A worker that disappeared during a deployment must not block bootstrap forever.
+        conn.execute(
+            """UPDATE junto_sync_jobs
+               SET status='failed', error='Previous worker stopped before completion',
+                   updated_at=now()
+               WHERE status IN ('queued','downloading','indexing')
+                 AND updated_at < now() - interval '2 hours'"""
+        )
+        active = conn.execute(
+            """SELECT 1 FROM junto_sync_jobs
+               WHERE repository=%s AND ref='main'
+                 AND status IN ('queued','downloading','indexing')
+               LIMIT 1""",
+            (settings.github_repository,),
+        ).fetchone()
+        completed = conn.execute(
+            """SELECT COALESCE(MAX(files_total),0) FROM junto_sync_jobs
+               WHERE repository=%s AND ref='main' AND status='completed'""",
+            (settings.github_repository,),
+        ).fetchone()[0]
+        if not startup_sync_needed(target, active is not None, int(completed or 0)):
+            return
+        job_id = str(uuid4())
+        conn.execute(
+            """INSERT INTO junto_sync_jobs(id,repository,ref,status)
+               VALUES(%s,%s,'main','queued')""",
+            (job_id, settings.github_repository),
+        )
+    _app.state.startup_sync_task = asyncio.create_task(
+        run_github_sync_job(job_id, "main", target)
+    )
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     async with mcp.session_manager.run():
+        try:
+            queue_startup_sync_if_needed(_app)
+        except Exception:
+            # Keep the API available even if optional one-time bootstrap cannot start.
+            import logging
+            logging.getLogger(__name__).exception("Startup repository sync could not be queued")
         yield
 
 
