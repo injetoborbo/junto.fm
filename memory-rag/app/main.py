@@ -7,6 +7,7 @@ import io
 import math
 import re
 import tarfile
+import tempfile
 from uuid import uuid4
 from collections import Counter
 from contextlib import asynccontextmanager
@@ -500,74 +501,102 @@ async def replace_many_source_chunks(sources: dict[str, str], job_id: str) -> tu
 
 
 async def run_github_sync_job(job_id: str, ref: str, max_files: int) -> None:
+    archive_path: str | None = None
     try:
         await update_sync_job(job_id, status="downloading", error=None)
         archive_url = (
             f"https://codeload.github.com/{settings.github_repository}/tar.gz/"
             f"{quote(ref, safe='')}"
         )
-        async with httpx.AsyncClient(timeout=180, follow_redirects=True) as client:
-            response = await client.get(archive_url)
-        if response.is_error:
-            raise RuntimeError(f"GitHub archive download failed ({response.status_code})")
 
-        sources: dict[str, str] = {}
-        skipped_files = 0
+        # Stream the compressed archive to ephemeral disk instead of keeping the
+        # whole response and all extracted source files in RAM on Render Free.
+        with tempfile.NamedTemporaryFile(
+            prefix="junto-memory-", suffix=".tar.gz", delete=False
+        ) as temp_archive:
+            archive_path = temp_archive.name
+            async with httpx.AsyncClient(timeout=180, follow_redirects=True) as client:
+                async with client.stream("GET", archive_url) as response:
+                    if response.is_error:
+                        raise RuntimeError(
+                            f"GitHub archive download failed ({response.status_code})"
+                        )
+                    async for data in response.aiter_bytes():
+                        temp_archive.write(data)
+
+        indexed_files = indexed_chunks = skipped_files = 0
         total_source_bytes = 0
         max_total_source_bytes = 40 * 1024 * 1024
-        try:
-            with tarfile.open(fileobj=io.BytesIO(response.content), mode="r:gz") as archive:
-                for member in archive:
-                    if not member.isfile():
-                        continue
-                    parts = PurePosixPath(member.name).parts
-                    if len(parts) < 2:
-                        continue
-                    relative_path = str(PurePosixPath(*parts[1:]))
-                    if not is_indexable_repo_path(relative_path):
-                        continue
-                    if member.size > settings.max_file_bytes:
-                        skipped_files += 1
-                        continue
-                    if len(sources) >= max_files:
-                        break
-                    if total_source_bytes + member.size > max_total_source_bytes:
-                        skipped_files += 1
-                        continue
-                    stream = archive.extractfile(member)
-                    if stream is None:
-                        skipped_files += 1
-                        continue
-                    try:
-                        text_content = stream.read().decode("utf-8")
-                    except UnicodeDecodeError:
-                        skipped_files += 1
-                        continue
-                    sources[relative_path] = text_content
-                    total_source_bytes += member.size
-        except (tarfile.TarError, OSError, EOFError) as exc:
-            raise RuntimeError("GitHub repository archive could not be read") from exc
+        await update_sync_job(
+            job_id, status="indexing", files_total=max_files,
+            files_processed=0, chunks_indexed=0, skipped_files=0,
+        )
 
-        if not sources:
+        # Streaming tar mode processes one member at a time, avoiding a large
+        # in-memory dict of repository files.
+        with tarfile.open(archive_path, mode="r|gz") as archive:
+            for member in archive:
+                if not member.isfile():
+                    continue
+                parts = PurePosixPath(member.name).parts
+                if len(parts) < 2:
+                    continue
+                relative_path = str(PurePosixPath(*parts[1:]))
+                if not is_indexable_repo_path(relative_path):
+                    continue
+                if member.size > settings.max_file_bytes:
+                    skipped_files += 1
+                    continue
+                if indexed_files + skipped_files >= max_files:
+                    break
+                if total_source_bytes + member.size > max_total_source_bytes:
+                    skipped_files += 1
+                    await update_sync_job(
+                        job_id, files_processed=indexed_files,
+                        chunks_indexed=indexed_chunks, skipped_files=skipped_files,
+                    )
+                    continue
+                stream = archive.extractfile(member)
+                if stream is None:
+                    skipped_files += 1
+                    continue
+                try:
+                    text_content = stream.read().decode("utf-8")
+                except UnicodeDecodeError:
+                    skipped_files += 1
+                    continue
+
+                chunks_for_file = await replace_source_chunks(relative_path, text_content)
+                indexed_files += 1
+                indexed_chunks += chunks_for_file
+                total_source_bytes += member.size
+                await update_sync_job(
+                    job_id,
+                    files_total=max_files,
+                    files_processed=indexed_files,
+                    chunks_indexed=indexed_chunks,
+                    skipped_files=skipped_files,
+                )
+
+        if indexed_files == 0:
             raise RuntimeError("GitHub archive contained no indexable source files")
 
         await update_sync_job(
-            job_id, status="indexing", files_total=len(sources),
-            skipped_files=skipped_files,
-        )
-        indexed_files, indexed_chunks = await replace_many_source_chunks(sources, job_id)
-        await update_sync_job(
-            job_id, status="completed", files_total=len(sources),
-            files_processed=indexed_files, chunks_indexed=indexed_chunks,
+            job_id,
+            status="completed",
+            files_total=indexed_files + skipped_files,
+            files_processed=indexed_files,
+            chunks_indexed=indexed_chunks,
             skipped_files=skipped_files,
         )
     except Exception as exc:
-        # Keep the persisted progress and store a short actionable error without secrets.
         detail = exc.detail if isinstance(exc, HTTPException) else str(exc)
         await update_sync_job(
             job_id, status="failed", error=str(detail)[:500],
         )
-
+    finally:
+        if archive_path:
+            Path(archive_path).unlink(missing_ok=True)
 
 
 
