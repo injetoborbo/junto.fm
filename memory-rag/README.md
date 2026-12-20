@@ -40,7 +40,7 @@ O bootstrap único de hospedagem pode ser ativado com `STARTUP_SYNC_MAX_FILES=10
 
 - `GET /health`
 - `POST /ingest` — indexa um checkout local.
-- `POST /sync/github` — agenda a indexação do repositório público a partir do arquivo compactado; retorna `job_id`.
+- `POST /sync/github` — agenda a indexação do repositório público a partir do arquivo compactado; retorna `job_id`. Não exige Gemini disponível: sem quota, grava chunks com embedding nulo e mantém busca lexical.
 - `GET /sync/github/jobs/{job_id}` — mostra status, arquivos processados, chunks armazenados e erro da tarefa.
 - `POST /query`
 - `POST /remember`
