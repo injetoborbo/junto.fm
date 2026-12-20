@@ -1,6 +1,6 @@
 import unittest
 
-from app.main import execute_many, lexical_scores, split_text, tokens, vector_literal
+from app.main import execute_many, lexical_scores, split_text, startup_sync_needed, tokens, vector_literal
 
 
 class RetrievalTests(unittest.TestCase):
@@ -53,6 +53,13 @@ class RetrievalTests(unittest.TestCase):
             conn.fake_cursor.calls,
             [("INSERT INTO sample VALUES (%s, %s)", rows)],
         )
+
+
+    def test_startup_sync_only_runs_when_needed(self):
+        self.assertTrue(startup_sync_needed(100, False, 10))
+        self.assertFalse(startup_sync_needed(100, True, 10))
+        self.assertFalse(startup_sync_needed(100, False, 100))
+        self.assertFalse(startup_sync_needed(0, False, 0))
 
     def test_tokenizer(self):
         self.assertIn("junto.tv", tokens("Junto.TV player"))
